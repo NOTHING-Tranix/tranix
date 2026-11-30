@@ -13,10 +13,10 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
-## 2026-11-30 — Driver location while on duty (D-37, A-1202)
-- Done: A-1202 — while on duty with no trip the app sends the position with `PUT /driver/duty` after ~1 km of movement, at most every 2 min (Android notification shown); stops off duty, on a trip, on sign-out. The explainer now covers duty; the confirm sheet scrolls.
-- Contract changes: note on `PUT /driver/duty` (no new endpoint). Decision D-37 recorded; product-spec §16, frontend CLAUDE.md rule 9, screens.md and play-console.md updated.
-- Notes: backend unchanged. B-1619 (map bbox) is on its own PR.
+## 2026-11-30 — BE-2 API check + B-1619
+- Done: per-API live check of all 37 BE-2 APIs (Loads, Driver suggestions, Driver · Trip, wish list, farmers, Map): 121/124 passed; the 3 Map failures fixed in B-1619.
+- Contract changes: `/map/restrictions` and `/map/route-services` refuse an out-of-range or swapped `bbox` and unknown `types` with 400 VALIDATION_FAILED.
+- Notes: PR #1 (gitignore + PR workflow) is merged.
 
 ## 2026-11-27 — Push notifications on
 - Push: the server key for Firebase project tranix-7c812 is stored outside the project (C:/Users/shero/secrets/tranix-firebase.json) and FCM_SERVICE_ACCOUNT_FILE in backend/.env points to it; backend-dev.ps1 reports "Push: Firebase". Google accepts the key (a made-up device gets HTTP 400 INVALID_ARGUMENT, not 401/403).

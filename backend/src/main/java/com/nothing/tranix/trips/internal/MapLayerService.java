@@ -31,6 +31,13 @@ public class MapLayerService {
                 double minLat = Double.parseDouble(p[1]);
                 double maxLng = Double.parseDouble(p[2]);
                 double maxLat = Double.parseDouble(p[3]);
+                // B-1619: out-of-range coordinates (was a 500) and swapped corners (was a silent []) are refused
+                if (minLat < -90 || maxLat > 90 || minLng < -180 || maxLng > 180) {
+                    throw com.nothing.tranix.shared.error.ApiException.invalidField("bbox", "Latitude must be -90..90 and longitude -180..180");
+                }
+                if (minLat > maxLat || minLng > maxLng) {
+                    throw com.nothing.tranix.shared.error.ApiException.invalidField("bbox", "Use minLng,minLat,maxLng,maxLat (min before max)");
+                }
                 if (maxLat - minLat > 5 || maxLng - minLng > 5) {
                     throw com.nothing.tranix.shared.error.ApiException.invalidField("bbox", "Area too large");
                 }
@@ -44,7 +51,11 @@ public class MapLayerService {
     @Transactional(readOnly = true)
     public List<Map<String, Object>> services(String bbox, List<String> types) {
         Box b = Box.parse(bbox);
-        List<String> kinds = types == null || types.isEmpty() ? List.of("PETROL", "WEIGHBRIDGE", "PUNCTURE", "TOLL") : types;
+        List<String> all = List.of("PETROL", "WEIGHBRIDGE", "PUNCTURE", "TOLL");
+        List<String> kinds = types == null || types.isEmpty() ? all : types;
+        if (!all.containsAll(kinds)) { // B-1619: an unknown type was silently ignored
+            throw com.nothing.tranix.shared.error.ApiException.invalidField("types", "Use PETROL, WEIGHBRIDGE, PUNCTURE or TOLL");
+        }
         return jdbc.queryForList("select id, kind as type, name, lat, lng from admin_map_point where active and lat between ? and ? and lng between ? and ?",
                 b.minLat(), b.maxLat(), b.minLng(), b.maxLng()).stream()
                 .filter(m -> kinds.contains(String.valueOf(m.get("type")))).toList();

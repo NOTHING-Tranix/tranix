@@ -205,5 +205,11 @@ class TripIT {
                 .andExpect(jsonPath("$[?(@.type=='TOLL')]", hasSize(1)));
         api.get("/api/v1/map/restrictions?bbox=80.0,12.9,80.4,13.2", t.driver()).andExpect(jsonPath("$", hasSize(1)));
         api.get("/api/v1/map/restrictions?bbox=1,2,3", t.driver()).andExpect(status().isBadRequest());
+        // B-1619: bad coordinates, swapped corners and unknown types are 400, never 500 or a silent []
+        api.get("/api/v1/map/restrictions?bbox=92,200,93,201", t.driver()).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        api.get("/api/v1/map/route-services?bbox=200,10,201,11", t.driver()).andExpect(status().isBadRequest());
+        api.get("/api/v1/map/restrictions?bbox=80.4,13.2,80.0,12.9", t.driver()).andExpect(status().isBadRequest());
+        api.get("/api/v1/map/route-services?bbox=77.0,10.0,78.5,11.0&types=XYZ", t.driver()).andExpect(status().isBadRequest());
     }
 }
