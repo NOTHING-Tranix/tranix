@@ -511,9 +511,13 @@ public class LoadService implements LoadDirectory {
     @Override
     @Transactional(readOnly = true)
     public List<Map<String, Object>> historyForDriver(UUID driverId, Instant from, Instant to, int limit) {
+        // B-1623: a trip belongs to the month it was finished (delivered/cancelled), not its planned pickup date
         List<UUID> ids = jdbc.queryForList("""
-                select id from loads_load where driver_id = ? and (status = 'DELIVERED' or status = 'CANCELLED')
-                and pickup_window_start >= ? and pickup_window_start < ? order by pickup_window_start desc limit ?""",
+                select l.id from loads_load l
+                cross join lateral (select coalesce(max(t.at), l.updated_at) as finished_at from loads_timeline t
+                                    where t.load_id = l.id and t.status = l.status) f
+                where l.driver_id = ? and l.status in ('DELIVERED', 'CANCELLED')
+                and f.finished_at >= ? and f.finished_at < ? order by f.finished_at desc limit ?""",
                 UUID.class, driverId, Timestamp.from(from), Timestamp.from(to), limit);
         return loads.findAllById(ids).stream().sorted((a, b) -> ids.indexOf(a.getId()) - ids.indexOf(b.getId()))
                 .map(l -> new LinkedHashMap<>(summary(info(l)))).map(m -> (Map<String, Object>) m).toList();

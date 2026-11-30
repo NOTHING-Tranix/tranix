@@ -123,9 +123,18 @@ class RealAdaptersTest {
                 .andExpect(content().json("{\"message\":{\"token\":\"dev-token\",\"notification\":{\"title\":\"T\",\"body\":\"B\"},\"data\":{\"route\":\"/x\"}}}"))
                 .andRespond(withSuccess());
         server.expect(requestTo("https://fcm.test/v1/projects/tranix-test/messages:send")).andRespond(withSuccess()); // token cached
+        // B-1620: 404 UNREGISTERED = app removed → TOKEN_GONE; any other error → FAILED
+        server.expect(requestTo("https://fcm.test/v1/projects/tranix-test/messages:send")).andRespond(
+                org.springframework.test.web.client.response.MockRestResponseCreators.withStatus(org.springframework.http.HttpStatus.NOT_FOUND)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"error\":{\"code\":404,\"status\":\"NOT_FOUND\",\"details\":[{\"errorCode\":\"UNREGISTERED\"}]}}"));
+        server.expect(requestTo("https://fcm.test/v1/projects/tranix-test/messages:send")).andRespond(
+                org.springframework.test.web.client.response.MockRestResponseCreators.withServerError());
         FcmPushSender push = new FcmPushSender(builder, clock, sa.toString(), "https://fcm.test");
-        push.send("dev-token", "T", "B", Map.of("route", "/x"));
-        push.send("dev-token", "T2", "B2", Map.of());
+        assertThat(push.send("dev-token", "T", "B", Map.of("route", "/x"))).isEqualTo(com.nothing.tranix.shared.integrations.PushSender.Result.SENT);
+        assertThat(push.send("dev-token", "T2", "B2", Map.of())).isEqualTo(com.nothing.tranix.shared.integrations.PushSender.Result.SENT);
+        assertThat(push.send("old-token", "T3", "B3", Map.of())).isEqualTo(com.nothing.tranix.shared.integrations.PushSender.Result.TOKEN_GONE);
+        assertThat(push.send("dev-token", "T4", "B4", Map.of())).isEqualTo(com.nothing.tranix.shared.integrations.PushSender.Result.FAILED);
         server.verify();
     }
 }

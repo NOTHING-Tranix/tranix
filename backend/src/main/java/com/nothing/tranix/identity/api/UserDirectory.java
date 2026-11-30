@@ -22,6 +22,9 @@ public interface UserDirectory {
     /** FCM tokens of the user's devices. */
     List<String> fcmTokens(UUID userId);
 
+    /** B-1620: forget a device token the push provider reported as gone (the app was removed). */
+    void removeFcmToken(UUID userId, String fcmToken);
+
     /** Role-profile fields as saved (e.g. orgName, licenceNumber). Empty map if none. */
     Map<String, Object> roleProfile(UUID userId);
 

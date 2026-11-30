@@ -148,6 +148,10 @@ public class DocumentService implements DocumentRegistry, com.nothing.tranix.ide
         if (type == DocumentType.PAN && !clean.matches(RoleProfiles.PAN)) {
             throw ApiException.invalidField("number", "Invalid PAN");
         }
+        // B-1622: same format as the driver profile (e.g. TN01 20150001234)
+        if (type == DocumentType.DRIVING_LICENCE && !clean.matches(RoleProfiles.LICENCE)) {
+            throw ApiException.invalidField("number", "Invalid licence number");
+        }
         LocalDate today = LocalDate.now(clock.withZone(IST));
         if (NEEDS_EXPIRY.contains(type) && expiresOn == null) {
             throw ApiException.invalidField("expiresOn", "Enter the expiry date");
@@ -246,7 +250,15 @@ public class DocumentService implements DocumentRegistry, com.nothing.tranix.ide
             case ORGANIZATION -> Set.of(Role.ORGANIZATION);
             default -> Set.of(Role.LOAD_PROVIDER, Role.RECEIVER);
         };
-        return users.findByVerificationStatusAndRoleInOrderByUpdatedAt(VerificationStatus.UNDER_REVIEW, roles).stream()
+        // B-1621: a VERIFIED user who replaces a document (new photo, renewed licence) is listed too, so the new file
+        // gets reviewed; the account stays VERIFIED meanwhile.
+        List<User> inQueue = new java.util.ArrayList<>(users.findByVerificationStatusAndRoleInOrderByUpdatedAt(VerificationStatus.UNDER_REVIEW, roles));
+        Set<UUID> withPending = documents.findByOwnerTypeAndStatusOrderByUpdatedAt(Document.OwnerType.USER, DocumentStatus.PENDING)
+                .stream().map(Document::getOwnerId).collect(Collectors.toCollection(java.util.LinkedHashSet::new));
+        users.findAllById(withPending).stream()
+                .filter(u -> u.getVerificationStatus() == VerificationStatus.VERIFIED && roles.contains(u.getRole()))
+                .forEach(inQueue::add);
+        return inQueue.stream()
                 .map(u -> Map.<String, Object>of("userId", u.getId(), "name", u.getName(), "role", u.getRole(),
                         "mobile", u.getMobile(), "submittedAt", u.getUpdatedAt(),
                         "roleProfile", identity.roleProfile(u.getId()),
