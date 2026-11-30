@@ -176,7 +176,7 @@ LoadDetail = LoadSummary + { pickup, drop, senderName, senderMobile, receiverNam
 
 | Method & path | Notes |
 | --- | --- |
-| `PUT /driver/duty` | `{onDuty, lat?, lng?}`; going on duty with the phone position updates the driver location used for suggestions |
+| `PUT /driver/duty` | `{onDuty, lat?, lng?}`; going on duty with the phone position updates the driver location used for suggestions. While on duty (no trip) the app repeats this call with `onDuty: true` and the new position when the phone has moved about 1 km, at most every 2 minutes (D-37) |
 | `GET /driver/home` | `{onDuty, truck?, walletBalanceInr?, orgName?, currentLoadId?, suggestionsCount, trustScore, expiringDocuments[]}` |
 | `GET/POST/PUT /driver/truck` | Owner-driver only: `{number, vehicleType, capacityTonnes}`; truck documents via `POST /driver/truck/documents {type: RC|INSURANCE|NATIONAL_PERMIT, fileIds, number, expiresOn}`. Truck view `{id, number, vehicleType, capacityTonnes, status, documents[], allocatedDriver?, ownedByMe}` |
 | `GET /driver/suggestions?sort=NEAREST\|AMOUNT\|EARLIEST` | `[Suggestion{loadId, goodsType, description, quantity, unit, weightTonnes, pickupArea, dropArea, pickupWindowStart, distanceToPickupKm, minutesToPickup, deliveryEta, amountInr, shipperTrustScore, preferredByShipper}]` (poll 30 s while open). Empty list when off duty, not verified, already on a trip, or the payer wallet is below the trip charge. `pickupArea`/`dropArea` are town/district level only (never the street, door number or PIN) |

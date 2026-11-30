@@ -14,8 +14,9 @@ Future<bool> showConfirmSheet(
   final result = await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true, // long messages (e.g. the location explainer) scroll instead of overflowing
     builder: (context) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

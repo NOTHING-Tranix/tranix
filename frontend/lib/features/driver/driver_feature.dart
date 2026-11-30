@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/location/duty_location.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
 import '../../core/router/routes.dart';
@@ -80,6 +83,25 @@ Widget truckStatusChip(BuildContext context, TruckStatus s) {
   return StatusChip(label: truckStatusLabel(AppLocalizations.of(context), s), color: color);
 }
 
+/// D-37: on duty with no trip → keep the location current; otherwise stop (trip tracking takes over on a trip).
+/// Never asks for permission here — only when the driver switches duty on.
+Future<void> syncDutyLocation(WidgetRef ref, DriverHome h, String notificationTitle) async {
+  final duty = ref.read(dutyLocationProvider);
+  if (!h.onDuty || h.currentLoadId != null) {
+    await duty.stop();
+    return;
+  }
+  if (duty.running) return;
+  try {
+    final p = await Geolocator.checkPermission();
+    if (p == LocationPermission.always || p == LocationPermission.whileInUse) {
+      await duty.start(notificationTitle: notificationTitle);
+    }
+  } catch (_) {
+    // no location service: matching keeps the position sent when duty was switched on
+  }
+}
+
 void _refreshDriver(WidgetRef ref) {
   ref.invalidate(driverHomeProvider);
   ref.invalidate(invitationsProvider);
@@ -96,6 +118,10 @@ class DriverHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final home = ref.watch(driverHomeProvider);
+    ref.listen(driverHomeProvider, (_, next) {
+      final h = next.value;
+      if (h != null) unawaited(syncDutyLocation(ref, h, l.dutyLocationNotice));
+    });
     final invitations = ref.watch(invitationsProvider).value ?? const <Invitation>[];
     return Scaffold(
       appBar: AppBar(title: Text(l.navHome), actions: const [NotificationBell(), ProfileAvatarButton()]),
@@ -120,6 +146,12 @@ class DriverHomeScreen extends ConsumerWidget {
                     try {
                       Position? here;
                       if (v) {
+                        final prefs = ref.read(sharedPreferencesProvider);
+                        if (!(prefs.getBool('tranix.locationExplained') ?? false)) {
+                          final ok = await showConfirmSheet(context,
+                              title: l.locationExplainTitle, message: l.locationExplainBody, confirmLabel: l.allow);
+                          if (ok) await prefs.setBool('tranix.locationExplained', true);
+                        }
                         try {
                           var p = await Geolocator.checkPermission();
                           if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
@@ -131,6 +163,7 @@ class DriverHomeScreen extends ConsumerWidget {
                         }
                       }
                       await ref.read(driverApiProvider).setDuty(v, lat: here?.latitude, lng: here?.longitude);
+                      if (!v) await ref.read(dutyLocationProvider).stop();
                       ref.invalidate(driverHomeProvider);
                     } catch (e) {
                       if (context.mounted) {
