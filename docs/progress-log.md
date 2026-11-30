@@ -13,6 +13,10 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
+## 2026-12-01 — AWS: latest code, real push, SMS and maps
+- Done: backend-server updated to main (B-1620–B-1623) and rebuilt; real push (Firebase) and Twilio SMS on (trial: every SMS redirected to 6381385481), free maps (OSRM/Nominatim). All three tested. Setup in `docs/aws-server.md` §4a.
+- Notes: still dev profile on a public IP (OTP 123456). No Elastic IP. tranix-backend-new is empty. Consider rotating the Twilio auth token (it was visible on screen during setup).
+
 ## 2026-11-30 — Fixes from the friends' testing (B-1620–B-1623)
 - Done: B-1620 dead FCM tokens removed on 404/UNREGISTERED; B-1621 re-uploaded documents of verified users reach the admin queue; B-1622 licence-number format check on the DRIVING_LICENCE document; B-1623 driver history by delivery month. Tests: TesterFixesIT, RealAdaptersTest.
 - Decided (founder): receivers keep seeing a load only after a driver accepts it. Frontend findings (wallet calls for receivers A-1201, upload-vs-submit, PAN hint, upload problem) are for the frontend team.
