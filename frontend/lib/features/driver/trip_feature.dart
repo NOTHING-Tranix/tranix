@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/errors/error_messages.dart';
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/location/duty_location.dart';
 import '../../core/location/trip_location.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
@@ -141,6 +142,7 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
       await prefs.setBool('tranix.locationExplained', true);
     }
     if (await TripLocationService.ensurePermission()) {
+      await ref.read(dutyLocationProvider).stop(); // D-37: trip tracking takes over
       await location.start(t.id, notificationTitle: l.tripInProgress(t.code));
     }
   }
