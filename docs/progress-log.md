@@ -13,6 +13,11 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
+## 2026-11-30 — BE-2 API check + B-1619
+- Done: per-API live check of all 37 BE-2 APIs (Loads, Driver suggestions, Driver · Trip, wish list, farmers, Map): 121/124 passed; the 3 Map failures fixed in B-1619.
+- Contract changes: `/map/restrictions` and `/map/route-services` refuse an out-of-range or swapped `bbox` and unknown `types` with 400 VALIDATION_FAILED.
+- Notes: PR #1 (gitignore + PR workflow) is merged.
+
 ## 2026-11-27 — Push notifications on
 - Push: the server key for Firebase project tranix-7c812 is stored outside the project (C:/Users/shero/secrets/tranix-firebase.json) and FCM_SERVICE_ACCOUNT_FILE in backend/.env points to it; backend-dev.ps1 reports "Push: Firebase". Google accepts the key (a made-up device gets HTTP 400 INVALID_ARGUMENT, not 401/403).
 - The test APK (23 Nov) already contains the app's Firebase files, so phones get push without a new APK (allow notifications on first start). Test push sent to user 6381385481 (admin broadcast) — arrived on the founder's phone.
