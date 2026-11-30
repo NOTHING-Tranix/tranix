@@ -196,7 +196,7 @@ LoadDetail = LoadSummary + { pickup, drop, senderName, senderMobile, receiverNam
 | `GET /map/geocode?q=` | Location picker search (≥ 3 chars): `[{name, lat, lng}]`, India only (dev: OpenStreetMap Nominatim, free) |
 | `GET /map/reverse?lat=&lng=` | Address for a dropped pin: `{address}` (empty when unknown) |
 | `GET /map/route-services?bbox=&types=` | Petrol bunks, weighbridges, puncture shops, tolls |
-| `GET /map/restrictions?bbox=` | Entry restrictions / no-entry timings `[{id, name, lat, lng, radiusKm, noEntryFrom, noEntryTo, vehicleTypes, note}]`. `bbox=minLng,minLat,maxLng,maxLat` (≤ 5°); route services `[{id, type, name, lat, lng}]` |
+| `GET /map/restrictions?bbox=` | Entry restrictions / no-entry timings `[{id, name, lat, lng, radiusKm, noEntryFrom, noEntryTo, vehicleTypes, note}]`. `bbox=minLng,minLat,maxLng,maxLat` (≤ 5°, min ≤ max, lat −90..90, lng −180..180, otherwise `400 VALIDATION_FAILED`); `types` only PETROL, WEIGHBRIDGE, PUNCTURE, TOLL (other → 400); route services `[{id, type, name, lat, lng}]` |
 
 ## 9. Organization
 
