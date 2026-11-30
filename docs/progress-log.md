@@ -13,6 +13,11 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
+## 2026-11-30 — Fixes from the friends' testing (B-1620–B-1623)
+- Done: B-1620 dead FCM tokens removed on 404/UNREGISTERED; B-1621 re-uploaded documents of verified users reach the admin queue; B-1622 licence-number format check on the DRIVING_LICENCE document; B-1623 driver history by delivery month. Tests: TesterFixesIT, RealAdaptersTest.
+- Decided (founder): receivers keep seeing a load only after a driver accepts it. Frontend findings (wallet calls for receivers A-1201, upload-vs-submit, PAN hint, upload problem) are for the frontend team.
+- Contract changes: notes on `GET /driver/history` and `GET /admin/verifications` (no new fields).
+
 ## 2026-11-30 — AWS test server back up (docs/aws-server.md)
 - Done: backend-server (13.204.64.25) was down since 27 Nov (its Docker Postgres stopped, then a reboot; the backend had been started by hand). Now: Postgres restart policy `unless-stopped`, backend as systemd service `tranix-backend` (dev profile), 2 GB swap. SSH from AWS browser connect added to both security groups. tranix-backend-new is empty.
 - Notes: dev profile on a public IP means OTP 123456 works for anyone — switch to prod or stop the server after testing. No Elastic IP yet. Setup and undo steps in `docs/aws-server.md`.

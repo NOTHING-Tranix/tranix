@@ -70,7 +70,9 @@ public class NotificationService implements Notifier, MeContributor {
             }
             for (String token : users.fcmTokens(userId)) {
                 try {
-                    push.send(token, text.title(), text.body(), data);
+                    if (push.send(token, text.title(), text.body(), data) == com.nothing.tranix.shared.integrations.PushSender.Result.TOKEN_GONE) {
+                        users.removeFcmToken(userId, token); // B-1620: stop pushing to an uninstalled app
+                    }
                 } catch (RuntimeException e) {
                     log.warn("Push failed for notification {}", id);
                 }

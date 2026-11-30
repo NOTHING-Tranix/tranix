@@ -228,4 +228,6 @@ class Device {
     }
 
     String getFcmToken() { return fcmToken; }
+
+    UUID getUserId() { return userId; }
 }

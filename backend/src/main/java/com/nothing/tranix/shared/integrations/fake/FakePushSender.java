@@ -21,13 +21,24 @@ public class FakePushSender implements PushSender {
 
     private final List<SentPush> sent = new CopyOnWriteArrayList<>();
 
+    /** Tokens that behave like an uninstalled app (tests): sending to them returns {@link Result#TOKEN_GONE}. */
+    private final java.util.Set<String> gone = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     @Override
-    public void send(String fcmToken, String title, String body, Map<String, String> data) {
+    public Result send(String fcmToken, String title, String body, Map<String, String> data) {
+        if (gone.contains(fcmToken)) {
+            return Result.TOKEN_GONE;
+        }
         if (sent.size() >= MAX_KEPT) {
             sent.remove(0);
         }
         sent.add(new SentPush(fcmToken, title, body, Map.copyOf(data)));
         log.info("[fake-push] {}", title);
+        return Result.SENT;
+    }
+
+    public void markGone(String fcmToken) {
+        gone.add(fcmToken);
     }
 
     public List<SentPush> sent() {
@@ -36,6 +47,7 @@ public class FakePushSender implements PushSender {
 
     public void clear() {
         sent.clear();
+        gone.clear();
     }
 
     public record SentPush(String fcmToken, String title, String body, Map<String, String> data) {

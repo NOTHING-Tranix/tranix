@@ -102,6 +102,12 @@ class UserDirectoryImpl implements UserDirectory {
     }
 
     @Override
+    @Transactional
+    public void removeFcmToken(UUID userId, String fcmToken) {
+        devices.findByFcmToken(fcmToken).filter(d -> d.getUserId().equals(userId)).ifPresent(devices::delete);
+    }
+
+    @Override
     public Map<String, Object> roleProfile(UUID userId) {
         return identity.roleProfile(userId);
     }
