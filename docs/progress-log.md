@@ -13,6 +13,14 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
+## 2026-11-30 — AWS test server back up (docs/aws-server.md)
+- Done: backend-server (13.204.64.25) was down since 27 Nov (its Docker Postgres stopped, then a reboot; the backend had been started by hand). Now: Postgres restart policy `unless-stopped`, backend as systemd service `tranix-backend` (dev profile), 2 GB swap. SSH from AWS browser connect added to both security groups. tranix-backend-new is empty.
+- Notes: dev profile on a public IP means OTP 123456 works for anyone — switch to prod or stop the server after testing. No Elastic IP yet. Setup and undo steps in `docs/aws-server.md`.
+
+## 2026-11-30 — Driver location while on duty (D-37, A-1202)
+- Done: A-1202 — while on duty with no trip the app sends the position with `PUT /driver/duty` after ~1 km of movement, at most every 2 min (Android notification shown); stops off duty, on a trip, on sign-out. The explainer now covers duty; the confirm sheet scrolls. (Entry restored: it was dropped when PR #3's merge conflict was resolved.)
+- Contract changes: note on `PUT /driver/duty` (no new endpoint). Decision D-37; product-spec §16, frontend CLAUDE.md rule 9, screens.md and play-console.md updated.
+
 ## 2026-11-30 — BE-2 API check + B-1619
 - Done: per-API live check of all 37 BE-2 APIs (Loads, Driver suggestions, Driver · Trip, wish list, farmers, Map): 121/124 passed; the 3 Map failures fixed in B-1619.
 - Contract changes: `/map/restrictions` and `/map/route-services` refuse an out-of-range or swapped `bbox` and unknown `types` with 400 VALIDATION_FAILED.
