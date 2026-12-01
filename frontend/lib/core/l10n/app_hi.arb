@@ -528,5 +528,7 @@
   "alreadyRegisteredHint": "इस नंबर से साइन इन करें।",
 
   "pickMonthYear": "MM/YYYY चुनें",
-  "validityMonthHint": "दस्तावेज़ पर छपा महीना और साल"
+  "validityMonthHint": "दस्तावेज़ पर छपा महीना और साल",
+
+  "pressBackAgainToExit": "बाहर निकलने के लिए फिर से बैक दबाएँ"
 }

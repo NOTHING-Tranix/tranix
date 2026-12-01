@@ -41,7 +41,7 @@ class ProfileScreen extends ConsumerWidget {
     final verification = ref.watch(verificationProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.navProfile)),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => refreshProfile(ref),
         child: AsyncView(
           value: me,
@@ -760,7 +760,7 @@ class VerificationScreen extends ConsumerWidget {
             VerificationStatus.verified => l.verifiedInfo,
             _ => l.notSubmittedInfo,
           };
-          return RefreshIndicator(
+          return AppRefreshIndicator(
             onRefresh: () async => ref.invalidate(verificationProvider),
             child: ListView(
               padding: const EdgeInsets.all(16),

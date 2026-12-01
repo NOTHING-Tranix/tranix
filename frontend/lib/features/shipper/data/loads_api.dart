@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/interceptors.dart';
@@ -60,22 +61,22 @@ class LoadsApi {
 final loadsApiProvider = Provider<LoadsApi>((ref) => LoadsApi(ref.watch(dioProvider)));
 
 final loadListProvider = FutureProvider.autoDispose.family<Paged<LoadSummary>, bool>(
-  (ref, ongoing) => ref.watch(loadsApiProvider).list(ongoing: ongoing),
+  (ref, ongoing) => ref.watchApi(loadsApiProvider).list(ongoing: ongoing),
 );
 
 /// FN-03: loads posted for one farmer (scope, farmerId).
 final farmerLoadListProvider = FutureProvider.autoDispose.family<Paged<LoadSummary>, (bool, String)>(
-  (ref, key) => ref.watch(loadsApiProvider).list(ongoing: key.$1, farmerId: key.$2),
+  (ref, key) => ref.watchApi(loadsApiProvider).list(ongoing: key.$1, farmerId: key.$2),
 );
 
 final loadDetailProvider = FutureProvider.autoDispose.family<LoadDetail, String>(
-  (ref, id) => ref.watch(loadsApiProvider).detail(id),
+  (ref, id) => ref.watchApi(loadsApiProvider).detail(id),
 );
 
 final trackingProvider = FutureProvider.autoDispose.family<LoadTracking, String>(
-  (ref, id) => ref.watch(loadsApiProvider).tracking(id),
+  (ref, id) => ref.watchApi(loadsApiProvider).tracking(id),
 );
 
 final loadOtpProvider = FutureProvider.autoDispose.family<OtpView, String>(
-  (ref, id) => ref.watch(loadsApiProvider).otp(id),
+  (ref, id) => ref.watchApi(loadsApiProvider).otp(id),
 );

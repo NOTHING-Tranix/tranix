@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
+import '../../core/router/deep_link.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/utils/formatters.dart';
@@ -37,11 +39,11 @@ class NotificationsApi {
 final notificationsApiProvider = Provider<NotificationsApi>((ref) => NotificationsApi(ref.watch(dioProvider)));
 
 final notificationSummaryProvider = FutureProvider.autoDispose<NotificationSummary>(
-  (ref) => ref.watch(notificationsApiProvider).summary(),
+  (ref) => ref.watchApi(notificationsApiProvider).summary(),
 );
 
 final notificationsProvider = FutureProvider.autoDispose.family<Paged<AppNotification>, NotificationTab>(
-  (ref, tab) => ref.watch(notificationsApiProvider).list(tab),
+  (ref, tab) => ref.watchApi(notificationsApiProvider).list(tab),
 );
 
 const _tabs = [NotificationTab.trips, NotificationTab.wallet, NotificationTab.tranix, NotificationTab.account];
@@ -112,7 +114,7 @@ class _NotificationList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       onRefresh: () async => _refreshAll(ref),
       child: AsyncView(
         value: ref.watch(notificationsProvider(tab)),
@@ -138,7 +140,7 @@ class _NotificationList extends ConsumerWidget {
                           _refreshAll(ref);
                         } catch (_) {}
                       }
-                      if (n.route != null && context.mounted) await context.push(n.route!);
+                      if (n.route != null && context.mounted) openDeepLink(GoRouter.of(context), n.route!);
                     },
                   );
                 },
@@ -178,7 +180,7 @@ class HomeNotificationCards extends ConsumerWidget {
             title: Text(label, style: Theme.of(context).textTheme.labelMedium),
             subtitle: Text('${n.title}\n${n.body}'),
             isThreeLine: true,
-            onTap: n.route == null ? null : () => context.push(n.route!),
+            onTap: n.route == null ? null : () => openDeepLink(GoRouter.of(context), n.route!),
           ),
         );
     return Column(

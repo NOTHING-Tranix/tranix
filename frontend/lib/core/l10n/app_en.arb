@@ -579,5 +579,7 @@
   "alreadyRegisteredHint": "Sign in with this number instead.",
 
   "pickMonthYear": "Select MM/YYYY",
-  "validityMonthHint": "Month and year printed on the document"
+  "validityMonthHint": "Month and year printed on the document",
+
+  "pressBackAgainToExit": "Press back again to exit"
 }

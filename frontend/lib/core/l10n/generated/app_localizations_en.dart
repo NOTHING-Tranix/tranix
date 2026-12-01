@@ -1695,4 +1695,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validityMonthHint => 'Month and year printed on the document';
+
+  @override
+  String get pressBackAgainToExit => 'Press back again to exit';
 }

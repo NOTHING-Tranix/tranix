@@ -1713,4 +1713,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get validityMonthHint => 'ஆவணத்தில் உள்ள மாதம் மற்றும் ஆண்டு';
+
+  @override
+  String get pressBackAgainToExit => 'வெளியேற மீண்டும் பின் அழுத்தவும்';
 }

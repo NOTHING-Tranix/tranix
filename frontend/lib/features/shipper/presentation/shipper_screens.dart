@@ -44,7 +44,7 @@ class ShipperHomeScreen extends ConsumerWidget {
     final postingCharge = ref.watch(publicSettingsProvider).value?.postingChargeInr;
     return Scaffold(
       appBar: AppBar(title: Text(l.navHome), actions: const [NotificationBell(), ProfileAvatarButton()]),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async {
           ref.invalidate(loadListProvider(true));
           ref.invalidate(notificationSummaryProvider);
@@ -177,7 +177,7 @@ class _LoadListScreenState extends ConsumerState<LoadListScreen> {
             ),
           ),
         Expanded(
-          child: RefreshIndicator(
+          child: AppRefreshIndicator(
             onRefresh: () async => ref.invalidate(provider),
             child: AsyncView(
               value: ref.watch(provider),
@@ -665,7 +665,7 @@ class LoadDetailScreen extends ConsumerWidget {
       body: AsyncView(
         value: detail,
         onRetry: () => ref.invalidate(loadDetailProvider(id)),
-        data: (d) => RefreshIndicator(
+        data: (d) => AppRefreshIndicator(
           onRefresh: () async => ref.invalidate(loadDetailProvider(id)),
           child: ListView(
             padding: const EdgeInsets.all(16),

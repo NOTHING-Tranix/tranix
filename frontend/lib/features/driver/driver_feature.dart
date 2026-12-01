@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -60,9 +61,9 @@ class DriverApi {
 }
 
 final driverApiProvider = Provider<DriverApi>((ref) => DriverApi(ref.watch(dioProvider)));
-final driverHomeProvider = FutureProvider.autoDispose<DriverHome>((ref) => ref.watch(driverApiProvider).home());
-final invitationsProvider = FutureProvider.autoDispose<List<Invitation>>((ref) => ref.watch(driverApiProvider).invitations());
-final driverTruckProvider = FutureProvider.autoDispose<Truck?>((ref) => ref.watch(driverApiProvider).truck());
+final driverHomeProvider = FutureProvider.autoDispose<DriverHome>((ref) => ref.watchApi(driverApiProvider).home());
+final invitationsProvider = FutureProvider.autoDispose<List<Invitation>>((ref) => ref.watchApi(driverApiProvider).invitations());
+final driverTruckProvider = FutureProvider.autoDispose<Truck?>((ref) => ref.watchApi(driverApiProvider).truck());
 
 String truckStatusLabel(AppLocalizations l, TruckStatus s) => switch (s) {
       TruckStatus.available => l.truckAvailable,
@@ -126,7 +127,7 @@ class DriverHomeScreen extends ConsumerWidget {
     final invitations = ref.watch(invitationsProvider).value ?? const <Invitation>[];
     return Scaffold(
       appBar: AppBar(title: Text(l.navHome), actions: const [NotificationBell(), ProfileAvatarButton()]),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => _refreshDriver(ref),
         child: AsyncView(
           value: home,

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,7 +77,7 @@ final paymentsApiProvider = Provider<PaymentsApi>((ref) => PaymentsApi(ref.watch
 String monthKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
 
 final driverHistoryProvider = FutureProvider.autoDispose.family<DriverHistory, String>(
-  (ref, month) => ref.watch(paymentsApiProvider).driverHistory(month),
+  (ref, month) => ref.watchApi(paymentsApiProvider).driverHistory(month),
 );
 
 String paymentModeLabel(AppLocalizations l, PaymentMode? m) => switch (m) {
@@ -236,7 +237,7 @@ class _DriverHistoryScreenState extends ConsumerState<DriverHistoryScreen> {
       body: AsyncView(
         value: ref.watch(driverHistoryProvider(key)),
         onRetry: () => ref.invalidate(driverHistoryProvider(key)),
-        data: (h) => RefreshIndicator(
+        data: (h) => AppRefreshIndicator(
           onRefresh: () async => ref.invalidate(driverHistoryProvider(key)),
           child: ListView(
             padding: const EdgeInsets.all(16),

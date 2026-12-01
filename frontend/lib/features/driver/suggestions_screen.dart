@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -49,7 +50,7 @@ class SuggestionSort extends Notifier<String> {
 final suggestionSortProvider = NotifierProvider<SuggestionSort, String>(SuggestionSort.new);
 
 final suggestionsProvider = FutureProvider.autoDispose<List<Suggestion>>(
-  (ref) => ref.watch(suggestionsApiProvider).list(ref.watch(suggestionSortProvider)),
+  (ref) => ref.watchApi(suggestionsApiProvider).list(ref.watch(suggestionSortProvider)),
 );
 
 /// DR-03 Trip suggestions: area-only cards, sort, 30 s polling while visible (D-18), accept/reject.
@@ -163,7 +164,7 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
     final lowBalance = home != null && home.orgName == null && charge != null && (home.walletBalanceInr ?? 0) < charge;
     return Scaffold(
       appBar: AppBar(title: Text(l.navSuggestions), actions: const [NotificationBell(), ProfileAvatarButton()]),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => ref.invalidate(suggestionsProvider),
         child: ListView(
           padding: const EdgeInsets.all(16),

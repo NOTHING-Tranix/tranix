@@ -1698,4 +1698,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get validityMonthHint => 'दस्तावेज़ पर छपा महीना और साल';
+
+  @override
+  String get pressBackAgainToExit => 'बाहर निकलने के लिए फिर से बैक दबाएँ';
 }

@@ -78,7 +78,19 @@ class SessionController extends Notifier<SessionState> {
 
   /// Updates the cached `Me` (e.g. after `GET /me`).
   void updateMe(Me me) {
-    if (state is SignedIn) state = SignedIn(me);
+    final s = state;
+    if (s is SignedIn && s.me != me) state = SignedIn(me);
+  }
+
+  /// `GET /me` again (pull-to-refresh, app resume). Failures keep the cached copy.
+  Future<void> refreshMe() async {
+    if (state is! SignedIn) return;
+    try {
+      final res = await guardApi(() => ref.read(dioProvider).get<Map<String, dynamic>>('/me'));
+      updateMe(Me.fromJson(res.data!));
+    } catch (_) {
+      // offline or server error: the screens show their own error states
+    }
   }
 
   Future<void> signOut() async {

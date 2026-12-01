@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -61,7 +62,7 @@ class FarmersApi {
 
 final farmersApiProvider = Provider<FarmersApi>((ref) => FarmersApi(ref.watch(dioProvider)));
 final farmersProvider = FutureProvider.autoDispose.family<Paged<Farmer>, String>(
-    (ref, q) => ref.watch(farmersApiProvider).list(q: q.isEmpty ? null : q));
+    (ref, q) => ref.watchApi(farmersApiProvider).list(q: q.isEmpty ? null : q));
 
 /// FN-02 farmers list: search, add, edit, deactivate.
 class FarmersScreen extends ConsumerStatefulWidget {
@@ -137,7 +138,7 @@ class _FarmersScreenState extends ConsumerState<FarmersScreen> {
               final hasMore = page.items.isNotEmpty && items.length < page.total;
               return items.isEmpty
                 ? EmptyState(icon: Icons.agriculture_outlined, message: l.noFarmers)
-                : RefreshIndicator(
+                : AppRefreshIndicator(
                     onRefresh: () async => ref.invalidate(farmersProvider(_q)),
                     child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 88), children: [
                       for (final f in items)

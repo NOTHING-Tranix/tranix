@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,8 +56,8 @@ class ReceiverApi {
 
 final receiverApiProvider = Provider<ReceiverApi>((ref) => ReceiverApi(ref.watch(dioProvider)));
 final receiverLoadsProvider =
-    FutureProvider.autoDispose.family<List<Map<String, dynamic>>, bool>((ref, ongoing) => ref.watch(receiverApiProvider).loads(ongoing: ongoing));
-final receiverLoadProvider = FutureProvider.autoDispose.family<ReceiverLoad, String>((ref, id) => ref.watch(receiverApiProvider).detail(id));
+    FutureProvider.autoDispose.family<List<Map<String, dynamic>>, bool>((ref, ongoing) => ref.watchApi(receiverApiProvider).loads(ongoing: ongoing));
+final receiverLoadProvider = FutureProvider.autoDispose.family<ReceiverLoad, String>((ref, id) => ref.watchApi(receiverApiProvider).detail(id));
 
 /// RC-01 incoming loads (ongoing) / history.
 class ReceiverLoadsScreen extends ConsumerWidget {
@@ -74,7 +75,7 @@ class ReceiverLoadsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(receiverLoadsProvider(ongoing)),
         data: (list) => list.isEmpty
             ? EmptyState(icon: Icons.inventory_2_outlined, message: ongoing ? l.noIncomingLoads : l.noLoads)
-            : RefreshIndicator(
+            : AppRefreshIndicator(
                 onRefresh: () async => ref.invalidate(receiverLoadsProvider(ongoing)),
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   for (final m in list)
@@ -119,7 +120,7 @@ class ReceiverLoadScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(receiverLoadProvider(id)),
         data: (r) {
           final d = r.detail;
-          return RefreshIndicator(
+          return AppRefreshIndicator(
             onRefresh: () async => ref.invalidate(receiverLoadProvider(id)),
             child: ListView(padding: const EdgeInsets.all(16), children: [
               Row(children: [Expanded(child: Text(d.code, style: Theme.of(context).textTheme.titleLarge)), StatusChip.load(context, d.status)]),

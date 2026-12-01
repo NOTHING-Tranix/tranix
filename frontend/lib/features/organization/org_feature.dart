@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,12 +82,12 @@ class OrgApi {
 }
 
 final orgApiProvider = Provider<OrgApi>((ref) => OrgApi(ref.watch(dioProvider)));
-final orgDashboardProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) => ref.watch(orgApiProvider).dashboard());
-final orgTrucksProvider = FutureProvider.autoDispose<List<Truck>>((ref) => ref.watch(orgApiProvider).trucks());
-final orgDriversProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.watch(orgApiProvider).drivers());
-final orgAllocationsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.watch(orgApiProvider).allocations());
+final orgDashboardProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) => ref.watchApi(orgApiProvider).dashboard());
+final orgTrucksProvider = FutureProvider.autoDispose<List<Truck>>((ref) => ref.watchApi(orgApiProvider).trucks());
+final orgDriversProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.watchApi(orgApiProvider).drivers());
+final orgAllocationsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.watchApi(orgApiProvider).allocations());
 final orgTripsProvider = FutureProvider.autoDispose.family<List<LoadSummary>, (String?, String?)>(
-    (ref, k) => ref.watch(orgApiProvider).trips(by: k.$1, id: k.$2));
+    (ref, k) => ref.watchApi(orgApiProvider).trips(by: k.$1, id: k.$2));
 
 void _refreshFleet(WidgetRef ref) {
   ref.invalidate(orgTrucksProvider);
@@ -129,7 +130,7 @@ class OrgDashboardScreen extends ConsumerWidget {
           Widget stat(String label, Object? value, IconData icon) => Card(
                 child: ListTile(leading: Icon(icon), title: Text(label), trailing: Text('${n(value)}', style: Theme.of(context).textTheme.titleLarge)),
               );
-          return RefreshIndicator(
+          return AppRefreshIndicator(
             onRefresh: () async => ref.invalidate(orgDashboardProvider),
             child: ListView(padding: const EdgeInsets.all(16), children: [
               const HomeNotificationCards(),
@@ -187,7 +188,7 @@ class OrgTrucksScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(orgTrucksProvider),
         data: (list) => list.isEmpty
             ? EmptyState(icon: Icons.local_shipping_outlined, message: l.noTrucksYet)
-            : RefreshIndicator(
+            : AppRefreshIndicator(
                 onRefresh: () async => ref.invalidate(orgTrucksProvider),
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
                   for (final t in list)
@@ -415,7 +416,7 @@ class OrgDriversScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(orgDriversProvider),
         data: (list) => list.isEmpty
             ? EmptyState(icon: Icons.people_outline, message: l.noDriversYet)
-            : RefreshIndicator(
+            : AppRefreshIndicator(
                 onRefresh: () async => _refreshFleet(ref),
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
                   for (final d in list)
@@ -653,7 +654,7 @@ class _OrgTripsScreenState extends ConsumerState<OrgTripsScreen> {
             onRetry: () => ref.invalidate(orgTripsProvider(key)),
             data: (list) => list.isEmpty
                 ? EmptyState(icon: Icons.route, message: l.noTrips)
-                : RefreshIndicator(
+                : AppRefreshIndicator(
                     onRefresh: () async => ref.invalidate(orgTripsProvider(key)),
                     child: ListView(padding: const EdgeInsets.all(16), children: [for (final t in list) LoadCard(load: t, openDetail: false)]),
                   ),

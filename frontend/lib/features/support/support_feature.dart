@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,8 +61,8 @@ class SupportApi {
 }
 
 final supportApiProvider = Provider<SupportApi>((ref) => SupportApi(ref.watch(dioProvider)));
-final ticketsProvider = FutureProvider.autoDispose<List<Ticket>>((ref) => ref.watch(supportApiProvider).list());
-final ticketProvider = FutureProvider.autoDispose.family<Ticket, String>((ref, id) => ref.watch(supportApiProvider).get(id));
+final ticketsProvider = FutureProvider.autoDispose<List<Ticket>>((ref) => ref.watchApi(supportApiProvider).list());
+final ticketProvider = FutureProvider.autoDispose.family<Ticket, String>((ref, id) => ref.watchApi(supportApiProvider).get(id));
 
 /// The user's recent trips for the ticket form, per role: (loadId, code).
 final recentTripsProvider = FutureProvider.autoDispose<List<(String, String)>>((ref) async {
@@ -110,7 +111,7 @@ class SupportScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(ticketsProvider),
         data: (list) => list.isEmpty
             ? EmptyState(icon: Icons.support_agent, message: l.noTickets)
-            : RefreshIndicator(
+            : AppRefreshIndicator(
                 onRefresh: () async => ref.invalidate(ticketsProvider),
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
                   for (final t in list)

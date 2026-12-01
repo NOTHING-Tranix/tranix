@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,8 +44,8 @@ class TrustApi {
 }
 
 final trustApiProvider = Provider<TrustApi>((ref) => TrustApi(ref.watch(dioProvider)));
-final trustScoreProvider = FutureProvider.autoDispose<TrustScore>((ref) => ref.watch(trustApiProvider).score());
-final trustEventsProvider = FutureProvider.autoDispose<Paged<TrustEvent>>((ref) => ref.watch(trustApiProvider).events());
+final trustScoreProvider = FutureProvider.autoDispose<TrustScore>((ref) => ref.watchApi(trustApiProvider).score());
+final trustEventsProvider = FutureProvider.autoDispose<Paged<TrustEvent>>((ref) => ref.watchApi(trustApiProvider).events());
 
 String trustEventLabel(AppLocalizations l, String event) => switch (event) {
   'ON_TIME' => l.evOnTime,
@@ -70,7 +71,7 @@ class TrustScoreScreen extends ConsumerWidget {
     final c = context.statusColors;
     return Scaffold(
       appBar: AppBar(title: Text(l.trustScore)),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async {
           ref.invalidate(trustScoreProvider);
           ref.invalidate(trustEventsProvider);

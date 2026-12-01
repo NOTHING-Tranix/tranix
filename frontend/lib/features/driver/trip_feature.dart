@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -76,7 +77,7 @@ class TripApi {
 }
 
 final tripApiProvider = Provider<TripApi>((ref) => TripApi(ref.watch(dioProvider)));
-final currentTripProvider = FutureProvider.autoDispose<LoadDetail?>((ref) => ref.watch(tripApiProvider).currentTrip());
+final currentTripProvider = FutureProvider.autoDispose<LoadDetail?>((ref) => ref.watchApi(tripApiProvider).currentTrip());
 
 const _locationUnavailable = 'LOCATION_UNAVAILABLE';
 
@@ -363,7 +364,7 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
     final limit = ref.watch(publicSettingsProvider).value?.revisionLimit ?? 5;
     return Scaffold(
       appBar: AppBar(title: Text(l.navCurrentTrip), actions: const [NotificationBell(), ProfileAvatarButton()]),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => _refresh(),
         child: AsyncView(
           value: trip,

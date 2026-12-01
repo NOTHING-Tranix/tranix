@@ -1,6 +1,7 @@
 /// Shared UI from docs/ui-guidelines.md (A-005). Feature screens use these instead of raw widgets.
 library;
 
+export 'app_refresh_indicator.dart';
 export 'blocking_reason_card.dart';
 export 'completion_ring.dart';
 export 'confirm_sheet.dart';

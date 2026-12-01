@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
+import '../../core/refresh.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controller.dart';
 import '../../shared/models/enums.dart';
@@ -10,31 +12,88 @@ import '../../core/widgets/widgets.dart';
 import '../trust_score/trust_feature.dart';
 
 /// Bottom-navigation scaffold of a role (`StatefulShellRoute`), with the offline banner on top.
-class RoleShell extends StatelessWidget {
+/// Keeps data fresh while the app stays open (back from another app, tab switch) and asks for a second back press
+/// before leaving the app from the home tab.
+class RoleShell extends ConsumerStatefulWidget {
   const RoleShell({super.key, required this.tabs, required this.navigationShell});
 
   final List<ShellTab> tabs;
   final StatefulNavigationShell navigationShell;
 
   @override
+  ConsumerState<RoleShell> createState() => _RoleShellState();
+}
+
+class _RoleShellState extends ConsumerState<RoleShell> {
+  late final AppLifecycleListener _lifecycle;
+  DateTime? _lastBack;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => refreshApp(ref, minGap: const Duration(seconds: 15)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _onTab(int i) {
+    final shell = widget.navigationShell;
+    shell.goBranch(i, initialLocation: i == shell.currentIndex);
+    refreshApp(ref, minGap: const Duration(seconds: 10));
+  }
+
+  void _onBack(bool didPop, Object? _) {
+    if (didPop) return;
+    final shell = widget.navigationShell;
+    if (shell.currentIndex != 0) {
+      shell.goBranch(0);
+      return;
+    }
+    final now = DateTime.now();
+    if (_lastBack != null && now.difference(_lastBack!) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBack = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        key: const Key('press-back-again'),
+        content: Text(AppLocalizations.of(context).pressBackAgainToExit),
+        duration: const Duration(seconds: 2),
+      ));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      body: Column(
-        children: [
-          const OfflineBanner(),
-          const _ProfileBanner(),
-          const _RatingPrompt(),
-          Expanded(child: navigationShell),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
-        destinations: [
-          for (final tab in tabs)
-            NavigationDestination(icon: Icon(tabIcon(tab.label)), label: tabLabel(l, tab.label)),
-        ],
+    final shell = widget.navigationShell;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: _onBack,
+      child: Scaffold(
+        body: Column(
+          children: [
+            const OfflineBanner(),
+            const _ProfileBanner(),
+            const _RatingPrompt(),
+            Expanded(child: shell),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: _onTab,
+          destinations: [
+            for (final tab in widget.tabs)
+              NavigationDestination(icon: Icon(tabIcon(tab.label)), label: tabLabel(l, tab.label)),
+          ],
+        ),
       ),
     );
   }

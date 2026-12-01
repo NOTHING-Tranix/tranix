@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -88,9 +89,9 @@ class WishlistApi {
 }
 
 final wishlistApiProvider = Provider<WishlistApi>((ref) => WishlistApi(ref.watch(dioProvider)));
-final wishlistProvider = FutureProvider.autoDispose<List<WishlistEntry>>((ref) => ref.watch(wishlistApiProvider).list());
+final wishlistProvider = FutureProvider.autoDispose<List<WishlistEntry>>((ref) => ref.watchApi(wishlistApiProvider).list());
 final wishlistCandidatesProvider =
-    FutureProvider.autoDispose<List<WishlistCandidate>>((ref) => ref.watch(wishlistApiProvider).candidates());
+    FutureProvider.autoDispose<List<WishlistCandidate>>((ref) => ref.watchApi(wishlistApiProvider).candidates());
 
 String entryTitle(WishlistEntry e) =>
     e.targetType == WishlistTargetType.truck ? (e.truckNumber ?? '') : (e.orgName ?? '');
@@ -139,7 +140,7 @@ class _MyList extends ConsumerWidget {
     return AsyncView(
       value: ref.watch(wishlistProvider),
       onRetry: () => ref.invalidate(wishlistProvider),
-      data: (list) => RefreshIndicator(
+      data: (list) => AppRefreshIndicator(
         onRefresh: () async => ref.invalidate(wishlistProvider),
         child: ListView(padding: const EdgeInsets.all(16), children: [
           Text(l.wishlistCount(list.length, max), style: Theme.of(context).textTheme.labelLarge),

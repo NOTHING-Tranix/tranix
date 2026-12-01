@@ -3261,6 +3261,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Month and year printed on the document'**
   String get validityMonthHint;
+
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get pressBackAgainToExit;
 }
 
 class _AppLocalizationsDelegate
