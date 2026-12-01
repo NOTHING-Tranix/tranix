@@ -7,7 +7,7 @@ abstract final class FieldLimits {
   static const otp = 6;
   static const pin = 6;
   static const aadhaarLast4 = 4;
-  static const name = 20;
+  static const name = 60; // matches backend @Size(max = 60) and Validators.name
   static const businessName = 40;
   static const email = 50;
   static const address = 100;
@@ -17,7 +17,7 @@ abstract final class FieldLimits {
   static const note = 300; // reasons, remarks, comments, notes
   static const message = 1000;
   static const reference = 30;
-  static const truckNumber = 12;
+  static const truckNumber = 16; // backend cap; allows "TN 57 AB 1234" (spaces/dashes are stripped server-side)
   static const idNumber = 20;
   static const search = 30;
   static const url = 100;
