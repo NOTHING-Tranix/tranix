@@ -2,7 +2,6 @@
   "@@locale": "hi",
   "appTitle": "ट्रानिक्स",
   "tagline": "सत्यापित सड़क माल ढुलाई",
-
   "actionRetry": "फिर से कोशिश करें",
   "actionOk": "ठीक है",
   "actionCancel": "रद्द करें",
@@ -11,7 +10,6 @@
   "actionSignIn": "साइन इन करें",
   "actionSignOut": "साइन आउट करें",
   "actionContinue": "आगे बढ़ें",
-
   "chooseLanguage": "अपनी भाषा चुनें",
   "stateLoading": "लोड हो रहा है…",
   "stateEmpty": "अभी यहाँ कुछ नहीं है",
@@ -19,14 +17,12 @@
   "comingSoon": "यह स्क्रीन जल्द आ रही है।",
   "demoTitle": "डेमो (नमूना डेटा)",
   "demoOpenAs": "{role} के रूप में खोलें",
-
   "roleLoadProvider": "लोड प्रदाता",
   "roleFarmerNetwork": "किसान नेटवर्क",
   "roleDriver": "ड्राइवर",
   "roleOrganization": "संगठन",
   "roleReceiver": "प्राप्तकर्ता",
   "roleAdmin": "एडमिन",
-
   "navHome": "होम",
   "navTracking": "ट्रैकिंग",
   "navHistory": "इतिहास",
@@ -41,7 +37,6 @@
   "navTrips": "यात्राएँ",
   "navLoads": "लोड",
   "navNotifications": "सूचनाएँ",
-
   "loadStatusNotAccepted": "स्वीकार नहीं हुआ",
   "loadStatusAccepted": "स्वीकार हुआ",
   "loadStatusAmountNegotiation": "राशि अनुरोध",
@@ -57,11 +52,9 @@
   "paymentStatusConfirmed": "भुगतान की पुष्टि हुई",
   "paymentStatusDisputed": "विवादित",
   "statusUnknown": "अज्ञात",
-
   "walletBalance": "वॉलेट बैलेंस",
   "trustScore": "ट्रस्ट स्कोर",
   "verificationBanner": "शुरू करने के लिए सत्यापन पूरा करें",
-
   "errorValidationFailed": "कृपया चिह्नित फ़ील्ड जाँचें।",
   "errorUnauthenticated": "कृपया फिर से साइन इन करें।",
   "errorTokenExpired": "आपका सत्र समाप्त हो गया। कृपया फिर से साइन इन करें।",
@@ -487,7 +480,6 @@
   "remarksLabel": "टिप्पणी",
   "remarksRequired": "कमी या नुकसान बताएँ",
   "receiptSent": "रसीद भेज दी गई",
-  "addPhoto": "फ़ोटो जोड़ें",
   "expectedDelivery": "अनुमानित {time}",
   "newTicket": "नया अनुरोध",
   "noTickets": "अभी कोई सहायता अनुरोध नहीं।",
@@ -502,7 +494,6 @@
   "tripRequired": "यात्रा",
   "descriptionLabel": "विवरण",
   "photosUpTo3": "फ़ोटो (3 तक)",
-  "sendAction": "भेजें",
   "writeMessage": "संदेश लिखें",
   "reopenAction": "फिर खोलें",
   "ticketOpen": "खुला",
@@ -520,5 +511,13 @@
   "deleteRequested": "अनुरोध भेजा गया। सहायता टीम यहीं पुष्टि करेगी।",
   "searchPlace": "जगह या पता खोजें",
   "serverAddress": "सर्वर",
-  "serverAddressHint": "आपको दिया गया पता चिपकाएँ, जैसे abc.ngrok-free.dev. डिफ़ॉल्ट के लिए खाली छोड़ें।"
+  "serverAddressHint": "आपको दिया गया पता चिपकाएँ, जैसे abc.ngrok-free.dev. डिफ़ॉल्ट के लिए खाली छोड़ें।",
+  "windowInPast": "पिकअप का समय पहले ही निकल चुका है",
+  "windowEndBeforeStart": "समाप्ति समय शुरुआत के बाद होना चाहिए",
+  "areYouSure": "क्या आप निश्चित हैं?",
+  "replaceDraftBody": "इससे वह लोड बदल जाएगा जो आप भर रहे थे।",
+  "loadMore": "और दिखाएँ",
+  "landAcresInvalid": "ज़मीन एकड़ में दर्ज करें, जैसे 2.5",
+  "changeNumber": "नंबर बदलें",
+  "notAllowedOnTrip": "यात्रा के दौरान यह संभव नहीं है"
 }

@@ -300,6 +300,9 @@ public class LoadService implements LoadDirectory {
         m.put("canCancel", shipper && Load.CANCELLABLE.contains(l.status()));
         m.put("cancelInfo", shipper ? cancelInfo(l.status()) : null);
         m.put("audience", l.audience());
+        // Echoed to the owner so an edit (PUT) can send them back unchanged (audit LP2).
+        m.put("postedForFarmerId", shipper ? l.postedForFarmerId() : null);
+        m.put("wishlistEntryIds", shipper ? l.wishlistEntryIds() : null);
         m.put("wishlistUntil", l.wishlistUntil());
         m.put("openedToEveryoneAt", load.getOpenedToEveryoneAt());
         for (LoadEvents.DetailContributor c : contributors.orderedStream().toList()) {

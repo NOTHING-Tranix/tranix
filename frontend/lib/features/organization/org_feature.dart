@@ -344,9 +344,13 @@ class OrgTruckScreen extends ConsumerWidget {
                 label: Text(l.addDocument),
               ),
               const Divider(),
-              OutlinedButton.icon(onPressed: () => showTruckForm(context, ref, t), icon: const Icon(Icons.edit), label: Text(l.save)),
+              // "Edit", not "Save" (audit OR4).
+              OutlinedButton.icon(onPressed: () => showTruckForm(context, ref, t), icon: const Icon(Icons.edit), label: Text(l.editLoad)),
               OutlinedButton.icon(
-                onPressed: () async {
+                // Not while the truck is on a trip; ask first otherwise (audit OR1).
+                onPressed: t.status == TruckStatus.onTrip ? null : () async {
+                  final ok = await showConfirmSheet(context, title: l.areYouSure, message: t.number, confirmLabel: l.deactivateTruck);
+                  if (!ok || !context.mounted) return;
                   if (await _run(context, () => ref.read(orgApiProvider).deactivateTruck(t.id))) {
                     _refreshFleet(ref);
                     if (context.mounted) Navigator.pop(context);
@@ -430,7 +434,8 @@ class OrgDriversScreen extends ConsumerWidget {
                             (d['truckNumber'] as String?) ?? l.notAllocated,
                             if (_allocationOf(allocations, d['id'])?['status'] == 'PAUSED') l.pausedLabel,
                           ].join(' · ')),
-                          trailing: TrustScoreBadge(score: (d['trustScore'] as num?)?.toDouble() ?? 70),
+                          // No made-up 70 when the server sends no score (audit OR5).
+                          trailing: d['trustScore'] is num ? TrustScoreBadge(score: (d['trustScore'] as num).toDouble()) : null,
                           onTap: () => _driverSheet(context, ref, d, _allocationOf(allocations, d['id'])),
                         ),
                       ),
@@ -525,8 +530,10 @@ class OrgDriversScreen extends ConsumerWidget {
               ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.local_shipping_outlined),
                   title: Text('${(allocation['truck'] as Map?)?['number'] ?? ''}'),
                   subtitle: allocation['status'] == 'PAUSED' ? Text(l.pausedLabel) : null),
+              // Pause and remove are blocked while the driver is on a trip; remove asks first (audit OR2).
+              if (d['onTrip'] == true) Text(l.notAllowedOnTrip, style: TextStyle(color: Theme.of(c).colorScheme.error)),
               OutlinedButton(
-                onPressed: () async {
+                onPressed: d['onTrip'] == true ? null : () async {
                   Navigator.pop(c);
                   if (await _run(context, () => api.setAllocationStatus('${allocation['id']}', allocation['status'] == 'PAUSED' ? 'ACTIVE' : 'PAUSED'))) {
                     _refreshFleet(ref);
@@ -535,8 +542,11 @@ class OrgDriversScreen extends ConsumerWidget {
                 child: Text(allocation['status'] == 'PAUSED' ? l.resumeAction : l.pauseAction),
               ),
               OutlinedButton(
-                onPressed: () async {
+                onPressed: d['onTrip'] == true ? null : () async {
                   Navigator.pop(c);
+                  final ok = await showConfirmSheet(context,
+                      title: l.areYouSure, message: '${d['name']} · ${(allocation['truck'] as Map?)?['number'] ?? ''}', confirmLabel: l.removeAllocation);
+                  if (!ok || !context.mounted) return;
                   if (await _run(context, () => api.removeAllocation('${allocation['id']}'))) _refreshFleet(ref);
                 },
                 child: Text(l.removeAllocation),

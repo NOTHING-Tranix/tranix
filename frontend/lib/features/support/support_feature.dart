@@ -147,6 +147,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
   final _other = TextEditingController();
   final _description = TextEditingController();
   final _photos = <PickedUpload>[];
+  final _uploaded = <PickedUpload, String>{};
   bool _busy = false;
   String? _error;
 
@@ -168,7 +169,11 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
     final l = AppLocalizations.of(context);
     try {
       final api = ref.read(supportApiProvider);
-      final ids = <String>[for (final p in _photos) await uploadFile(api.dio, p)];
+      // Snapshot + reuse ids from an earlier partial attempt (audit SP2).
+      final ids = <String>[];
+      for (final p in List.of(_photos)) {
+        ids.add(_uploaded[p] ??= await uploadFile(api.dio, p));
+      }
       final t = await api.create({
         'type': _type,
         if (_type == 'OTHERS') 'otherText': _other.text.trim(),
@@ -237,8 +242,9 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
           ),
           Text(l.photosUpTo3),
           Wrap(spacing: 8, children: [
-            for (var i = 0; i < _photos.length; i++) InputChip(label: Text(_photos[i].name), onDeleted: () => setState(() => _photos.removeAt(i))),
-            if (_photos.length < 3)
+            for (var i = 0; i < _photos.length; i++)
+              InputChip(label: Text(_photos[i].name), onDeleted: _busy ? null : () => setState(() => _photos.removeAt(i))),
+            if (_photos.length < 3 && !_busy)
               ActionChip(
                 avatar: const Icon(Icons.add_a_photo_outlined),
                 label: Text(l.addPhoto),

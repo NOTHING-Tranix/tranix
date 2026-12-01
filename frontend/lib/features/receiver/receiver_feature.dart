@@ -166,6 +166,7 @@ class _ReceiptForm extends ConsumerStatefulWidget {
 
 class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   final _photos = <PickedUpload>[];
+  final _uploaded = <PickedUpload, String>{};
   String _condition = 'FULL';
   final _remarks = TextEditingController();
   bool _busy = false;
@@ -195,7 +196,11 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final api = ref.read(receiverApiProvider);
-      final ids = <String>[for (final p in _photos) await uploadFile(api.dio, p)];
+      // Upload over a snapshot of the list, and reuse ids from an earlier partial attempt (audit RC1, RC2).
+      final ids = <String>[];
+      for (final p in List.of(_photos)) {
+        ids.add(_uploaded[p] ??= await uploadFile(api.dio, p));
+      }
       await api.receipt(widget.loadId, ids, _condition, _remarks.text.trim().isEmpty ? null : _remarks.text.trim());
       ref.invalidate(receiverLoadProvider(widget.loadId));
       messenger.showSnackBar(SnackBar(content: Text(l.receiptSent)));
@@ -217,13 +222,13 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
           Text(l.receiptPhotos),
           Wrap(spacing: 8, children: [
             for (var i = 0; i < _photos.length; i++)
-              InputChip(label: Text(_photos[i].name), onDeleted: () => setState(() => _photos.removeAt(i))),
+              InputChip(label: Text(_photos[i].name), onDeleted: _busy ? null : () => setState(() => _photos.removeAt(i))),
           ]),
           if (_photos.length < 5)
             Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: () => _add(PickSource.camera), icon: const Icon(Icons.photo_camera), label: Text(l.camera))),
+              Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => _add(PickSource.camera), icon: const Icon(Icons.photo_camera), label: Text(l.camera))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: () => _add(PickSource.gallery), icon: const Icon(Icons.photo), label: Text(l.gallery))),
+              Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => _add(PickSource.gallery), icon: const Icon(Icons.photo), label: Text(l.gallery))),
             ]),
           const SizedBox(height: 8),
           SegmentedButton<String>(

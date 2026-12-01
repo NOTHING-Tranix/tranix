@@ -80,7 +80,15 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
   Future<void> _accept(Suggestion s) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final charge = ref.read(publicSettingsProvider).value?.tripChargeInr ?? 0;
+    // Wait for settings rather than showing a ₹0 charge (audit DR8).
+    int charge;
+    try {
+      charge = (await ref.read(publicSettingsProvider.future)).tripChargeInr;
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+      return;
+    }
+    if (!mounted) return;
     final ok = await showConfirmSheet(
       context,
       title: l.acceptConfirmTitle,
@@ -130,8 +138,11 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
     if (reason == null) return;
     try {
       await ref.read(suggestionsApiProvider).reject(s.loadId, reason);
-    } catch (_) {
-      // Already gone; refresh below.
+    } on AppException catch (e) {
+      // A load that is already gone is fine (refresh below); anything else is shown (audit DR9).
+      if (e.status != 404 && e.code != ApiErrorCode.loadTaken && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(AppLocalizations.of(context), e))));
+      }
     }
     ref.invalidate(suggestionsProvider);
   }

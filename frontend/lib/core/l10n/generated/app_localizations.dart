@@ -3171,6 +3171,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste the address you were given, e.g. abc.ngrok-free.dev. Leave empty for the default.'**
   String get serverAddressHint;
+
+  /// No description provided for @windowInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup time has already passed'**
+  String get windowInPast;
+
+  /// No description provided for @windowEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after start time'**
+  String get windowEndBeforeStart;
+
+  /// No description provided for @areYouSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get areYouSure;
+
+  /// No description provided for @replaceDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces the load you were filling in.'**
+  String get replaceDraftBody;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @landAcresInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter land in acres, e.g. 2.5'**
+  String get landAcresInvalid;
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// No description provided for @notAllowedOnTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible during a trip'**
+  String get notAllowedOnTrip;
 }
 
 class _AppLocalizationsDelegate

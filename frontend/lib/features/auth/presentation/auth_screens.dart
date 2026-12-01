@@ -9,6 +9,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/session/session_controller.dart';
 import '../../../core/settings_provider.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/widgets.dart';
@@ -18,10 +19,11 @@ import '../application/auth_flow.dart';
 
 /// Fixed +91 prefix, 10 digits, numeric keyboard (ui-guidelines "Forms").
 class MobileField extends StatelessWidget {
-  const MobileField({super.key, required this.controller, this.errorText});
+  const MobileField({super.key, required this.controller, this.errorText, this.enabled = true});
 
   final TextEditingController controller;
   final String? errorText;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +31,7 @@ class MobileField extends StatelessWidget {
     return TextFormField(
       key: const Key('mobile'),
       controller: controller,
+      enabled: enabled,
       keyboardType: TextInputType.phone,
       maxLength: 10,
       autofillHints: const [AutofillHints.telephoneNumberNational],
@@ -199,8 +202,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              MobileField(controller: _mobile),
-              if (_error != null) _ErrorText(error: _error!),
+              // Field errors go under the field, as on sign-up (audit AU4).
+              MobileField(controller: _mobile, errorText: _error?.fieldError('mobile')),
+              if (_error != null && _error!.fieldError('mobile') == null) _ErrorText(error: _error!),
               const SizedBox(height: 24),
               PrimaryButton(label: l.sendOtp, loading: _busy, onPressed: _submit),
               TextButton(onPressed: () => context.go(Routes.signUp), child: Text(l.noAccount)),
@@ -214,7 +218,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
 /// S-03 / S-04 page 2: 6-digit OTP with resend timer from settings.
 class OtpScreen extends ConsumerStatefulWidget {
-  const OtpScreen({super.key});
+  const OtpScreen({super.key, this.signUp = false});
+
+  /// Which form to return to when no OTP request is pending.
+  final bool signUp;
 
   @override
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
@@ -251,7 +258,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   }
 
   Future<void> _verify() async {
-    if (!Validators.otp(_code)) return;
+    // Auto-verify on the 6th digit plus a Verify tap must not send the code twice (audit AU3).
+    if (_busy || !Validators.otp(_code)) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -265,15 +273,20 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     }
   }
 
+  bool _resending = false;
+
   Future<void> _resend() async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    setState(() => _resending = true); // one resend at a time (audit AU2)
     try {
       await ref.read(authFlowProvider.notifier).resend();
       messenger.showSnackBar(SnackBar(content: Text(l.otpSent)));
-      setState(_startTimer);
+      if (mounted) setState(_startTimer);
     } on AppException catch (e) {
-      setState(() => _error = e);
+      if (mounted) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _resending = false);
     }
   }
 
@@ -282,6 +295,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final l = AppLocalizations.of(context);
     final draft = ref.watch(authFlowProvider);
     if (draft == null) {
+      // No OTP was requested in this run (app restarted here, or the page was opened directly): go back to the
+      // form instead of spinning forever (audit AU1).
+      // Right after a successful verify the draft is also null; the session redirect handles that case.
+      final back = widget.signUp ? Routes.signUp : Routes.signIn;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(sessionProvider) is! SignedIn) context.go(back);
+      });
       return Scaffold(appBar: AppBar(), body: const LoadingView());
     }
     return Scaffold(
@@ -306,7 +326,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
             PrimaryButton(label: l.verify, loading: _busy, onPressed: _verify),
             const SizedBox(height: 8),
             TextButton(
-              onPressed: _secondsLeft > 0 ? null : _resend,
+              onPressed: _secondsLeft > 0 || _resending ? null : _resend,
               child: Text(_secondsLeft > 0 ? l.resendIn(_secondsLeft) : l.resendOtp),
             ),
           ],

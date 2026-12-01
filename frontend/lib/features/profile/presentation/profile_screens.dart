@@ -294,7 +294,10 @@ class _EditBasicsScreenState extends ConsumerState<EditBasicsScreen> {
                 children: [
                   field('name', l.nameLabel, validator: (v) => Validators.name(v) ? null : l.nameInvalid),
                   field('email', l.emailLabel, type: TextInputType.emailAddress,
-                      validator: (v) => v == null || v.isEmpty || v.contains('@') ? null : l.emailInvalid),
+                      // name@domain.tld, not just any text with "@" (audit PR8).
+                      validator: (v) => v == null || v.trim().isEmpty || RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
+                          ? null
+                          : l.emailInvalid),
                   Text(l.address, style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   field('line', l.addressLine, validator: req),
@@ -333,9 +336,18 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
 
   TextEditingController c(String k) => _c.putIfAbsent(k, TextEditingController.new);
 
+  /// Set when the saved role profile couldn't be loaded: the form must not open empty, or Save would overwrite
+  /// the saved profile with blanks (audit PR2).
+  AppException? _loadError;
+  bool _dateMissing = false;
+
   @override
   void initState() {
     super.initState();
+    _loadRoleProfile();
+  }
+
+  void _loadRoleProfile() {
     ref.read(profileApiProvider).roleProfile().then((data) {
       data.forEach((k, v) {
         if (v is String && !{'accountType', 'idType', 'licenceValidUntil'}.contains(k)) c(k).text = v;
@@ -345,9 +357,14 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
       _choice['idType'] = data['idType'] as String?;
       final d = data['licenceValidUntil'];
       if (d is String) _date = DateTime.tryParse(d);
-      if (mounted) setState(() => _loaded = true);
-    }).catchError((Object _) {
-      if (mounted) setState(() => _loaded = true);
+      if (mounted) {
+        setState(() {
+          _loadError = null;
+          _loaded = true;
+        });
+      }
+    }).catchError((Object e) {
+      if (mounted) setState(() => _loadError = e is AppException ? e : const AppException(kind: AppErrorKind.unknown));
     });
   }
 
@@ -384,7 +401,9 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
   }
 
   Future<void> _save(Role role) async {
-    if (!_form.currentState!.validate()) return;
+    // Licence validity is required for drivers (audit PR4).
+    setState(() => _dateMissing = role == Role.driver && _date == null);
+    if (!_form.currentState!.validate() || _dateMissing) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -435,11 +454,17 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
           ),
         );
 
+    // Optional GSTIN / PAN: empty, or the backend's pattern (audit PR3).
+    String? Function(String?) optionalId(String type) =>
+        (v) => v == null || v.trim().isEmpty || Validators.idNumber(type, v) ? null : l.idNumberInvalid;
+
     final fields = switch (role) {
       Role.loadProvider => [
           choice('accountType', l.accountType, {'INDIVIDUAL': l.individual, 'BUSINESS': l.business}),
-          text('businessName', _choice['accountType'] == 'BUSINESS' ? l.businessName : l.businessNameOptional),
-          text('gstin', l.gstinOptional, caps: true),
+          // Required when the account is a business, as its label says (audit PR11).
+          text('businessName', _choice['accountType'] == 'BUSINESS' ? l.businessName : l.businessNameOptional,
+              required: _choice['accountType'] == 'BUSINESS'),
+          text('gstin', l.gstinOptional, caps: true, validator: optionalId('GSTIN')),
         ],
       Role.farmerNetwork => [
           text('networkName', l.networkName, required: true),
@@ -456,24 +481,34 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
           _DateField(
             label: l.licenceValidUntil,
             value: _date,
-            errorText: _error?.fieldError('licenceValidUntil'),
-            onChanged: (d) => setState(() => _date = d),
+            errorText: _error?.fieldError('licenceValidUntil') ?? (_dateMissing ? l.fieldRequired : null),
+            onChanged: (d) => setState(() {
+              _date = d;
+              _dateMissing = false;
+            }),
           ),
           text('vehicleClasses', l.vehicleClasses, required: true, caps: true),
-          text('emergencyContact', l.emergencyContact, type: TextInputType.phone),
+          // Optional, but a real mobile number when given (audit PR4).
+          text('emergencyContact', l.emergencyContact, type: TextInputType.phone,
+              validator: (v) => v == null || v.trim().isEmpty || Validators.mobile(v) ? null : l.mobileInvalid),
         ],
       Role.organization => [
           text('orgName', l.orgName, required: true),
           text('contactPerson', l.contactPerson, required: true),
-          text('gstin', l.gstinOptional, caps: true),
-          text('pan', l.panOptional, caps: true),
+          text('gstin', l.gstinOptional, caps: true, validator: optionalId('GSTIN')),
+          text('pan', l.panOptional, caps: true, validator: optionalId('PAN')),
         ],
       _ => [text('businessName', l.businessNameOptional)],
     };
 
     return Scaffold(
       appBar: AppBar(title: Text(l.roleDetails)),
-      body: !_loaded
+      body: _loadError != null
+          ? ErrorState(error: _loadError!, onRetry: () {
+              setState(() => _loadError = null);
+              _loadRoleProfile();
+            })
+          : !_loaded
           ? const LoadingView()
           : Form(
               key: _form,
@@ -508,10 +543,14 @@ class _DateField extends StatelessWidget {
       child: InkWell(
         onTap: () async {
           final now = DateTime.now();
+          final today = DateTime(now.year, now.month, now.day);
+          // A saved date in the past (expired licence/document) must still open the picker (audit PR1):
+          // showDatePicker asserts if initialDate is before firstDate.
+          final initial = value ?? today.add(const Duration(days: 365));
           final d = await showDatePicker(
             context: context,
-            initialDate: value ?? now.add(const Duration(days: 365)),
-            firstDate: now,
+            initialDate: initial,
+            firstDate: initial.isBefore(today) ? initial : today,
             lastDate: DateTime(now.year + 30),
           );
           if (d != null) onChanged(d);
@@ -547,6 +586,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
   DocumentType? _type;
   DateTime? _expires;
   final List<PickedUpload> _files = [];
+  final _uploaded = <PickedUpload, String>{};
   double? _progress;
   AppException? _error;
 
@@ -589,12 +629,20 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
 
   Future<void> _submit() async {
     final l = AppLocalizations.of(context);
-    if (_type == null || _files.isEmpty) {
-      setState(() => _error = AppException(
-            kind: AppErrorKind.server,
-            code: ApiErrorCode.validationFailed,
-            fields: [if (_type == null) FieldError('type', l.fieldRequired), if (_files.isEmpty) FieldError('fileIds', l.fieldRequired)],
-          ));
+    // Number and expiry are required for the types that show them; a PAN number must look like one (audit PR5).
+    final number = _number.text.trim().toUpperCase();
+    final needsNumber = _type != null && _needsNumber.contains(_type);
+    final needsExpiry = _type != null && _needsExpiry.contains(_type);
+    final fields = [
+      if (_type == null) FieldError('type', l.fieldRequired),
+      if (_files.isEmpty) FieldError('fileIds', l.fieldRequired),
+      if (needsNumber && number.isEmpty) FieldError('number', l.fieldRequired),
+      if (needsNumber && _type == DocumentType.pan && number.isNotEmpty && !Validators.idNumber('PAN', number))
+        FieldError('number', l.idNumberInvalid),
+      if (needsExpiry && _expires == null) FieldError('expiresOn', l.fieldRequired),
+    ];
+    if (fields.isNotEmpty) {
+      setState(() => _error = AppException(kind: AppErrorKind.server, code: ApiErrorCode.validationFailed, fields: fields));
       return;
     }
     setState(() {
@@ -604,9 +652,11 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
     try {
       final api = ref.read(profileApiProvider);
       final ids = <String>[];
-      for (var i = 0; i < _files.length; i++) {
-        ids.add(await uploadFile(api.dio, _files[i],
-            onProgress: (p) => setState(() => _progress = (i + p) / _files.length)));
+      // Reuse ids from an earlier partial attempt instead of uploading again (audit PR10).
+      final files = List.of(_files);
+      for (var i = 0; i < files.length; i++) {
+        ids.add(_uploaded[files[i]] ??= await uploadFile(api.dio, files[i],
+            onProgress: (p) => setState(() => _progress = (i + p) / files.length)));
       }
       if (widget.truck || widget.orgTruckId != null) {
         await api.saveTruckDocument(replaceId: widget.replaceId, type: _type!, fileIds: ids, number: _number.text.trim(),
@@ -644,7 +694,12 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               initialValue: _type,
               decoration: InputDecoration(labelText: l.documentType, errorText: _error?.fieldError('type')),
               items: [for (final t in _allowed(role)) DropdownMenuItem(value: t, child: Text(docTypeLabel(l, t)))],
-              onChanged: (t) => setState(() => _type = t),
+              // A new type starts clean: no stale number or expiry from the previous type (audit PR9).
+              onChanged: (t) => setState(() {
+                _type = t;
+                _number.clear();
+                _expires = null;
+              }),
             ),
           if (_type != null && _needsNumber.contains(_type)) ...[
             const SizedBox(height: 12),
@@ -671,6 +726,16 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             ],
           ),
           if (_files.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.fileChosen(_files.length))),
+          // Each picked file can be removed before saving (audit PR6).
+          if (_files.isNotEmpty)
+            Wrap(spacing: 8, children: [
+              for (var i = 0; i < _files.length; i++)
+                InputChip(
+                  key: Key('doc-file-$i'),
+                  label: Text(_files[i].name),
+                  onDeleted: busy ? null : () => setState(() => _files.removeAt(i)),
+                ),
+            ]),
           if (_error?.fieldError('fileIds') != null)
             Text(_error!.fieldError('fileIds')!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           if (busy) ...[
@@ -852,7 +917,21 @@ class _ChangeMobileScreenState extends ConsumerState<ChangeMobileScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            MobileField(controller: _mobile, errorText: _error?.fieldError('mobile')),
+            // Locked once the OTP is sent, so the code is verified for the number it was sent to (audit PR7).
+            MobileField(controller: _mobile, errorText: _error?.fieldError('mobile'), enabled: !_otpSent),
+            if (_otpSent)
+              Wrap(spacing: 8, children: [
+                TextButton(
+                  key: const Key('change-number'),
+                  onPressed: _busy ? null : () => setState(() => _otpSent = false),
+                  child: Text(l.changeNumber),
+                ),
+                TextButton(
+                  key: const Key('resend-otp'),
+                  onPressed: _busy ? null : () => _run(() => api.changeMobile(_mobile.text.trim())),
+                  child: Text(l.resendOtp),
+                ),
+              ]),
             if (_otpSent) ...[
               const SizedBox(height: 16),
               Text(l.otpSentTo(_mobile.text)),

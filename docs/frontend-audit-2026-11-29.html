@@ -1,0 +1,248 @@
+<title>Tranix Frontend Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE work — module-by-module audit for engineers and product owners
+   IDEA engineering datasheet: findings register per role module
+   PICTURE severity-by-module matrix at the top
+   COLOUR white, ink, cobalt title strip, severity reds/ambers
+   TYPE Space Grotesk + Inter
+   LAYOUT title strip, matrix, module nav, then one section per module; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mut:light-dark(#555b6e,#9aa3bd);--line:light-dark(#dde2ee,#232a40);--zone:light-dark(#eef2ff,#121933);--co:#1240e0;--crit:#b3121f;--high:#e0531b;--med:#b8860b;--low:#5b7083}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--co);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:26px;margin-top:1.8em;padding-top:.6em;border-top:3px solid var(--co)}
+h3{font-size:18px;margin-top:1.2em}
+.top p{max-width:72ch;margin:.3em 0;opacity:.94}
+.top code{color:#fff}
+.matrix{display:grid;grid-template-columns:minmax(9em,1.4fr) repeat(4,minmax(0,1fr)) minmax(0,.8fr);gap:2px;margin:8px 0 6px;font-size:14px}
+.matrix div{padding:8px;background:var(--zone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.matrix .h{font-weight:600;background:transparent}
+.matrix a{color:inherit}
+.matrix .n{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.matrix .z{color:var(--mut);font-weight:400}
+nav.mods{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+nav.mods a{padding:6px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}
+ol.steps{padding-left:1.3em;margin:.4em 0}
+ol.steps li{margin:.2em 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+th{text-align:left;background:var(--zone);font-weight:600}
+th,td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td code,li code{font-size:12.5px;overflow-wrap:anywhere}
+.sev{display:inline-block;padding:2px 8px;border-radius:4px;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
+.High{background:var(--high)}.Medium{background:var(--med)}.Low{background:var(--low)}.Critical{background:var(--crit)}
+.kind{font-size:12px;color:var(--mut);white-space:nowrap}
+ul.q{padding-left:1.2em}ul.q li{margin:.25em 0}
+.note{color:var(--mut);font-size:14px}
+@media(max-width:700px){.matrix{font-size:13px;grid-template-columns:minmax(7em,1.4fr) repeat(5,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em 1fr;gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mut)}}
+</style>
+
+<header class="band top"><div class="wrap">
+<h1>Tranix frontend audit</h1>
+<p>Flutter app <code>tranix/frontend/lib</code>. Code review of each role's workflow: Load Provider, Farmer Network, Driver, Organisation, Receiver, plus shared payments, routing and config. 29 Nov 2026.</p>
+<p><strong>Outcome:</strong> about 75 findings across 9 areas. All 6 High findings and most Medium and Low ones are fixed in the frontend. 79 of 79 tests pass and static analysis is clean. The items still open need a business rule or a backend change from you. See <a href="#fixed" style="color:#fff">Final status</a>.</p>
+<p><strong>The worst issues found (now fixed):</strong> posting a load with a decimal amount crashed the review screen. Editing a load dropped its farmer and wish-list links. Both sender and receiver saw "Mark as paid", whoever paid. The driver app sent the pickup/drop location as its own position when GPS failed. The date picker crashed for an expired licence.</p>
+<p>Coverage: every screen and workflow in <code>lib/features</code> and <code>lib/core</code> was reviewed. Large files were read in the sections that handle actions, validation and API calls, not every layout line. This includes sign-up/sign-in, profile, documents, support, notifications and ratings. Not covered: the backend, and generated models/localisation.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="matrix" id="matrix"></div>
+<p class="note">Findings per module. Confirmed = the defect is visible in the frontend code. Potential = it depends on backend behaviour or on a rule to confirm.</p>
+<nav class="mods" id="nav"></nav>
+<div id="modules"></div>
+
+<h2 id="tests">Test coverage</h2>
+<p><strong>Test run (29 Nov 2026):</strong> before the fixes, 65 of 65 tests passed; after the fixes, 79 of 79 pass (21 files), and <code>flutter analyze</code> reports no issues. Run in WSL Ubuntu with Flutter 3.50.1 (Dart 3.14.0), the same version as the Windows install. Windows Smart App Control blocks the Flutter test runner on Windows itself, so the tests run in WSL. All tests passing while these findings exist shows they cover the main successful flows, not the failure and edge cases listed above.</p>
+<p>There are 20 test files in <code>frontend/test</code>, one per feature. Tests for the findings above are missing, notably:</p>
+<ul class="q">
+<li>Post Load: amounts like <code>1500.50</code>, <code>1e3</code>, <code>-5</code>; a past start time today; a window past midnight; editing must keep the window end, <code>postedForFarmerId</code> and <code>wishlistEntryIds</code>.</li>
+<li><code>redirectFor</code>: Driver, Receiver and Organisation users opening <code>/post</code>, <code>/wishlist</code>, <code>/truck</code> and <code>/locker</code>.</li>
+<li>PaymentCard: "Mark as paid" hidden for a user who is not the payer.</li>
+<li>Farmer form: invalid or negative land acres. Deactivated farmers in the list and the picker.</li>
+<li>Driver: GPS failure during the reached and verify steps; declining the location explainer (no repeat prompt); truck form when the first load fails.</li>
+<li>Organisation: deactivating a truck or removing an allocation while on a trip.</li>
+<li>Receiver: adding a photo while the receipt is uploading; retrying after a partial upload failure.</li>
+<li>Date field with an expired saved date (PR1). Document form required number and expiry. Change mobile after editing the number.</li>
+<li>OTP page with no pending request; double verify; rating submit failure.</li>
+</ul>
+<p class="note">No <code>integration_test</code> end-to-end setup exists. The new tests will be added together with the approved fixes.</p>
+
+<h2 id="fixed">Final status (29 Nov 2026)</h2>
+<p><strong>Frontend fixes are done.</strong> 54 findings are fixed and 5 partly fixed. The rest are low-impact or wait on a business rule or a backend change; they are listed below. Results: <code>flutter analyze</code> reports no issues, and <code>flutter test</code> passes 79 of 79 tests (65 original + 14 regression tests in <code>test/audit_fixes_test.dart</code>). Layout and styling are unchanged. The only visible additions are confirm sheets, inline errors, disabled buttons, a "Load more" button and file chips.</p>
+
+<h3>What changed, by module</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Module</th><th>Fixes</th></tr></thead><tbody>
+<tr><td data-l="Module">Load Provider</td><td data-l="Fixes">Amount is whole rupees only, and a bad draft shows an error instead of crashing (LP1). Edit keeps the farmer and wish-list choice (LP2). A past pickup start is blocked (LP4). An automatic window end stops at 23:59 (LP5). All missing sections are listed, with a clear message when the end is before the start (LP9). Post again asks first and shows the charge (LP6). An amount request takes one answer, confirmed, and nothing after the deadline (LP7). Lists have Load more (LP8). Wish-list remove asks first (LP10).</td></tr>
+<tr><td data-l="Module">Farmer Network</td><td data-l="Fixes">Land acres must be a positive number with up to 2 decimals (FN1). Deactivate asks first; inactive farmers are labelled, can't be posted for, and are hidden from the picker (FN2). The farmers list has Load more (FN3). Posting for a farmer warns before replacing an unfinished draft (FN4). Clearing the search shows everyone (FN5).</td></tr>
+<tr><td data-l="Module">Driver</td><td data-l="Fixes">No GPS means the pin is never sent as "here" (DR1). The location prompt is asked once per visit (DR2). Cancelling a trip asks to confirm (DR3). An amount request needs an amount above 0 and a reason (DR4). A failed truck load shows Retry instead of an empty form (DR5). Confirm received asks first (DR6). The truck number is uppercased (DR7, partly). The accept sheet waits for the real trip charge (DR8). Reject errors are shown (DR9). Duty and invitation buttons can't be double-tapped, and going on duty without a location says so (DR10). A dispute needs a reason (DR11).</td></tr>
+<tr><td data-l="Module">Organisation</td><td data-l="Fixes">Deactivate truck asks first and is off during a trip (OR1). Pause and remove allocation are off during a trip, and remove asks first (OR2). The Edit button is labelled Edit (OR4). No made-up trust score of 70 is shown (OR5, partly).</td></tr>
+<tr><td data-l="Module">Receiver</td><td data-l="Fixes">Photos are locked during upload, so the crash is gone (RC1). A retry reuses photos already uploaded (RC2). "Mark as paid" shows only to the payer (RC3 / PY1).</td></tr>
+<tr><td data-l="Module">Payments and wallet</td><td data-l="Fixes">"Mark as paid" is for the payer only (PY1). The agreed amount is shown when a different amount is entered (PY2, partly). A double tap can no longer close the screen underneath (PY4). Wallet Continue needs an amount above 0 (PY3, partly).</td></tr>
+<tr><td data-l="Module">Sign-up / sign-in</td><td data-l="Fixes">The OTP page with no pending request goes back to the form (AU1). One resend and one verify at a time (AU2, AU3). Sign-in shows field errors under the field (AU4). An unexpected start-up error shows Retry (AU5).</td></tr>
+<tr><td data-l="Module">Profile and documents</td><td data-l="Fixes">The date picker works with an expired date (PR1). A failed role-profile load shows Retry instead of a blank form (PR2). GSTIN and PAN are checked when filled (PR3). Emergency contact is checked as a mobile number, and licence validity is required (PR4). Documents need their number and expiry, and PAN is format-checked (PR5). Picked files can be removed (PR6). Change mobile locks the number after the OTP is sent, with Change number and Resend (PR7). Email format is checked (PR8). Changing the document type clears the old number and expiry (PR9). A retry reuses uploads (PR10). Business name is required for Business accounts (PR11, new).</td></tr>
+<tr><td data-l="Module">Support, notifications, ratings</td><td data-l="Fixes">A failed rating keeps the dialog open and says why (SP1). Ticket photos are locked during upload and reused on retry (SP2). A notification opens its link even if mark-read fails (SP3).</td></tr>
+<tr><td data-l="Module">Security / config</td><td data-l="Fixes">Role check on standalone pages (SC1). A prod build refuses a non-https API URL at start-up (SC2). Use current location has a 15 s timeout and opens Settings when location is permanently denied (SC5, partly).</td></tr>
+</tbody></table></div>
+
+<h3>Needs your decision or input (not changed)</h3>
+<p>These need a business rule, an API or a backend change. Each has a safe default today; once you give the rule, it can be built in.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>What's open</th><th>What we need from you</th></tr></thead><tbody>
+<tr><td data-l="ID">LP3</td><td data-l="Open">Edit still guesses the window end (start + 3 h).</td><td data-l="Need">Backend: return <code>pickupWindowEnd</code> in load detail. The app change is then one line.</td></tr>
+<tr><td data-l="ID">LP12, OR6, FN1</td><td data-l="Open">No upper limits on quantity, weight, truck capacity or land acres.</td><td data-l="Need">The maximum values.</td></tr>
+<tr><td data-l="ID">PY2, PY3</td><td data-l="Open">Partial payments allowed? Wallet top-up minimum and maximum?</td><td data-l="Need">The rules and amounts.</td></tr>
+<tr><td data-l="ID">DR3</td><td data-l="Open">The cancel penalty text is hard-coded as "-5".</td><td data-l="Need">Should it come from settings or the server's cancelInfo?</td></tr>
+<tr><td data-l="ID">DR6</td><td data-l="Open">The driver confirms the agreed amount, not what the payer entered.</td><td data-l="Need">Which amount should be confirmed?</td></tr>
+<tr><td data-l="ID">DR7, SC4</td><td data-l="Open">No format check on vehicle registration numbers, licence numbers or names.</td><td data-l="Need">The accepted formats (for example, BH-series plates).</td></tr>
+<tr><td data-l="ID">DR12</td><td data-l="Open">An owner-driver can edit truck type or capacity during a trip.</td><td data-l="Need">Should it be locked during a trip?</td></tr>
+<tr><td data-l="ID">OR3</td><td data-l="Open">The allocation picker lists trucks with pending documents.</td><td data-l="Need">May those trucks be allocated?</td></tr>
+<tr><td data-l="ID">OR5</td><td data-l="Open">An invited driver can't be un-invited.</td><td data-l="Need">A cancel-invite API.</td></tr>
+<tr><td data-l="ID">SC3, PR10</td><td data-l="Open">No file-size limit on uploads.</td><td data-l="Need">Maximum size per file and type.</td></tr>
+<tr><td data-l="ID">LP11, SP4</td><td data-l="Open">The draft can't clear goodsType when settings change; server deep links aren't allow-listed (SC1 already blocks wrong-role pages).</td><td data-l="Need">Low priority; say if you want them.</td></tr>
+<tr><td data-l="ID">FN picker</td><td data-l="Open">The "choose farmer" picker on the Farmer Network home still shows the first 100 only.</td><td data-l="Need">Should it get search or Load more?</td></tr>
+</tbody></table></div>
+
+<h3>Please review</h3>
+<ul class="q">
+<li><strong>Translations:</strong> 8 new messages were added in Tamil and Hindi (pickup time passed, end before start, Are you sure?, replace draft, Load more, land acres, Change number, not possible during a trip). They need a native-speaker check. <code>app_ta.arb</code> and <code>app_hi.arb</code> were rewritten by a script, so their layout changed (blank lines, line breaks); the existing translations are unchanged.</li>
+<li><strong>Backend change from batch 1 (LP2):</strong> <code>LoadService.java</code> now returns <code>postedForFarmerId</code> and <code>wishlistEntryIds</code> to the load's owner. It isn't compiled or tested yet; run <code>./mvnw verify</code>.</li>
+<li><strong>DR1 wording:</strong> it reuses "Location not set". A clearer "Turn on location to continue" would need new translations.</li>
+</ul>
+
+<h2 id="next">Next step</h2>
+<p>Answer the items in "Needs your decision" and the business-rule questions in each module. Then: (1) add <code>pickupWindowEnd</code> to load detail on the backend and finish LP3; (2) build the agreed limits and formats into the validators; (3) run the backend tests and a manual pass on a real phone (GPS, camera, payments).</p>
+</div></main>
+
+<script>
+{
+const M=[
+{id:"lp",name:"Load Provider",steps:["Home → Post a load: date, pickup window, pickup/drop places, sender, goods, quantity, weight, vehicle, receiver, payer, amount, audience","Review → Confirm Post (posting charge; not-verified → verification sheet)","Load detail: edit, cancel with reason, answer driver's amount request, share pickup OTP, live tracking","Payment card: Mark as paid","Delivered/cancelled: Post again, add truck to wish list","Lists: ongoing / history, farmer filter; Wish list: notes, remove, org search"],
+f:[
+["LP1","High","C","Post Load → Review","Amount field accepts decimals, exponents and signs; Confirm Post then crashes.","Enter amount 1500.50 (or 1e3) and Confirm Post. Expected: field error. Actual: the validator passes (<code>num.tryParse</code>), but <code>toCreate()</code> calls <code>int.parse</code> and throws FormatException. <code>_post</code> only catches AppException, so the error goes unhandled and no message is shown.","Use a digits-only formatter and an integer validator on amount; catch all errors in _post.","shipper_screens.dart:294, 435, 516-536; post_load_draft.dart:139"],
+["LP2","High","C","Load detail → Edit","Editing loses the farmer link and the chosen wish-list subset.","As a Farmer Network user, post for a farmer to 3 of 10 wish-list trucks, then Edit and Save. Expected: same farmer and same 3 trucks. Actual: <code>LoadDraft.fromDetail</code> copies neither <code>postedForFarmerId</code> nor <code>wishlistEntryIds</code>. The update sends null (the whole list, no farmer) and the sender fields become editable.","Copy both fields in fromDetail.","post_load_draft.dart:146-170"],
+["LP3","Medium","C","Load detail → Edit","Editing overwrites the pickup window end.","Window 08:00–09:00 → Edit → Save. Expected: 09:00 kept. Actual: the end becomes start + 180 min (11:00).","Take toMinutes from pickupWindowEnd.","post_load_draft.dart:152-158"],
+["LP4","Medium","C","Post Load","A pickup start in the past is accepted.","Pick today, From = 1 hour ago. Expected: rejected. Actual: accepted by the form.","In _next, require windowStart &gt; now.","shipper_screens.dart:268-279"],
+["LP5","Medium","C","Post Load","The window silently crosses midnight.","Set From to 23:30. Actual: To becomes 00:30 the next day, shown as \"12:30 am\" with no date.","Cap at 23:59 or show \"+1 day\".","shipper_screens.dart:265, 281-285"],
+["LP6","Medium","C","Load detail → Post again","No confirmation and no busy state; a double tap creates two loads, each charged.","Open a delivered load and tap Post again twice quickly. Actual: two repost calls.","Add a confirm sheet showing the charge, and disable the button while the call runs.","shipper_screens.dart:645-659"],
+["LP7","Medium","C","Load detail → Amount request","Confirming a new amount takes one tap; double taps go through; the deadline isn't checked.","Tap Confirm twice, or after respondBy has passed. Actual: two answer calls, buttons still active.","Add a confirm step, a busy state, and disable after respondBy.","shipper_screens.dart:785-811"],
+["LP8","Medium","C","Ongoing / History lists","Only the first page of loads is shown; there is no \"load more\".","Have more loads than one page in history. Actual: older loads can't be reached.","Add infinite scroll or a Load more button on Paged.","shipper_screens.dart:102-104, 157-159; loads_api.dart:29"],
+["LP9","Low","C","Post Load","Misleading window error and only one missing section shown.","Set To before From. Actual: \"To: required\".","Show \"To must be after From\" and list every missing section.","shipper_screens.dart:272-277"],
+["LP10","Low","C","Wish list","Remove happens without confirmation.","Choose ⋮ → Remove. Actual: removed at once.","Add a confirm sheet.","wishlist_feature.dart:163-180"],
+["LP11","Low","P","Post Load draft","The draft can't clear goodsType, pickup or drop (copyWith treats null as \"keep\"). A goods type removed from settings stays selected.","—","Add clear flags; re-check goodsType against settings.","post_load_draft.dart:70-110"],
+["LP12","Low","P","Post Load","Quantity and weight have no upper bound or decimal-place limit.","Enter weight 99999.999. Accepted by the form.","Match the backend limits.","shipper_screens.dart:384, 404"]],
+q:["Must the amount be whole rupees? What are the min and max for amount, quantity and weight?","Minimum lead time for pickup? May the window cross midnight? What is the maximum window length?","Can pickup and drop be the same place, or the sender and receiver mobile the same?","Does Post again charge the posting fee again?","Cancel with reason \"Other\": is the note mandatory? (The driver side requires one.)"]},
+{id:"fn",name:"Farmer Network",steps:["Farmers tab: search (on submit), list","Add / edit farmer: name, mobile, village, Aadhaar last 4, land acres, consent","Deactivate farmer","Post for farmer (menu or home picker) → Post Load with locked sender","History filtered by farmer"],
+f:[
+["FN1","Medium","C","Add / edit farmer","Land acres has no validation.","Enter \"-5\": sent as −5. Enter \"abc\": silently sent as null, which also erases the saved value when editing.","Add a validator: empty, or a number greater than 0 with at most 2 decimals.","farmers_feature.dart:227, 284-289"],
+["FN2","Medium","C","Farmers list","Deactivate has no confirmation; inactive farmers still appear with no marker and can still be posted for; there's no reactivate.","Menu → Deactivate, then Post for farmer on the same row. Actual: allowed.","Confirm sheet; show an Inactive label; hide or disable Post for inactive farmers.","farmers_feature.dart:104-126, 160-166"],
+["FN3","Medium","C","Farmers list / picker","Only the first 100 farmers are loaded (page 0, size 100).","Register 101 or more farmers. Actual: the rest are unreachable unless searched.","Paginate.","farmers_feature.dart:48-49"],
+["FN4","Medium","C","Post for farmer","Starting a post for a farmer silently replaces an unfinished draft.","Begin Post Load, go back, then Post for farmer. Actual: the earlier draft is lost.","Warn before replacing a non-empty draft.","farmers_feature.dart:140-143"],
+["FN5","Low","C","Farmers search","Search runs only on submit; clearing the box keeps the old results.","Search \"ra\", clear the text. Actual: list still filtered.","Reset on empty text (and debounce).","farmers_feature.dart:89-93"],
+["FN6","High","C","Edit farmer's load","See LP2: editing drops the farmer link.","—","—","post_load_draft.dart:146-170"]],
+q:["Can the same mobile number belong to two farmers in one network, or across networks?","Can a deactivated farmer be reactivated? Should their open loads be blocked?","Is land acres a decimal, and what is its maximum?"]},
+{id:"dr",name:"Driver",steps:["Home: duty switch (sends location), truck card, wallet / org, invitations accept/reject","Truck form (owner-driver): number, type, capacity; documents locker","Suggestions: sort, accept (charge confirm), reject with reason","Current trip: Reached pickup → pickup OTP → Reached drop → delivery OTP; outside-radius reason; resend / can't get OTP","Request amount change (limit), cancel trip with reason","History: confirm payment received / dispute"],
+f:[
+["DR1","High","C","Current trip → Reached / OTP","When GPS fails or is denied, the app sends the pickup/drop pin itself as the driver's location.","Deny location permission, tap Reached pickup far from the site. Actual: <code>_here()</code> returns the pin coordinates, so the server's radius check always passes.","Send no coordinates (or a flag) when GPS fails and let the server ask for a reason; keep the fallback only in mock mode.","trip_feature.dart:80-88, 159, 216"],
+["DR2","Medium","C","Current trip","If the driver declines the location explainer, it opens again every 30 s.","Open Current trip, decline the explainer. Actual: the 30 s poll rebuilds and runs <code>_ensureTracking</code> again.","Remember the decline for the session; don't call it from build.","trip_feature.dart:114-116, 133-146, 329-331"],
+["DR3","Medium","C","Cancel trip","One tap on a reason cancels at once; the penalty text is hardcoded \"-5\".","Cancel trip → tap Emergency. Actual: cancelled with no confirm step.","Add a confirm step; read the penalty from settings or cancelInfo.","trip_feature.dart:279-313"],
+["DR4","Medium","C","Request amount","An empty reason or bad amount is dropped with no message; an amount of 0 is sent.","Enter 0 with a reason → Send. Actual: request for ₹0. Empty reason: closes silently.","Validate inside the dialog (amount &gt; 0, reason required).","trip_feature.dart:242-276"],
+["DR5","Medium","C","Truck form","If loading the existing truck fails, the form opens empty and Save sends a create (POST).","Go offline, open My truck, come back online, Save. Actual: POST /driver/truck instead of PUT.","On load error show error and Retry, not an empty form.","driver_feature.dart:278-292, 308-309"],
+["DR6","Medium","C","History → Confirm received","Confirming payment takes one tap and always confirms the agreed amount.","Tap Confirm received. Actual: irreversible, no confirm step; the amount actually paid is not shown.","Confirm sheet showing the amount marked as paid.","payments_feature.dart:296-307"],
+["DR7","Low","C","Truck form","The truck number is only checked for length ≥ 6 and isn't uppercased (the organisation form uppercases).","Enter \"abc 12\". Accepted.","Use a shared Indian registration-number validator and uppercase it.","driver_feature.dart:309, 338"],
+["DR8","Low","C","Suggestions → Accept","The confirm text shows a ₹0 trip charge if settings haven't loaded.","Open Accept before settings load. Actual: \"charge ₹0\".","Wait for settings, or show the charge from the server.","suggestions_screen.dart:83-88"],
+["DR9","Low","C","Suggestions → Reject","A failed reject is swallowed; the card may come back with no explanation.","Reject while offline. Actual: no message.","Show the error.","suggestions_screen.dart:131-136"],
+["DR10","Low","C","Home","Invitation and duty buttons have no busy state (double taps); going on duty without location is silent.","Tap Accept twice. Actual: two requests, the second errors.","Add a busy state; tell the driver when location wasn't sent.","driver_feature.dart:119-140, 230-252"],
+["DR11","Low","C","History → Dispute","An empty dispute reason closes silently.","Submit with an empty reason. Actual: nothing happens.","Show an inline error.","payments_feature.dart:309-330"],
+["DR12","Low","P","Truck form","An owner-driver can change truck type or capacity during a trip.","Open the truck form while on a trip. Editable.","Confirm the rule; lock while on a trip.","driver_feature.dart:215"]],
+q:["Is \"amount negotiation\" status meant to show Reached pickup (the same step as waiting)?","May a driver accept a suggestion while off duty, with documents pending, or while on another trip?","Can a revision ask for less than, or 0 above, the current amount? Is there a cap?","Can a driver cancel after pickup (only support is offered today)?","Should Confirm received confirm the amount the payer entered rather than the agreed amount?"]},
+{id:"org",name:"Organisation",steps:["Dashboard: counts, wallet / top-up","Trucks: add / edit (number, type, capacity), documents, live location, deactivate","Drivers: invite (name, mobile), performance, allocate truck, pause / resume, remove allocation","Trips: filter by truck / driver, export CSV"],
+f:[
+["OR1","Medium","C","Truck detail → Deactivate","Deactivate has no confirmation and is offered even for allocated or on-trip trucks.","Open an on-trip truck → Deactivate. Actual: the call is sent at once.","Confirm sheet; hide or disable unless the truck is available.","org_feature.dart:348-357"],
+["OR2","Medium","C","Driver sheet → Pause / Remove allocation","No confirmation, and allowed while the driver is on a trip (<code>d['onTrip']</code> is known).","Open a driver on a trip → Remove allocation. Actual: sent at once.","Confirm sheet; block while on a trip.","org_feature.dart:526-542"],
+["OR3","Medium","P","Allocate truck","The picker lists trucks with documents pending and doesn't check vehicle type.","Allocate when a truck has DOCUMENTS_PENDING. It is listed.","Filter to AVAILABLE only, or label the others.","org_feature.dart:551-556"],
+["OR4","Low","C","Truck detail","The Edit button is labelled \"Save\".","Open a truck. Actual: an edit-icon button reading Save.","Use the editTruck label.","org_feature.dart:347"],
+["OR5","Low","C","Drivers list","Invited drivers have no cancel or resend action; a missing trust score shows as 70.","Invite with a wrong number. It can't be withdrawn.","Add cancel invite; show \"—\" when there is no score.","org_feature.dart:414-433"],
+["OR6","Low","P","Truck form","Capacity has no maximum or decimal limit.","Enter 99999. Accepted.","Match the backend limits.","org_feature.dart:292"]],
+q:["Can a truck be deactivated, or an allocation removed, while a trip is running?","Can an invited driver already belonging to another organisation be invited?","Can trucks with pending documents be allocated?"]},
+{id:"rc",name:"Receiver",steps:["Incoming / history lists","Load detail: driver, tracking, delivery OTP card (at arrived), payment card","Receipt: up to 5 photos, condition Full or Shortage/Damage, remarks (required for damage), submit"],
+f:[
+["RC1","Medium","C","Receipt form","Photos can be added or removed while uploading, which breaks the upload loop.","Tap Submit, then Camera or delete a chip while uploading. Actual: the list changes during <code>for (p in _photos)</code>, causing a ConcurrentModificationError (unhandled).","Disable add/remove while busy; iterate over a copy.","receiver_feature.dart:185-206, 218-224"],
+["RC2","Medium","C","Receipt form","A retry after a partial failure re-uploads every photo, leaving orphan files.","Fail on the 3rd of 4 uploads, then Submit again. Actual: photos 1–2 are uploaded twice.","Cache file ids per photo.","receiver_feature.dart:197"],
+["RC3","High","C","Payment card","The receiver also sees \"Mark as paid\" when the sender pays (see PY1).","—","—","receiver_feature.dart:132"]],
+q:["Shortage/damage: should the shortage quantity or value be captured, not just remarks?","Is a photo mandatory when the condition is Full?","Can the receiver refuse delivery (no OTP) and how is that recorded?"]},
+{id:"py",name:"Payments and wallet (shared)",steps:["Mark as paid (amount, mode, reference)","Driver confirm / dispute","Wallet top-up (preset or custom amount) → external payment link"],
+f:[
+["PY1","High","C","PaymentCard (sender and receiver)","\"Mark as paid\" doesn't check who the payer is.","Load with \"Paid by receiver\": open it as the sender. Actual: Mark as paid is shown (and the reverse on the receiver screen).","Show only when the viewer's role matches freightPaidBy.","payments_feature.dart:97-119"],
+["PY2","Medium","C","Mark as paid","The amount isn't checked against the agreed amount, and there is no confirm step.","Enter 100 for an agreed ₹5,000. Accepted.","Warn when the amount differs from agreed; add a confirm step.","payments_feature.dart:126-185"],
+["PY3","Low","C","Wallet custom top-up","No minimum or maximum; entering 0 is ignored silently.","Enter 0: nothing happens. Enter 9999999999: sent.","Validate in the dialog.","wallet_feature.dart:150-170"],
+["PY4","Low","P","Dialogs","Mark-paid and revision dialogs have no busy state and can be submitted twice.","Double-tap Submit.","Disable while the request runs.","payments_feature.dart:172-185; trip_feature.dart:271-276"]],
+q:["Can Mark as paid happen before delivery (picked up / travelling are allowed now)?","Wallet top-up: what are the min and max amounts?","Are partial payments allowed?"]},
+{id:"au",name:"Sign-up and sign-in (all roles)",steps:["Welcome → Sign up: mobile, name, role, consent → Send OTP","Sign in: mobile → Send OTP","OTP page: 6 digits (auto-verify on completion), Verify, resend timer from settings","Splash: refresh token → /me → role home; offline → retry"],
+f:[
+["AU1","Medium","C","OTP page","Opening the OTP page without a pending request shows a spinner forever.","Restart the app on the OTP page, or open <code>/sign-in/otp</code> directly. Expected: back to Sign in. Actual: endless loading.","When the draft is null, redirect to sign-in or sign-up.","auth_screens.dart:283-286"],
+["AU2","Low","C","OTP page","Resend has no busy state; several taps send several OTPs before the timer restarts.","Tap Resend 3 times quickly. Actual: 3 OTP requests.","Disable while resend runs.","auth_screens.dart:268-278, 308-311"],
+["AU3","Low","C","OTP page","Auto-verify on completion plus the Verify button can send two verify calls.","Enter the 6th digit and tap Verify at once. Actual: second call fails because the OTP is already used, and an error flashes.","Ignore _verify while busy.","auth_screens.dart:253-266, 297-306"],
+["AU4","Low","C","Sign in","Field errors from the server aren't shown under the mobile field (sign-up does this).","Sign in with an unregistered number. The message appears only as general text.","Pass fieldError('mobile') as sign-up does.","auth_screens.dart:202"],
+["AU5","Low","P","Splash","Only AppException is caught; a malformed /me response leaves the splash spinning with no retry.","—","Catch all errors and move to SessionError.","session_controller.dart:46-66"]],
+q:["How many OTP attempts and resends are allowed before a lock-out, and should the app show the lock-out time?"]},
+{id:"pr",name:"Profile, documents and verification (all roles)",steps:["Profile: basics (name, email, address, PIN), language, photo","Role profile: Load Provider account type/GSTIN; Farmer Network registration/ID type/ID number; Driver licence/validity/classes/emergency contact; Organisation name/GSTIN/PAN","Documents: type, number, expiry, files (camera/gallery/PDF), replace","Verification checklist → submit for review","Change mobile: new number → OTP → verify"],
+f:[
+["PR1","High","C","Date field (licence validity, document expiry)","Opening the date picker for an expired date crashes.","Driver whose licence expired last month taps Licence valid until (the renewal case). <code>initialDate</code> is the saved past date but <code>firstDate</code> is now, so Flutter asserts. The same happens for any value earlier than this moment, including today.","Clamp initialDate to at least firstDate (or allow past dates and validate separately).","profile_screens.dart:509-516"],
+["PR2","Medium","C","Role profile","If loading the role profile fails, the form opens empty and Save overwrites the saved profile.","Go offline, open Role profile, come back online, fill one required field, Save. Actual: other saved fields are replaced by blanks.","Show error and Retry on load failure; don't mark it as loaded.","profile_screens.dart:340-352"],
+["PR3","Medium","C","Role profile","Optional GSTIN and PAN (Load Provider, Organisation), the Farmer Network registration number and the driver licence number have no format check, although <code>Validators.idNumber</code> has the patterns.","Enter GSTIN \"ABC\". Accepted by the form.","Validate when filled, with the existing patterns.","profile_screens.dart:436-469"],
+["PR4","Medium","C","Role profile (Driver)","Emergency contact isn't checked as a mobile number and has no length limit; licence validity isn't required.","Enter \"12\" as emergency contact, leave validity empty, Save. Accepted by the form.","Use Validators.mobile when filled; require the date.","profile_screens.dart:452-462"],
+["PR5","Medium","C","Document form","Number and expiry are not required for the types that need them; PAN or licence numbers aren't format-checked.","Add a Driving licence with no number and no expiry. The form allows Save.","Require them for _needsNumber and _needsExpiry types and validate the format.","profile_screens.dart:556-557, 590-600"],
+["PR6","Medium","C","Document form","A picked file can't be removed; only the count is shown.","Pick the wrong photo. Actual: the only fix is to leave the screen.","List the files with a remove option.","profile_screens.dart:672"],
+["PR7","Medium","C","Change mobile","The mobile field stays editable after the OTP is sent, so verify uses whatever number is typed now. There is no resend or change-number option.","Send an OTP to number A, change the field to B, enter the OTP. Actual: verify is sent for B.","Lock the field once the OTP is sent; add resend and change-number actions.","profile_screens.dart:851-886"],
+["PR8","Low","C","Basics","The email check accepts anything containing \"@\" (for example \"@\").","Enter \"@\". Accepted.","Use a proper email pattern.","profile_screens.dart:297"],
+["PR9","Low","C","Document form","Switching type keeps a stale number and expiry, which are sent with the new type.","Type a licence number, switch to Photo, Save. The number is still sent.","Clear them on type change.","profile_screens.dart:636-662"],
+["PR10","Low","P","Document form","A retry re-uploads every file; there is no size limit.","—","Cache uploaded ids; check size.","profile_screens.dart:604-608"],
+["PR11","Medium","C","Role profile (Load Provider)","Business name isn't required when the account type is Business, although its label says it is. Found while fixing.","Choose Business, leave Business name empty, Save. Accepted.","Require it for BUSINESS.","profile_screens.dart (role profile fields)"]],
+q:["Must a driver be able to save an already-expired licence date (to trigger renewal), or only future dates?","Which document types need a number or an expiry, and what are the allowed formats and sizes?","May the new mobile be the same as the current one?"]},
+{id:"sp",name:"Support, notifications and ratings (all roles)",steps:["Support: new ticket (type, trip, description, up to 3 photos), thread reply, reopen","Account deletion request","Notifications: tabs, mark read, open deep link, read all","Rating pop-up on app open: stars, tags, comment, Later"],
+f:[
+["SP1","Medium","C","Rating pop-up","A failed rating is swallowed and the dialog closes as if it was saved.","Rate while offline. Actual: dialog closes, rating lost, no message.","Show the error and keep the dialog open.","trust_feature.dart:254-275"],
+["SP2","Medium","C","New ticket","Photos can be added or removed while uploading (same crash as RC1).","Tap Send, then Add photo during the upload. The list changes mid-loop.","Disable while busy; iterate over a copy.","support_feature.dart:171, 240-250"],
+["SP3","Low","C","Notifications","If marking as read fails, the tap throws and the linked screen doesn't open.","Tap an unread notification while offline. Nothing happens.","Navigate even if mark-read fails.","notifications_feature.dart:133-139"],
+["SP4","Low","P","Notifications","Deep links come from the server (<code>n.route</code>) and are pushed as they are; only the router's role check protects them (see SC1).","—","Allow-list the route patterns.","notifications_feature.dart:138, 178"]],
+q:["Is the rating mandatory after every trip, and can \"Later\" be used more than once?"]},
+{id:"sec",name:"Security, routing and config",steps:["Splash → refresh → /me; sign out; token refresh on 401","Router redirect by role","Build config (API URL, mock)"],
+f:[
+["SC1","High","C","Router","Standalone routes skip the role check.","Sign in as Driver or Receiver and open <code>/post</code> or <code>/wishlist</code> by link. Actual: the screen opens; <code>redirectFor</code> guards only the role shell routes.","Add a role allow-list for /post, /post/review, /wishlist, /truck, /locker, /loads/:id.","app_router.dart:25-45; routes.dart:25-30"],
+["SC2","Medium","P","Config","The default API URL is cleartext http to 10.0.2.2; a prod build without --dart-define uses it.","—","Fail at start-up when ENV=prod and the URL is not https.","app_config.dart:18-20"],
+["SC3","Low","P","Files","Picked PDFs have no size limit.","Pick a 200 MB PDF.","Check size before upload.","file_picking.dart:22-24"],
+["SC4","Low","P","Validators","Name accepts any characters (digits, symbols).","Name \"12@@\". Accepted.","Match the backend pattern.","validators.dart:9"],
+["SC5","Low","P","Location picker","\"Use current location\" has no timeout; a permanently denied permission gives a generic error with no route to Settings; searches under 3 characters are ignored silently.","Deny location permanently and tap Use current. Actual: generic error.","Add a timeout, an \"Open settings\" action and a minimum-length hint.","location_picker.dart:93-125"]],
+q:["Which roles may open Wallet, Trust score, Wish list and Support?"]}
+];
+const FIXED=new Set(["LP1","LP2","FN6","PY1","RC3","DR1","SC1","PR1",
+"LP4","LP5","LP6","LP7","LP8","LP9","LP10","FN1","FN2","FN3","FN4","FN5",
+"DR2","DR3","DR4","DR5","DR6","DR8","DR9","DR10","DR11","OR1","OR2","OR4","RC1","RC2","PY4",
+"AU1","AU2","AU3","AU4","AU5","PR2","PR3","PR4","PR5","PR6","PR7","PR8","PR9","PR10","PR11","SP1","SP2","SP3","SC2"]);
+const PARTIAL=new Set(["DR7","OR5","PY2","PY3","SC5"]);
+const sev=s=>`<span class="sev ${s}">${s}</span>`;
+const td=(l,h)=>`<td data-l="${l}">${h}</td>`;
+const lv=["High","Medium","Low"];
+let mx=`<div class="h">Module</div>${lv.map(s=>`<div class="h n">${s}</div>`).join('')}<div class="h n">Confirmed</div><div class="h n">Questions</div>`;
+mx=mx.replace('<div class="h n">Confirmed</div>','<div class="h n">Confirmed</div>');
+document.getElementById('matrix').innerHTML=`<div class="h">Module</div>${lv.map(s=>`<div class="h n">${s}</div>`).join('')}<div class="h n">Confirmed</div><div class="h n">Questions</div>`+M.map(m=>{const c=s=>m.f.filter(f=>f[1]===s).length;const cell=n=>`<div class="n${n?'':' z'}">${n||'–'}</div>`;return `<div><a href="#${m.id}">${m.name}</a></div>${lv.map(s=>cell(c(s))).join('')}${cell(m.f.filter(f=>f[2]==='C').length)}${cell(m.q.length)}`}).join('');
+document.querySelector('.matrix').style.gridTemplateColumns='minmax(8em,1.6fr) repeat(5,minmax(0,1fr))';
+document.getElementById('nav').innerHTML='<a href="#fixed">Final status</a>'+M.map(m=>`<a href="#${m.id}">${m.name}</a>`).join('')+'<a href="#tests">Tests</a><a href="#next">Next step</a>';
+document.getElementById('modules').innerHTML=M.map(m=>`
+<h2 id="${m.id}">${m.name}</h2>
+<h3>Workflow steps checked</h3>
+<ol class="steps">${m.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+<h3>Findings</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Severity</th><th>Screen</th><th>Issue</th><th>Steps → expected / actual</th><th>Recommended fix</th><th>Location</th></tr></thead><tbody>
+${m.f.map(f=>`<tr>${td('ID',f[0]+`<br><span class="kind">${f[2]==='C'?'Confirmed':'Potential'}</span>`+(FIXED.has(f[0])?`<br><span class="sev" style="background:#14804a">Fixed</span>`:PARTIAL.has(f[0])?`<br><span class="sev" style="background:#2f6fb5">Partly fixed</span>`:''))}${td('Severity',sev(f[1]))}${td('Screen',f[3])}${td('Issue',f[4])}${td('Steps',f[5])}${td('Fix',f[6])}${td('Location','<code>'+f[7]+'</code>')}</tr>`).join('')}
+</tbody></table></div>
+<h3>Business rules to confirm</h3>
+<ul class="q">${m.q.map(q=>`<li>${q}</li>`).join('')}</ul>`).join('');
+}
+</script>

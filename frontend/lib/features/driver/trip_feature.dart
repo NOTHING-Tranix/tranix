@@ -77,15 +77,24 @@ class TripApi {
 final tripApiProvider = Provider<TripApi>((ref) => TripApi(ref.watch(dioProvider)));
 final currentTripProvider = FutureProvider.autoDispose<LoadDetail?>((ref) => ref.watch(tripApiProvider).currentTrip());
 
-/// Current device position, or the pin when location is unavailable (emulator/tests); the server checks distance.
-Future<GeoPoint> _here(GeoPoint fallback) async {
+const _locationUnavailable = 'LOCATION_UNAVAILABLE';
+
+/// Current device position; the server checks distance. Only mock mode (emulator/tests) may fall back to the pin.
+/// Otherwise a missing fix is an error: sending the pin as "here" would always pass the radius check (audit DR1).
+@visibleForTesting
+Future<GeoPoint> currentPositionOr(GeoPoint pin, {required bool mock, Future<GeoPoint> Function()? read}) async {
   try {
+    if (read != null) return await read();
     final p = await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 10));
     return GeoPoint(lat: p.latitude, lng: p.longitude);
   } catch (_) {
-    return fallback;
+    if (mock) return pin;
+    throw const AppException(kind: AppErrorKind.unknown, code: _locationUnavailable);
   }
 }
+
+String _tripError(AppLocalizations l, AppException e) =>
+    e.code == _locationUnavailable ? l.locationNotSet : errorMessage(l, e);
 
 /// Opens Google Maps turn-by-turn (architecture.md "Maps").
 Future<void> openNavigation(Place to) async {
@@ -107,6 +116,7 @@ class CurrentTripScreen extends ConsumerStatefulWidget {
 class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
   Timer? _poll;
   bool _busy = false;
+  bool _trackingAsked = false;
 
   @override
   void initState() {
@@ -129,11 +139,16 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
 
   void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
+  Future<GeoPoint> _here(GeoPoint pin) => currentPositionOr(pin, mock: ref.read(appConfigProvider).useMock);
+
   /// Starts background location from acceptance to delivery (after the explainer the first time).
   Future<void> _ensureTracking(LoadDetail t) async {
     final location = ref.read(tripLocationProvider);
     final l = AppLocalizations.of(context);
-    if (location.running || ref.read(appConfigProvider).useMock) return;
+    // Ask once per screen visit: the 30 s poll rebuilds this screen and must not re-open the explainer or the
+    // permission prompt after a "no" (audit DR2).
+    if (location.running || ref.read(appConfigProvider).useMock || _trackingAsked) return;
+    _trackingAsked = true;
     final prefs = ref.read(sharedPreferencesProvider);
     if (!(prefs.getBool('tranix.locationExplained') ?? false)) {
       final ok = await showConfirmSheet(context, title: l.locationExplainTitle, message: l.locationExplainBody, confirmLabel: l.allow);
@@ -166,7 +181,7 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
           if (mounted) setState(() => _busy = false);
           if (mounted) await _otpSheet(t, purpose, res['otpSentTo'] as String?);
         } on AppException catch (e) {
-          _toast(errorMessage(l, e));
+          _toast(_tripError(l, e));
         } finally {
           if (mounted && _busy) setState(() => _busy = false);
         }
@@ -232,7 +247,13 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
         onHelp: () async {
           final note = await _askText(l.cantGetOtp, '', label: l.helpNote);
           if (note == null) return;
-          await api.help(t.id, purpose, await _here(GeoPoint(lat: pin.lat, lng: pin.lng)), note);
+          GeoPoint? at;
+          try {
+            at = await _here(GeoPoint(lat: pin.lat, lng: pin.lng));
+          } on AppException {
+            at = null; // help works without a position; never send the pin as "here"
+          }
+          await api.help(t.id, purpose, at, note);
           _toast(l.helpSent);
         },
       ),
@@ -243,24 +264,34 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
     final l = AppLocalizations.of(context);
     final amount = TextEditingController();
     final reason = TextEditingController();
+    // Send is enabled only for an amount above 0 and a reason, so nothing is dropped silently (audit DR4).
+    bool valid() => (int.tryParse(amount.text) ?? 0) > 0 && reason.text.trim().isNotEmpty;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (d) => AlertDialog(
-        title: Text(l.requestAmount),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            key: const Key('rev-amount'),
-            controller: amount,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: l.newAmount),
-          ),
-          TextField(key: const Key('rev-reason'), controller: reason, decoration: InputDecoration(labelText: l.reasonLabel)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.actionCancel)),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(l.sendAction)),
-        ],
+      builder: (d) => StatefulBuilder(
+        builder: (d, setState) => AlertDialog(
+          title: Text(l.requestAmount),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              key: const Key('rev-amount'),
+              controller: amount,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(labelText: l.newAmount),
+              onChanged: (_) => setState(() {}),
+            ),
+            TextField(
+              key: const Key('rev-reason'),
+              controller: reason,
+              decoration: InputDecoration(labelText: l.reasonLabel),
+              onChanged: (_) => setState(() {}),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.actionCancel)),
+            FilledButton(onPressed: valid() ? () => Navigator.pop(d, true) : null, child: Text(l.sendAction)),
+          ],
+        ),
       ),
     );
     final a = int.tryParse(amount.text);
@@ -303,6 +334,11 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
       note = await _askText(l.cancelTrip, '', label: l.noteLabel);
       if (note == null) return;
     }
+    // Second step before an irreversible cancel with a trust-score penalty (audit DR3).
+    if (!mounted) return;
+    final sure = await showConfirmSheet(context,
+        title: l.areYouSure, message: '${cancelReasonLabel(l, reason)}\n${l.cancelOutcomeKept('-5')}', confirmLabel: l.cancelTrip);
+    if (!sure) return;
     try {
       await ref.read(tripApiProvider).cancel(t.id, reason, note);
       await ref.read(tripLocationProvider).stop();
@@ -435,7 +471,7 @@ class _OtpSheetState extends State<_OtpSheet> {
       await action();
       if (close && mounted) Navigator.pop(context);
     } on AppException catch (e) {
-      if (mounted) setState(() => _error = errorMessage(l, e));
+      if (mounted) setState(() => _error = _tripError(l, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

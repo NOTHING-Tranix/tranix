@@ -2,7 +2,6 @@
   "@@locale": "ta",
   "appTitle": "டிரானிக்ஸ்",
   "tagline": "சரிபார்க்கப்பட்ட சாலை சரக்கு",
-
   "actionRetry": "மீண்டும் முயற்சிக்கவும்",
   "actionOk": "சரி",
   "actionCancel": "ரத்து செய்",
@@ -11,7 +10,6 @@
   "actionSignIn": "உள்நுழை",
   "actionSignOut": "வெளியேறு",
   "actionContinue": "தொடர்க",
-
   "chooseLanguage": "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
   "stateLoading": "ஏற்றுகிறது…",
   "stateEmpty": "இங்கு இன்னும் எதுவும் இல்லை",
@@ -19,14 +17,12 @@
   "comingSoon": "இந்தத் திரை விரைவில் வரும்.",
   "demoTitle": "டெமோ (மாதிரி தரவு)",
   "demoOpenAs": "{role} ஆகத் திற",
-
   "roleLoadProvider": "சரக்கு அனுப்புநர்",
   "roleFarmerNetwork": "விவசாயிகள் அமைப்பு",
   "roleDriver": "ஓட்டுநர்",
   "roleOrganization": "நிறுவனம்",
   "roleReceiver": "பெறுநர்",
   "roleAdmin": "நிர்வாகி",
-
   "navHome": "முகப்பு",
   "navTracking": "கண்காணிப்பு",
   "navHistory": "வரலாறு",
@@ -41,7 +37,6 @@
   "navTrips": "பயணங்கள்",
   "navLoads": "சரக்குகள்",
   "navNotifications": "அறிவிப்புகள்",
-
   "loadStatusNotAccepted": "ஏற்கப்படவில்லை",
   "loadStatusAccepted": "ஏற்கப்பட்டது",
   "loadStatusAmountNegotiation": "தொகை கோரிக்கை",
@@ -57,11 +52,9 @@
   "paymentStatusConfirmed": "கட்டணம் உறுதிசெய்யப்பட்டது",
   "paymentStatusDisputed": "சர்ச்சையில்",
   "statusUnknown": "தெரியவில்லை",
-
   "walletBalance": "வாலட் இருப்பு",
   "trustScore": "நம்பிக்கை மதிப்பெண்",
   "verificationBanner": "தொடங்க சரிபார்ப்பை முடிக்கவும்",
-
   "errorValidationFailed": "குறிக்கப்பட்ட புலங்களைச் சரிபார்க்கவும்.",
   "errorUnauthenticated": "மீண்டும் உள்நுழையவும்.",
   "errorTokenExpired": "உங்கள் அமர்வு காலாவதியானது. மீண்டும் உள்நுழையவும்.",
@@ -103,7 +96,7 @@
   "completeProfileBanner": "தொடங்க உங்கள் சுயவிவரத்தை முடிக்கவும்",
   "otpSent": "OTP அனுப்பப்பட்டது",
   "photo": "புகைப்படம்",
-  "addPhoto": "புகைப்படம் சேர்",
+  "addPhoto": "படம் சேர்",
   "camera": "கேமரா",
   "gallery": "கேலரி",
   "pdfFile": "PDF கோப்பு",
@@ -487,7 +480,6 @@
   "remarksLabel": "குறிப்பு",
   "remarksRequired": "குறைவு அல்லது சேதத்தை விவரிக்கவும்",
   "receiptSent": "ரசீது அனுப்பப்பட்டது",
-  "addPhoto": "படம் சேர்",
   "expectedDelivery": "எதிர்பார்ப்பு {time}",
   "newTicket": "புதிய கோரிக்கை",
   "noTickets": "இன்னும் உதவி கோரிக்கைகள் இல்லை.",
@@ -502,7 +494,6 @@
   "tripRequired": "பயணம்",
   "descriptionLabel": "விவரம்",
   "photosUpTo3": "படங்கள் (3 வரை)",
-  "sendAction": "அனுப்பு",
   "writeMessage": "செய்தி எழுதுங்கள்",
   "reopenAction": "மீண்டும் திற",
   "ticketOpen": "திறந்துள்ளது",
@@ -520,5 +511,13 @@
   "deleteRequested": "கோரிக்கை அனுப்பப்பட்டது. உதவி மையம் இங்கே உறுதிசெய்யும்.",
   "searchPlace": "இடம் அல்லது முகவரியைத் தேடு",
   "serverAddress": "சர்வர்",
-  "serverAddressHint": "உங்களுக்குக் கொடுத்த முகவரியை ஒட்டவும், எ.கா. abc.ngrok-free.dev. இயல்புநிலைக்கு காலியாக விடவும்."
+  "serverAddressHint": "உங்களுக்குக் கொடுத்த முகவரியை ஒட்டவும், எ.கா. abc.ngrok-free.dev. இயல்புநிலைக்கு காலியாக விடவும்.",
+  "windowInPast": "ஏற்றும் நேரம் ஏற்கனவே கடந்துவிட்டது",
+  "windowEndBeforeStart": "முடிவு நேரம் தொடக்க நேரத்திற்குப் பின் இருக்க வேண்டும்",
+  "areYouSure": "உறுதியாக உள்ளீர்களா?",
+  "replaceDraftBody": "நீங்கள் நிரப்பிக்கொண்டிருந்த லோடு இதனால் மாற்றப்படும்.",
+  "loadMore": "மேலும் காட்டு",
+  "landAcresInvalid": "நிலத்தை ஏக்கரில் உள்ளிடவும், எ.கா. 2.5",
+  "changeNumber": "எண்ணை மாற்று",
+  "notAllowedOnTrip": "பயணத்தின் போது இது முடியாது"
 }

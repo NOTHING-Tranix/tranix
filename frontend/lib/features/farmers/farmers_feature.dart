@@ -73,6 +73,31 @@ class FarmersScreen extends ConsumerStatefulWidget {
 class _FarmersScreenState extends ConsumerState<FarmersScreen> {
   String _q = '';
 
+  // Pages after the first 100, fetched with "Load more" (audit FN3). Reset whenever page 0 is reloaded.
+  final _more = <Farmer>[];
+  int _nextPage = 1;
+  bool _loadingMore = false;
+  Paged<Farmer>? _firstPage;
+
+  Future<void> _loadMore() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _loadingMore = true);
+    try {
+      final p = await ref.read(farmersApiProvider).list(q: _q.isEmpty ? null : _q, page: _nextPage);
+      if (mounted) {
+        setState(() {
+          _more.addAll(p.items);
+          _nextPage++;
+        });
+      }
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -90,27 +115,49 @@ class _FarmersScreenState extends ConsumerState<FarmersScreen> {
             key: const Key('farmer-search'),
             decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: l.searchFarmers),
             onSubmitted: (v) => setState(() => _q = v.trim()),
+            // Clearing the box shows the full list again without pressing search (audit FN5).
+            onChanged: (v) {
+              if (v.trim().isEmpty && _q.isNotEmpty) setState(() => _q = '');
+            },
           ),
         ),
         Expanded(
           child: AsyncView(
             value: ref.watch(farmersProvider(_q)),
             onRetry: () => ref.invalidate(farmersProvider(_q)),
-            data: (page) => page.items.isEmpty
+            data: (page) {
+              if (!identical(page, _firstPage)) {
+                _firstPage = page;
+                _more.clear();
+                _nextPage = 1;
+              }
+              final items = [...page.items, ..._more];
+              final hasMore = page.items.isNotEmpty && items.length < page.total;
+              return items.isEmpty
                 ? EmptyState(icon: Icons.agriculture_outlined, message: l.noFarmers)
                 : RefreshIndicator(
                     onRefresh: () async => ref.invalidate(farmersProvider(_q)),
                     child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 88), children: [
-                      for (final f in page.items)
+                      for (final f in items)
                         Card(
                           child: ListTile(
                             leading: const Icon(Icons.agriculture_outlined),
                             title: Text(f.name),
-                            subtitle: Text([f.village, '+91 ${f.mobile}', if (f.landAcres != null) '${f.landAcres} ac'].join(' · ')),
+                            subtitle: Text([
+                              f.village,
+                              '+91 ${f.mobile}',
+                              if (f.landAcres != null) '${f.landAcres} ac',
+                              if (!f.active) l.inactive, // audit FN2
+                            ].join(' · ')),
                             onTap: () => showFarmerForm(context, ref, f),
-                            trailing: PopupMenuButton<String>(
+                            trailing: !f.active
+                                ? null
+                                : PopupMenuButton<String>(
                               onSelected: (v) async {
                                 if (v == 'post') return startPostForFarmer(context, ref, f);
+                                final ok = await showConfirmSheet(context,
+                                    title: l.areYouSure, message: f.name, confirmLabel: l.deactivate);
+                                if (!ok || !context.mounted) return;
                                 try {
                                   await ref.read(farmersApiProvider).deactivate(f.id);
                                   ref.invalidate(farmersProvider);
@@ -127,8 +174,15 @@ class _FarmersScreenState extends ConsumerState<FarmersScreen> {
                             ),
                           ),
                         ),
+                      if (hasMore)
+                        Center(
+                          child: _loadingMore
+                              ? const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())
+                              : TextButton(key: const Key('load-more'), onPressed: _loadMore, child: Text(l.loadMore)),
+                        ),
                     ]),
-                  ),
+                  );
+            },
           ),
         ),
       ]),
@@ -137,9 +191,19 @@ class _FarmersScreenState extends ConsumerState<FarmersScreen> {
 }
 
 /// FN-03: a new draft whose sender is the farmer (locked), then the normal post-a-load flow.
-void startPostForFarmer(BuildContext context, WidgetRef ref, Farmer f) {
+/// Asks before throwing away a draft the user was filling in (audit FN4).
+Future<void> startPostForFarmer(BuildContext context, WidgetRef ref, Farmer f) async {
+  final d = ref.read(loadDraftProvider);
+  final inProgress = d.editingId == null &&
+      d.postedForFarmerId != f.id &&
+      (d.pickup != null || d.drop != null || d.goodsType != null || d.amount.isNotEmpty || d.receiverName.isNotEmpty);
+  if (inProgress) {
+    final l = AppLocalizations.of(context);
+    final ok = await showConfirmSheet(context, title: l.areYouSure, message: l.replaceDraftBody, confirmLabel: l.postForFarmer);
+    if (!ok || !context.mounted) return;
+  }
   ref.read(loadDraftProvider.notifier).replace(LoadDraft(senderName: f.name, senderMobile: f.mobile, postedForFarmerId: f.id));
-  context.push(Routes.postLoad);
+  await context.push(Routes.postLoad);
 }
 
 /// Picker used from the Farmer Network home: choose a farmer, then post for them.
@@ -162,7 +226,8 @@ Future<void> pickFarmerAndPost(BuildContext context, WidgetRef ref) async {
                 data: (page) => page.items.isEmpty
                     ? EmptyState(icon: Icons.agriculture_outlined, message: l.noFarmers)
                     : ListView(children: [
-                        for (final f in page.items)
+                        // Only active farmers can be posted for (audit FN2).
+                        for (final f in page.items.where((f) => f.active))
                           ListTile(title: Text(f.name), subtitle: Text(f.village), onTap: () => Navigator.pop(c, f)),
                       ]),
               ),
@@ -172,7 +237,7 @@ Future<void> pickFarmerAndPost(BuildContext context, WidgetRef ref) async {
       ),
     ),
   );
-  if (farmer != null && context.mounted) startPostForFarmer(context, ref, farmer);
+  if (farmer != null && context.mounted) await startPostForFarmer(context, ref, farmer);
 }
 
 /// FN-02 add/edit form (consent required for new farmers; Aadhaar last 4 only — hard rule 3).
@@ -285,7 +350,15 @@ class _FarmerFormState extends ConsumerState<_FarmerForm> {
                 key: const Key('f-land'),
                 controller: _land,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
                 decoration: InputDecoration(labelText: l.landAcresOptional, errorText: fe('landAcres')),
+                // Empty, or a positive number with up to 2 decimals (audit FN1). Max acreage is a rule to confirm.
+                validator: (v) {
+                  final t = v?.trim() ?? '';
+                  if (t.isEmpty) return null;
+                  final ok = RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(t) && num.parse(t) > 0;
+                  return ok ? null : l.landAcresInvalid;
+                },
               ),
               if (widget.farmer == null)
                 CheckboxListTile(

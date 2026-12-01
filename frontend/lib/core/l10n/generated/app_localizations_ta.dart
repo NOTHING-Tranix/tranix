@@ -1664,4 +1664,30 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get serverAddressHint =>
       'உங்களுக்குக் கொடுத்த முகவரியை ஒட்டவும், எ.கா. abc.ngrok-free.dev. இயல்புநிலைக்கு காலியாக விடவும்.';
+
+  @override
+  String get windowInPast => 'ஏற்றும் நேரம் ஏற்கனவே கடந்துவிட்டது';
+
+  @override
+  String get windowEndBeforeStart =>
+      'முடிவு நேரம் தொடக்க நேரத்திற்குப் பின் இருக்க வேண்டும்';
+
+  @override
+  String get areYouSure => 'உறுதியாக உள்ளீர்களா?';
+
+  @override
+  String get replaceDraftBody =>
+      'நீங்கள் நிரப்பிக்கொண்டிருந்த லோடு இதனால் மாற்றப்படும்.';
+
+  @override
+  String get loadMore => 'மேலும் காட்டு';
+
+  @override
+  String get landAcresInvalid => 'நிலத்தை ஏக்கரில் உள்ளிடவும், எ.கா. 2.5';
+
+  @override
+  String get changeNumber => 'எண்ணை மாற்று';
+
+  @override
+  String get notAllowedOnTrip => 'பயணத்தின் போது இது முடியாது';
 }

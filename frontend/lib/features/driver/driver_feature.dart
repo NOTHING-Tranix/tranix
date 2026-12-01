@@ -109,37 +109,7 @@ class DriverHomeScreen extends ConsumerWidget {
             children: [
               for (final inv in invitations) InvitationCard(invitation: inv),
               const HomeNotificationCards(),
-              Card(
-                child: SwitchListTile(
-                  key: const Key('duty'),
-                  value: h.onDuty,
-                  title: Text(h.onDuty ? l.onDuty : l.offDuty, style: Theme.of(context).textTheme.titleLarge),
-                  subtitle: h.onDuty ? null : Text(l.goOnDutyHint),
-                  activeThumbColor: TranixColors.amber,
-                  onChanged: (v) async {
-                    try {
-                      Position? here;
-                      if (v) {
-                        try {
-                          var p = await Geolocator.checkPermission();
-                          if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
-                          if (p == LocationPermission.always || p == LocationPermission.whileInUse) {
-                            here = await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 10));
-                          }
-                        } catch (_) {
-                          // no location: still go on duty; the last known position is used
-                        }
-                      }
-                      await ref.read(driverApiProvider).setDuty(v, lat: here?.latitude, lng: here?.longitude);
-                      ref.invalidate(driverHomeProvider);
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
-                      }
-                    }
-                  },
-                ),
-              ),
+              _DutyTile(onDuty: h.onDuty),
               if (h.currentLoadId != null)
                 Card(
                   color: Theme.of(context).colorScheme.primaryContainer,
@@ -191,6 +161,64 @@ class DriverHomeScreen extends ConsumerWidget {
   }
 }
 
+/// Duty switch with a busy state so quick toggles can't race (audit DR10).
+class _DutyTile extends ConsumerStatefulWidget {
+  const _DutyTile({required this.onDuty});
+
+  final bool onDuty;
+
+  @override
+  ConsumerState<_DutyTile> createState() => _DutyTileState();
+}
+
+class _DutyTileState extends ConsumerState<_DutyTile> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool v) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      Position? here;
+      if (v) {
+        try {
+          var p = await Geolocator.checkPermission();
+          if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
+          if (p == LocationPermission.always || p == LocationPermission.whileInUse) {
+            here = await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 10));
+          }
+        } catch (_) {
+          // no location: still go on duty; the last known position is used
+        }
+        // Tell the driver that nearby suggestions may be off without a position (audit DR10).
+        if (here == null) messenger.showSnackBar(SnackBar(content: Text(l.locationNotSet)));
+      }
+      await ref.read(driverApiProvider).setDuty(v, lat: here?.latitude, lng: here?.longitude);
+      ref.invalidate(driverHomeProvider);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final onDuty = widget.onDuty;
+    return Card(
+      child: SwitchListTile(
+        key: const Key('duty'),
+        value: onDuty,
+        title: Text(onDuty ? l.onDuty : l.offDuty, style: Theme.of(context).textTheme.titleLarge),
+        subtitle: onDuty ? null : Text(l.goOnDutyHint),
+        activeThumbColor: TranixColors.amber,
+        onChanged: _busy ? null : _toggle,
+      ),
+    );
+  }
+}
+
 class _TruckCard extends StatelessWidget {
   const _TruckCard({required this.truck, required this.orgName});
 
@@ -219,22 +247,36 @@ class _TruckCard extends StatelessWidget {
 }
 
 /// Organization invitation: Accept or Reject only (§16).
-class InvitationCard extends ConsumerWidget {
+class InvitationCard extends ConsumerStatefulWidget {
   const InvitationCard({super.key, required this.invitation});
 
   final Invitation invitation;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InvitationCard> createState() => _InvitationCardState();
+}
+
+class _InvitationCardState extends ConsumerState<InvitationCard> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    Future<void> respond(bool accept) async {
+    final invitation = widget.invitation;
+    // One answer at a time: double taps sent two requests and the second failed (audit DR10).
+    Future<void> respondNow(bool accept) async {
+      setState(() => _busy = true);
       try {
         await ref.read(driverApiProvider).respond(invitation.id, accept);
         _refreshDriver(ref);
       } catch (e) {
         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+      } finally {
+        if (mounted) setState(() => _busy = false);
       }
     }
+
+    VoidCallback? respond(bool accept) => _busy ? null : () => respondNow(accept);
 
     return Card(
       color: Theme.of(context).colorScheme.secondaryContainer,
@@ -246,9 +288,9 @@ class InvitationCard extends ConsumerWidget {
             Text(l.invitationFrom(invitation.orgName), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => respond(false), child: Text(l.reject))),
+              Expanded(child: OutlinedButton(onPressed: respond(false), child: Text(l.reject))),
               const SizedBox(width: 12),
-              Expanded(child: FilledButton(onPressed: () => respond(true), child: Text(l.accept))),
+              Expanded(child: FilledButton(onPressed: respond(true), child: Text(l.accept))),
             ]),
           ],
         ),
@@ -275,9 +317,17 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
   bool _busy = false;
   AppException? _error;
 
+  /// Set when the existing truck couldn't be loaded: the form must not open empty, or Save would create a
+  /// second truck instead of updating the first (audit DR5).
+  AppException? _loadError;
+
   @override
   void initState() {
     super.initState();
+    _loadTruck();
+  }
+
+  void _loadTruck() {
     ref.read(driverApiProvider).truck().then((t) {
       if (t != null) {
         _number.text = t.number;
@@ -285,9 +335,14 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
         _type = t.vehicleType;
         _exists = true;
       }
-      if (mounted) setState(() => _loaded = true);
-    }).catchError((Object _) {
-      if (mounted) setState(() => _loaded = true);
+      if (mounted) {
+        setState(() {
+          _loadError = null;
+          _loaded = true;
+        });
+      }
+    }).catchError((Object e) {
+      if (mounted) setState(() => _loadError = e is AppException ? e : const AppException(kind: AppErrorKind.unknown));
     });
   }
 
@@ -306,7 +361,8 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
     });
     try {
       await ref.read(driverApiProvider).saveTruck(
-          create: !_exists, number: _number.text.trim(), type: _type, capacity: num.parse(_capacity.text));
+          // Same normalisation as the organisation truck form (audit DR7).
+          create: !_exists, number: _number.text.trim().toUpperCase(), type: _type, capacity: num.parse(_capacity.text));
       _refreshDriver(ref);
       if (mounted) setState(() => _exists = true);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).saved)));
@@ -323,7 +379,12 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
     final truck = ref.watch(driverTruckProvider).value;
     return Scaffold(
       appBar: AppBar(title: Text(l.myTruck)),
-      body: !_loaded
+      body: _loadError != null
+          ? ErrorState(error: _loadError!, onRetry: () {
+              setState(() => _loadError = null);
+              _loadTruck();
+            })
+          : !_loaded
           ? const LoadingView()
           : Form(
               key: _form,

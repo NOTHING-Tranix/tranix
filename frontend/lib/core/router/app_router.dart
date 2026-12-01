@@ -43,6 +43,7 @@ String? redirectFor(SessionState session, String location) {
       for (final shell in RoleTabs.byShell.keys) {
         if (Routes.isInShell(location, shell) && shell != home) return home;
       }
+      if (!Routes.allows(me.role, location)) return home;
       return null;
   }
 }
@@ -65,7 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: Routes.signUp, builder: (_, _) => const SignUpScreen()),
-      GoRoute(path: Routes.signUpOtp, builder: (_, _) => const OtpScreen()),
+      GoRoute(path: Routes.signUpOtp, builder: (_, _) => const OtpScreen(signUp: true)),
       GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
       GoRoute(path: Routes.signInOtp, builder: (_, _) => const OtpScreen()),
       GoRoute(path: Routes.unsupported, builder: (_, _) => const UnsupportedRoleScreen()),

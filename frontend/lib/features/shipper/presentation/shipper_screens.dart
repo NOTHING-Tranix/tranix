@@ -124,6 +124,31 @@ class LoadListScreen extends ConsumerStatefulWidget {
 class _LoadListScreenState extends ConsumerState<LoadListScreen> {
   String? _farmerId;
 
+  // Pages after the first, fetched with "Load more" (audit LP8). Reset whenever page 0 is reloaded.
+  final _more = <LoadSummary>[];
+  int _nextPage = 1;
+  bool _loadingMore = false;
+  Paged<LoadSummary>? _firstPage;
+
+  Future<void> _loadMore() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _loadingMore = true);
+    try {
+      final p = await ref.read(loadsApiProvider).list(ongoing: widget.ongoing, farmerId: _farmerId, page: _nextPage);
+      if (mounted) {
+        setState(() {
+          _more.addAll(p.items);
+          _nextPage++;
+        });
+      }
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    } finally {
+      if (mounted) setState(() => _loadingMore = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -145,7 +170,10 @@ class _LoadListScreenState extends ConsumerState<LoadListScreen> {
                 for (final f in ref.watch(farmersProvider('')).value?.items ?? const <Farmer>[])
                   DropdownMenuItem(value: f.id, child: Text(f.name)),
               ],
-              onChanged: (v) => setState(() => _farmerId = v),
+              onChanged: (v) => setState(() {
+                _farmerId = v;
+                _firstPage = null;
+              }),
             ),
           ),
         Expanded(
@@ -154,9 +182,26 @@ class _LoadListScreenState extends ConsumerState<LoadListScreen> {
             child: AsyncView(
               value: ref.watch(provider),
               onRetry: () => ref.invalidate(provider),
-              data: (page) => page.items.isEmpty
-                  ? EmptyState(message: l.noLoads)
-                  : ListView(padding: const EdgeInsets.all(16), children: [for (final load in page.items) LoadCard(load: load)]),
+              data: (page) {
+                if (!identical(page, _firstPage)) {
+                  _firstPage = page;
+                  _more.clear();
+                  _nextPage = 1;
+                }
+                final items = [...page.items, ..._more];
+                final hasMore = page.items.isNotEmpty && items.length < page.total;
+                return items.isEmpty
+                    ? EmptyState(message: l.noLoads)
+                    : ListView(padding: const EdgeInsets.all(16), children: [
+                        for (final load in items) LoadCard(load: load),
+                        if (hasMore)
+                          Center(
+                            child: _loadingMore
+                                ? const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())
+                                : TextButton(key: const Key('load-more'), onPressed: _loadMore, child: Text(l.loadMore)),
+                          ),
+                      ]);
+              },
             ),
           ),
         ),
@@ -262,21 +307,31 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
     final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60));
     if (t == null) return;
     final m = t.hour * 60 + t.minute;
-    _set((x) => from ? x.copyWith(fromMinutes: m, toMinutes: m >= x.toMinutes ? m + 60 : x.toMinutes) : x.copyWith(toMinutes: m));
+    // The window stays within the chosen day: an automatic end never runs past 23:59 (audit LP5).
+    const lastMinute = 24 * 60 - 1;
+    _set((x) => from
+        ? x.copyWith(fromMinutes: m, toMinutes: m >= x.toMinutes ? (m + 60).clamp(0, lastMinute) : x.toMinutes)
+        : x.copyWith(toMinutes: m));
   }
 
   void _next() {
     final l = AppLocalizations.of(context);
     setState(() => _submitted = true);
     final valid = _form.currentState!.validate();
-    String? missing;
-    if (d.date == null) missing = l.pickupDate;
-    if (d.toMinutes <= d.fromMinutes) missing = l.windowTo;
-    if (d.pickup == null) missing = l.pickupSection;
-    if (d.drop == null) missing = l.dropSection;
-    if (d.goodsType == null) missing = l.goodsType;
-    setState(() => _sectionError = missing == null ? null : '$missing: ${l.fieldRequired}');
-    if (valid && missing == null) context.push(Routes.postLoadReview);
+    // List every missing section, then window problems (audit LP4, LP9).
+    final missing = [
+      if (d.date == null) l.pickupDate,
+      if (d.pickup == null) l.pickupSection,
+      if (d.drop == null) l.dropSection,
+      if (d.goodsType == null) l.goodsType,
+    ];
+    final problems = [
+      if (missing.isNotEmpty) '${missing.join(', ')}: ${l.fieldRequired}',
+      if (d.toMinutes <= d.fromMinutes) l.windowEndBeforeStart,
+      if (d.windowStart != null && d.windowStart!.isBefore(DateTime.now())) l.windowInPast,
+    ];
+    setState(() => _sectionError = problems.isEmpty ? null : problems.join('\n'));
+    if (valid && problems.isEmpty) context.push(Routes.postLoadReview);
   }
 
   String _time(int minutes) {
@@ -292,6 +347,8 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
     final settings = ref.watch(publicSettingsProvider).value;
     String? req(String? v) => v == null || v.trim().isEmpty ? l.fieldRequired : null;
     String? positive(String? v) => (num.tryParse(v ?? '') ?? 0) > 0 ? null : l.fieldRequired;
+    // Amount is sent as an int (LoadCreate.amountInr): whole rupees only (audit LP1).
+    String? wholeRupees(String? v) => (int.tryParse(v?.trim() ?? '') ?? 0) > 0 ? null : l.amountInvalid;
     String? mobile(String? v) => Validators.mobile(v) ? null : l.mobileInvalid;
 
     Widget section(String title) => Padding(
@@ -308,7 +365,9 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
             enabled: enabled,
             keyboardType: type,
             maxLength: maxLength,
-            inputFormatters: type == TextInputType.phone ? [FilteringTextInputFormatter.digitsOnly] : null,
+            inputFormatters: type == TextInputType.phone || type == TextInputType.number
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
             decoration: InputDecoration(labelText: label, counterText: ''),
             onChanged: onChanged,
             validator: validator,
@@ -428,7 +487,7 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
             ),
             const SizedBox(height: 12),
             text('amount', l.amountInr, x.amount, (v) => _set((y) => y.copyWith(amount: v)),
-                validator: positive, type: TextInputType.number),
+                validator: wholeRupees, type: TextInputType.number),
             if (x.estimate?.suggestedAmountRange != null)
               Text(l.suggestedRange(Fmt.money(x.estimate!.suggestedAmountRange!['minInr'] as num),
                   Fmt.money(x.estimate!.suggestedAmountRange!['maxInr'] as num))),
@@ -530,6 +589,9 @@ class _ReviewLoadScreenState extends ConsumerState<ReviewLoadScreen> {
       if (e.code == ApiErrorCode.notVerified) {
         await showCompleteVerificationSheet(context);
       }
+    } on FormatException {
+      // A draft value that can't be sent (e.g. a non-numeric field): show an error instead of crashing (audit LP1).
+      if (mounted) setState(() => _error = const AppException(kind: AppErrorKind.unknown));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -645,6 +707,13 @@ class LoadDetailScreen extends ConsumerWidget {
               if (d.status == LoadStatus.cancelled || d.status == LoadStatus.delivered)
                 OutlinedButton.icon(
                   onPressed: () async {
+                    // Confirm first: a repost is a new load with its own posting charge (audit LP6).
+                    final charge = ref.read(publicSettingsProvider).value?.postingChargeInr;
+                    final ok = await showConfirmSheet(context,
+                        title: l.postAgain,
+                        message: charge == null ? l.areYouSure : l.postingChargeNote(Fmt.money(charge)),
+                        confirmLabel: l.postAgain);
+                    if (!ok || !context.mounted) return;
                     try {
                       final copy = await ref.read(loadsApiProvider).repost(d.id);
                       ref.invalidate(loadListProvider(true));
@@ -772,24 +841,49 @@ class DriverBlock extends StatelessWidget {
 }
 
 /// LP-04 amount request: amount, reason, "x of 5", answer-by time → Confirm / Reject.
-class AmountRequestCard extends ConsumerWidget {
+class AmountRequestCard extends ConsumerStatefulWidget {
   const AmountRequestCard({super.key, required this.load, required this.revision});
 
   final LoadDetail load;
   final AmountRevision revision;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AmountRequestCard> createState() => _AmountRequestCardState();
+}
+
+class _AmountRequestCardState extends ConsumerState<AmountRequestCard> {
+  bool _busy = false;
+
+  LoadDetail get load => widget.load;
+  AmountRevision get revision => widget.revision;
+
+  /// One answer at a time; confirming a higher amount asks first; no answer after the deadline (audit LP7).
+  Future<void> _answer(bool confirm) async {
+    final l = AppLocalizations.of(context);
+    if (confirm) {
+      final ok = await showConfirmSheet(context,
+          title: l.areYouSure,
+          message: l.amountRequestBody(Fmt.money(revision.requestedAmountInr), revision.reason),
+          confirmLabel: l.actionConfirm);
+      if (!ok || !mounted) return;
+    }
+    setState(() => _busy = true);
+    try {
+      await ref.read(loadsApiProvider).answerRevision(load.id, revision.id, confirm);
+      ref.invalidate(loadDetailProvider(load.id));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final limit = ref.watch(publicSettingsProvider).value?.revisionLimit ?? 5;
-    Future<void> answer(bool confirm) async {
-      try {
-        await ref.read(loadsApiProvider).answerRevision(load.id, revision.id, confirm);
-        ref.invalidate(loadDetailProvider(load.id));
-      } catch (e) {
-        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
-      }
-    }
+    final open = !_busy && DateTime.now().isBefore(revision.respondBy);
+    Future<void> Function()? answer(bool confirm) => open ? () => _answer(confirm) : null;
 
     return Card(
       color: Theme.of(context).colorScheme.tertiaryContainer,
@@ -806,9 +900,9 @@ class AmountRequestCard extends ConsumerWidget {
           Text(l.rejectKeepsAmount, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: OutlinedButton(onPressed: () => answer(false), child: Text(l.reject))),
+            Expanded(child: OutlinedButton(onPressed: answer(false), child: Text(l.reject))),
             const SizedBox(width: 12),
-            Expanded(child: FilledButton(onPressed: () => answer(true), child: Text(l.actionConfirm))),
+            Expanded(child: FilledButton(onPressed: answer(true), child: Text(l.actionConfirm))),
           ]),
         ]),
       ),

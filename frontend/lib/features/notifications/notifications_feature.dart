@@ -132,8 +132,11 @@ class _NotificationList extends ConsumerWidget {
                     isThreeLine: true,
                     onTap: () async {
                       if (!n.read) {
-                        await ref.read(notificationsApiProvider).read(n.id);
-                        _refreshAll(ref);
+                        // Open the link even if marking as read fails (e.g. offline) (audit SP3).
+                        try {
+                          await ref.read(notificationsApiProvider).read(n.id);
+                          _refreshAll(ref);
+                        } catch (_) {}
                       }
                       if (n.route != null && context.mounted) await context.push(n.route!);
                     },

@@ -125,6 +125,9 @@ abstract class LoadDetail with _$LoadDetail {
     @JsonKey(unknownEnumValue: LoadAudience.unknown) @Default(LoadAudience.everyone) LoadAudience audience,
     DateTime? wishlistUntil,
     DateTime? openedToEveryoneAt,
+    // Owner only: echoed back on edit so PUT keeps the farmer and the chosen wish-list subset (audit LP2).
+    String? postedForFarmerId,
+    List<String>? wishlistEntryIds,
   }) = _LoadDetail;
 
   factory LoadDetail.fromJson(Map<String, dynamic> json) => _$LoadDetailFromJson(json);

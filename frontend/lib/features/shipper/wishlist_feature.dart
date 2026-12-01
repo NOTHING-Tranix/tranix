@@ -174,7 +174,15 @@ class _MyList extends ConsumerWidget {
     );
   }
 
-  Future<void> _remove(BuildContext context, WidgetRef ref, WishlistEntry e) => _guard(context, () async {
+  Future<void> _remove(BuildContext context, WidgetRef ref, WishlistEntry e) async {
+    final l = AppLocalizations.of(context);
+    // Ask first: removing also drops the entry from wish-list-first posting (audit LP10).
+    final ok = await showConfirmSheet(context, title: l.areYouSure, message: entryTitle(e), confirmLabel: l.removeAction);
+    if (!ok || !context.mounted) return;
+    return _removeNow(context, ref, e);
+  }
+
+  Future<void> _removeNow(BuildContext context, WidgetRef ref, WishlistEntry e) => _guard(context, () async {
         await ref.read(wishlistApiProvider).remove(e.id);
         ref.invalidate(wishlistProvider);
         ref.invalidate(wishlistCandidatesProvider);

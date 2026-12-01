@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
+import '../../core/session/session_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
@@ -84,6 +86,17 @@ String paymentModeLabel(AppLocalizations l, PaymentMode? m) => switch (m) {
   _ => '',
 };
 
+/// Only the party paying the freight may mark it paid (audit PY1): the shipper side (Load Provider / Farmer
+/// Network) when the shipper pays, the receiver when the receiver pays.
+bool isFreightPayer(SessionState session, FreightPayer payer) {
+  if (session is! SignedIn) return false;
+  return switch (payer) {
+    FreightPayer.shipper => session.me.role == Role.loadProvider || session.me.role == Role.farmerNetwork,
+    FreightPayer.receiver => session.me.role == Role.receiver,
+    FreightPayer.unknown => false,
+  };
+}
+
 /// A-407: payment section on the shipper's load detail (status, details, "Mark as paid").
 class PaymentCard extends ConsumerWidget {
   const PaymentCard({super.key, required this.load});
@@ -94,7 +107,7 @@ class PaymentCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final p = load.payment!;
-    final canMark =
+    final canMark = isFreightPayer(ref.watch(sessionProvider), load.freightPaidBy) &&
         (p.status == PaymentStatus.pending || p.status == PaymentStatus.disputed) &&
         (load.status == LoadStatus.pickedUp ||
             load.status == LoadStatus.traveling ||
@@ -128,6 +141,7 @@ class PaymentCard extends ConsumerWidget {
     var amountText = '${load.agreedAmountInr}';
     var referenceText = '';
     var mode = PaymentMode.upi;
+    var sent = false; // one pop only: a double tap would also close the screen underneath (audit PY4)
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -144,9 +158,17 @@ class PaymentCard extends ConsumerWidget {
                 TextFormField(
                   key: const Key('pay-amount'),
                   initialValue: amountText,
-                  onChanged: (v) => amountText = v,
+                  onChanged: (v) => setState(() => amountText = v),
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: l.amountInr),
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  // Show the agreed amount next to a different entry (audit PY2); whether partial payments
+                  // are allowed is a business rule to confirm.
+                  decoration: InputDecoration(
+                    labelText: l.amountInr,
+                    helperText: amountText.trim() == '${load.agreedAmountInr}'
+                        ? null
+                        : '${l.agreedTotal}: ${Fmt.money(load.agreedAmountInr)}',
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(l.paymentMode),
@@ -162,7 +184,14 @@ class PaymentCard extends ConsumerWidget {
                   decoration: InputDecoration(labelText: l.referenceOptional),
                 ),
                 const SizedBox(height: 16),
-                PrimaryButton(label: l.markPaid, onPressed: () => Navigator.pop(c, true)),
+                PrimaryButton(
+                  label: l.markPaid,
+                  onPressed: () {
+                    if (sent) return;
+                    sent = true;
+                    Navigator.pop(c, true);
+                  },
+                ),
               ],
             ),
           ),
@@ -303,25 +332,36 @@ class _HistoryTile extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirm(BuildContext context, WidgetRef ref) =>
-      _run(context, ref, () => ref.read(paymentsApiProvider).confirm(trip.id, trip.agreedAmountInr));
+  /// Confirming receipt can't be undone, so ask first with the amount (audit DR6). Which amount should be
+  /// confirmed (agreed vs. what the payer entered) is a business rule to confirm; the agreed amount is kept.
+  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showConfirmSheet(context,
+        title: l.confirmReceived, message: '${l.agreedTotal}: ${Fmt.money(trip.agreedAmountInr)}', confirmLabel: l.confirmReceived);
+    if (!ok || !context.mounted) return;
+    await _run(context, ref, () => ref.read(paymentsApiProvider).confirm(trip.id, trip.agreedAmountInr));
+  }
 
   Future<void> _dispute(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     var reasonText = '';
+    // Submit is enabled only once a reason is typed (audit DR11).
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.disputePayment),
-        content: TextField(
-          key: const Key('dispute-reason'),
-          onChanged: (v) => reasonText = v,
-          decoration: InputDecoration(labelText: l.disputeReason),
+      builder: (c) => StatefulBuilder(
+        builder: (c, setState) => AlertDialog(
+          title: Text(l.disputePayment),
+          content: TextField(
+            key: const Key('dispute-reason'),
+            onChanged: (v) => setState(() => reasonText = v),
+            decoration: InputDecoration(labelText: l.disputeReason),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(MaterialLocalizations.of(c).cancelButtonLabel)),
+            FilledButton(
+                onPressed: reasonText.trim().isEmpty ? null : () => Navigator.pop(c, true), child: Text(l.submitAction)),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(MaterialLocalizations.of(c).cancelButtonLabel)),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.submitAction)),
-        ],
       ),
     );
     final text = reasonText.trim();

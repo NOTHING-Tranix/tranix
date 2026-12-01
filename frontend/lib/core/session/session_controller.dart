@@ -63,6 +63,9 @@ class SessionController extends Notifier<SessionState> {
       } else {
         state = SessionError(e);
       }
+    } catch (_) {
+      // An unexpected response (e.g. a malformed /me) must not leave the splash spinning: show retry (audit AU5).
+      state = const SessionError(AppException(kind: AppErrorKind.unknown));
     }
   }
 

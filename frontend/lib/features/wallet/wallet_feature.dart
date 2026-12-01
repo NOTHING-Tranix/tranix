@@ -149,20 +149,28 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     final controller = TextEditingController();
     final amount = await showDialog<int>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.topUp),
-        content: TextField(
-          key: const Key('custom-amount'),
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(labelText: l.otherAmount),
+      // Continue only for an amount above 0, instead of closing silently (audit PY3). Min/max top-up limits
+      // are a business rule to confirm.
+      builder: (c) => StatefulBuilder(
+        builder: (c, setState) => AlertDialog(
+          title: Text(l.topUp),
+          content: TextField(
+            key: const Key('custom-amount'),
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(labelText: l.otherAmount),
+            onChanged: (_) => setState(() {}),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(l.actionCancel)),
+            FilledButton(
+              onPressed: (int.tryParse(controller.text) ?? 0) > 0 ? () => Navigator.pop(c, int.parse(controller.text)) : null,
+              child: Text(l.actionContinue),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(l.actionCancel)),
-          FilledButton(onPressed: () => Navigator.pop(c, int.tryParse(controller.text)), child: Text(l.actionContinue)),
-        ],
       ),
     );
     controller.dispose();

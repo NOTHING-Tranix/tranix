@@ -1651,4 +1651,28 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get serverAddressHint =>
       'आपको दिया गया पता चिपकाएँ, जैसे abc.ngrok-free.dev. डिफ़ॉल्ट के लिए खाली छोड़ें।';
+
+  @override
+  String get windowInPast => 'पिकअप का समय पहले ही निकल चुका है';
+
+  @override
+  String get windowEndBeforeStart => 'समाप्ति समय शुरुआत के बाद होना चाहिए';
+
+  @override
+  String get areYouSure => 'क्या आप निश्चित हैं?';
+
+  @override
+  String get replaceDraftBody => 'इससे वह लोड बदल जाएगा जो आप भर रहे थे।';
+
+  @override
+  String get loadMore => 'और दिखाएँ';
+
+  @override
+  String get landAcresInvalid => 'ज़मीन एकड़ में दर्ज करें, जैसे 2.5';
+
+  @override
+  String get changeNumber => 'नंबर बदलें';
+
+  @override
+  String get notAllowedOnTrip => 'यात्रा के दौरान यह संभव नहीं है';
 }

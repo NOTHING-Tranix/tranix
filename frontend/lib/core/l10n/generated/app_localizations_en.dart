@@ -1648,4 +1648,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get serverAddressHint =>
       'Paste the address you were given, e.g. abc.ngrok-free.dev. Leave empty for the default.';
+
+  @override
+  String get windowInPast => 'Pickup time has already passed';
+
+  @override
+  String get windowEndBeforeStart => 'End time must be after start time';
+
+  @override
+  String get areYouSure => 'Are you sure?';
+
+  @override
+  String get replaceDraftBody => 'This replaces the load you were filling in.';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get landAcresInvalid => 'Enter land in acres, e.g. 2.5';
+
+  @override
+  String get changeNumber => 'Change number';
+
+  @override
+  String get notAllowedOnTrip => 'Not possible during a trip';
 }

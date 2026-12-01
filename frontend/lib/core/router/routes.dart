@@ -50,6 +50,19 @@ abstract final class Routes {
 
   static bool isInShell(String location, String shell) =>
       location == shell || location.startsWith('$shell/');
+
+  static final _loadDetailPath = RegExp(r'^/loads/[^/]+$');
+
+  /// Standalone (non-shell) pages that belong to some roles only (audit SC1); any other page is open to all
+  /// signed-in roles. The server still enforces access — this keeps users out of screens that can't work for them.
+  static bool allows(Role role, String location) {
+    final shipperSide = role == Role.loadProvider || role == Role.farmerNetwork;
+    if (location == postLoad || location == postLoadReview || location == wishlist || _loadDetailPath.hasMatch(location)) {
+      return shipperSide;
+    }
+    if (location == driverTruckForm || location == driverLocker) return role == Role.driver;
+    return true;
+  }
 }
 
 /// One bottom-navigation tab of a role shell.
