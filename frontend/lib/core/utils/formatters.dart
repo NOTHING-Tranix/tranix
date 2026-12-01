@@ -23,4 +23,13 @@ abstract final class Fmt {
 
   /// `20 Nov 2026`.
   static String dateOnly(DateTime d) => DateFormat('d MMM yyyy', 'en').format(d);
+
+  /// `07/2028` — document validity is shown as month and year only.
+  static String monthYear(DateTime d) => DateFormat('MM/yyyy', 'en').format(d);
+
+  /// A server date (`2028-07-31`) as `07/2028`; anything unparsable is shown as is.
+  static String validity(String isoDate) {
+    final d = DateTime.tryParse(isoDate);
+    return d == null ? isoDate : monthYear(d);
+  }
 }

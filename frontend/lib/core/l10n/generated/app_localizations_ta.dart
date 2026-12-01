@@ -1707,4 +1707,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get alreadyRegisteredHint => 'இந்த எண்ணுடன் உள்நுழையவும்.';
+
+  @override
+  String get pickMonthYear => 'MM/YYYY தேர்வு செய்யவும்';
+
+  @override
+  String get validityMonthHint => 'ஆவணத்தில் உள்ள மாதம் மற்றும் ஆண்டு';
 }

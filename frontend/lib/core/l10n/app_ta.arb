@@ -525,5 +525,8 @@
   "errorAccountNotFound": "இந்த எண்ணில் டிரானிக்ஸ் கணக்கு இல்லை.",
   "registerFirstHint": "OTP பெற்று டிரானிக்ஸைப் பயன்படுத்த முதலில் பதிவு செய்யவும்.",
   "registerNow": "இப்போது பதிவு செய்யவும்",
-  "alreadyRegisteredHint": "இந்த எண்ணுடன் உள்நுழையவும்."
+  "alreadyRegisteredHint": "இந்த எண்ணுடன் உள்நுழையவும்.",
+
+  "pickMonthYear": "MM/YYYY தேர்வு செய்யவும்",
+  "validityMonthHint": "ஆவணத்தில் உள்ள மாதம் மற்றும் ஆண்டு"
 }

@@ -1692,4 +1692,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get alreadyRegisteredHint => 'इस नंबर से साइन इन करें।';
+
+  @override
+  String get pickMonthYear => 'MM/YYYY चुनें';
+
+  @override
+  String get validityMonthHint => 'दस्तावेज़ पर छपा महीना और साल';
 }

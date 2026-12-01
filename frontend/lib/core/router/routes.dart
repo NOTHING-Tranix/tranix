@@ -57,6 +57,7 @@ abstract final class Routes {
   /// signed-in roles. The server still enforces access — this keeps users out of screens that can't work for them.
   static bool allows(Role role, String location) {
     final shipperSide = role == Role.loadProvider || role == Role.farmerNetwork;
+    if (location == wallet) return role != Role.receiver; // receivers have no wallet (D-25)
     if (location == postLoad || location == postLoadReview || location == wishlist || _loadDetailPath.hasMatch(location)) {
       return shipperSide;
     }

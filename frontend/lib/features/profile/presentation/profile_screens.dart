@@ -77,7 +77,9 @@ class ProfileScreen extends ConsumerWidget {
                 _tile(context, Icons.local_shipping_outlined, l.myTruck, () => context.push(Routes.driverTruckForm)),
                 _tile(context, Icons.folder_shared_outlined, l.locker, () => context.push(Routes.driverLocker)),
               ],
-              _tile(context, Icons.account_balance_wallet_outlined, l.wallet, () => context.push(Routes.wallet)),
+              // Receivers have no wallet (D-25).
+              if (m.role != Role.receiver)
+                _tile(context, Icons.account_balance_wallet_outlined, l.wallet, () => context.push(Routes.wallet)),
               _tile(context, Icons.notifications_none, l.navNotifications, () => context.push(Routes.notifications)),
               _tile(context, Icons.phone_android, l.changeMobile, () => context.push(Routes.profileMobile)),
               _tile(context, Icons.translate, l.language, () => _pickLanguage(context, ref)),
@@ -496,7 +498,7 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
         ],
       Role.driver => [
           text('licenceNumber', l.licenceNumber, required: true, caps: true),
-          _DateField(
+          MonthYearField(
             label: l.licenceValidUntil,
             value: _date,
             errorText: _error?.fieldError('licenceValidUntil') ?? (_dateMissing ? l.fieldRequired : null),
@@ -541,43 +543,6 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
                 ],
               ),
             ),
-    );
-  }
-}
-
-class _DateField extends StatelessWidget {
-  const _DateField({required this.label, required this.value, required this.onChanged, this.errorText});
-
-  final String label;
-  final DateTime? value;
-  final ValueChanged<DateTime> onChanged;
-  final String? errorText;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: () async {
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
-          // A saved date in the past (expired licence/document) must still open the picker (audit PR1):
-          // showDatePicker asserts if initialDate is before firstDate.
-          final initial = value ?? today.add(const Duration(days: 365));
-          final d = await showDatePicker(
-            context: context,
-            initialDate: initial,
-            firstDate: initial.isBefore(today) ? initial : today,
-            lastDate: DateTime(now.year + 30),
-          );
-          if (d != null) onChanged(d);
-        },
-        child: InputDecorator(
-          decoration: InputDecoration(labelText: label, errorText: errorText, suffixIcon: const Icon(Icons.calendar_month)),
-          child: Text(value == null ? l.pickDate : Fmt.dateOnly(value!)),
-        ),
-      ),
     );
   }
 }
@@ -731,7 +696,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           ],
           if (_type != null && _needsExpiry.contains(_type)) ...[
             const SizedBox(height: 12),
-            _DateField(label: l.expiresOn, value: _expires, errorText: _error?.fieldError('expiresOn'),
+            MonthYearField(label: l.expiresOn, value: _expires, errorText: _error?.fieldError('expiresOn'),
                 onChanged: (d) => setState(() => _expires = d)),
           ],
           const SizedBox(height: 16),
@@ -841,7 +806,7 @@ class VerificationScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (d.numberMasked != null) Text(d.numberMasked!),
-                          if (d.expiresOn != null) Text(l.expiresOnDate(d.expiresOn!)),
+                          if (d.expiresOn != null) Text(l.expiresOnDate(Fmt.validity(d.expiresOn!))),
                           if (d.rejectReason != null)
                             Text(l.rejectedReason(d.rejectReason!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
                         ],
@@ -1032,7 +997,7 @@ Future<void> showProfileSheet(BuildContext context, WidgetRef ref) {
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (me.walletBalanceInr != null)
+                if (me.walletBalanceInr != null && me.role != Role.receiver)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l.walletBalance),

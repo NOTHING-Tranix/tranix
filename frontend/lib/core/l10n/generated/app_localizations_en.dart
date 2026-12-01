@@ -1689,4 +1689,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alreadyRegisteredHint => 'Sign in with this number instead.';
+
+  @override
+  String get pickMonthYear => 'Select MM/YYYY';
+
+  @override
+  String get validityMonthHint => 'Month and year printed on the document';
 }

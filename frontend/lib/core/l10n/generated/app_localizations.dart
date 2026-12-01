@@ -3249,6 +3249,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in with this number instead.'**
   String get alreadyRegisteredHint;
+
+  /// No description provided for @pickMonthYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Select MM/YYYY'**
+  String get pickMonthYear;
+
+  /// No description provided for @validityMonthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Month and year printed on the document'**
+  String get validityMonthHint;
 }
 
 class _AppLocalizationsDelegate

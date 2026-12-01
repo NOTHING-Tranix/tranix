@@ -2,7 +2,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart' show DatePickerDialog, FilledButton, Key;
+import 'package:material_ui/material_ui.dart' show FilledButton, Key;
 import 'package:tranix_app/core/config/app_config.dart';
 import 'package:tranix_app/core/widgets/widgets.dart' show PrimaryButton;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -164,9 +164,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('f-land')), '1.234');
     await tester.tap(find.byKey(const Key('f-consent')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect(find.text('Enter land in acres, e.g. 2.5'), findsOneWidget);
+    // The field formatter stops a third decimal being typed at all.
+    expect(find.text('1.234'), findsNothing);
   });
 
   testWidgets('DR4: a revision of ₹0 or without a reason can\'t be sent', (tester) async {
@@ -200,7 +199,7 @@ void main() {
     expect(find.byKey(const Key('doc-number')), findsOneWidget);
   });
 
-  testWidgets('PR1: an expired licence date still opens the date picker', (tester) async {
+  testWidgets('PR1: an expired licence date still opens the MM/YYYY picker', (tester) async {
     final expired = DateTime.now().subtract(const Duration(days: 40));
     final ymd = '${expired.year}-${expired.month.toString().padLeft(2, '0')}-${expired.day.toString().padLeft(2, '0')}';
     final overrides = await mockAppOverrides(patch: {
@@ -223,6 +222,10 @@ void main() {
     await tester.tap(find.text('Licence valid until'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.byType(DatePickerDialog), findsOneWidget);
+    expect(find.byKey(const Key('month-12')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('month-3')));
+    await tester.tap(find.byKey(const Key('month-year-ok')));
+    await tester.pumpAndSettle();
+    expect(find.text('03/${expired.year}'), findsOneWidget);
   });
 }

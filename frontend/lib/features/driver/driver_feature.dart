@@ -15,6 +15,7 @@ import '../../core/providers.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/field_limits.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/labels.dart';
 import '../../shared/models/models.dart';
@@ -175,7 +176,7 @@ class DriverHomeScreen extends ConsumerWidget {
                   ListTile(
                     leading: Icon(Icons.warning_amber, color: context.statusColors.warning),
                     title: Text(docTypeLabel(l, d.type)),
-                    subtitle: d.expiresOn == null ? null : Text(l.expiresOnDate(d.expiresOn!)),
+                    subtitle: d.expiresOn == null ? null : Text(l.expiresOnDate(Fmt.validity(d.expiresOn!))),
                     onTap: () => context.push(Routes.driverLocker),
                   ),
               ],
@@ -468,7 +469,7 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(docTypeLabel(l, d.type)),
-                        subtitle: d.expiresOn == null ? null : Text(l.expiresOnDate(d.expiresOn!)),
+                        subtitle: d.expiresOn == null ? null : Text(l.expiresOnDate(Fmt.validity(d.expiresOn!))),
                         trailing: documentChip(context, d.status),
                       ),
                     TextButton.icon(
@@ -495,7 +496,7 @@ class LockerScreen extends ConsumerWidget {
     final truck = ref.watch(driverTruckProvider).value;
     Widget tile(Document d, {bool truckDoc = false}) => ListTile(
           title: Text(docTypeLabel(l, d.type)),
-          subtitle: Text([if (d.numberMasked != null) d.numberMasked!, if (d.expiresOn != null) l.expiresOnDate(d.expiresOn!)].join(' · ')),
+          subtitle: Text([if (d.numberMasked != null) d.numberMasked!, if (d.expiresOn != null) l.expiresOnDate(Fmt.validity(d.expiresOn!))].join(' · ')),
           trailing: documentChip(context, d.status),
           onTap: () => context.push(truckDoc
               ? '${Routes.profileDocument}?truck=1&type=${wireName(d.type)}'

@@ -576,5 +576,8 @@
   "errorAccountNotFound": "No Tranix account uses this number.",
   "registerFirstHint": "Register first to get an OTP and start using Tranix.",
   "registerNow": "Register now",
-  "alreadyRegisteredHint": "Sign in with this number instead."
+  "alreadyRegisteredHint": "Sign in with this number instead.",
+
+  "pickMonthYear": "Select MM/YYYY",
+  "validityMonthHint": "Month and year printed on the document"
 }
