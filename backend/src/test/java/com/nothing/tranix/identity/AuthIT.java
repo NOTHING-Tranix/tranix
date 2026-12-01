@@ -80,11 +80,17 @@ class AuthIT {
     }
 
     @Test
-    void signInDoesNotRevealUnknownNumbers() throws Exception {
+    void otpSendChecksTheAccountFirst() throws Exception {
         String m = TestApi.newMobile();
         int before = sms.sent().size();
-        api.send("/api/v1/auth/otp/send", Map.of("mobile", m, "purpose", "SIGN_IN"), null).andExpect(status().isNoContent());
+        api.send("/api/v1/auth/otp/send", Map.of("mobile", m, "purpose", "SIGN_IN"), null)
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
         assertThat(sms.sent()).hasSize(before);
+        TestApi.Session existing = api.signUp("RECEIVER");
+        int afterSignUp = sms.sent().size();
+        api.send("/api/v1/auth/otp/send", Map.of("mobile", existing.mobile(), "purpose", "SIGN_UP"), null)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("MOBILE_IN_USE"));
+        assertThat(sms.sent()).hasSize(afterSignUp);
         api.send("/api/v1/auth/sign-in", Map.of("mobile", m, "otp", "123456"), null)
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("OTP_INVALID"));
     }

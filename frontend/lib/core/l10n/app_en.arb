@@ -571,5 +571,10 @@
   "loadMore": "Load more",
   "landAcresInvalid": "Enter land in acres, e.g. 2.5",
   "changeNumber": "Change number",
-  "notAllowedOnTrip": "Not possible during a trip"
+  "notAllowedOnTrip": "Not possible during a trip",
+
+  "errorAccountNotFound": "No Tranix account uses this number.",
+  "registerFirstHint": "Register first to get an OTP and start using Tranix.",
+  "registerNow": "Register now",
+  "alreadyRegisteredHint": "Sign in with this number instead."
 }

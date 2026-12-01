@@ -1679,4 +1679,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notAllowedOnTrip => 'यात्रा के दौरान यह संभव नहीं है';
+
+  @override
+  String get errorAccountNotFound => 'इस नंबर से कोई ट्रानिक्स खाता नहीं है।';
+
+  @override
+  String get registerFirstHint =>
+      'OTP पाने और ट्रानिक्स इस्तेमाल करने के लिए पहले रजिस्टर करें।';
+
+  @override
+  String get registerNow => 'अभी रजिस्टर करें';
+
+  @override
+  String get alreadyRegisteredHint => 'इस नंबर से साइन इन करें।';
 }

@@ -10,6 +10,7 @@ abstract final class ApiErrorCode {
   static const otpExpired = 'OTP_EXPIRED';
   static const otpLocked = 'OTP_LOCKED';
   static const mobileInUse = 'MOBILE_IN_USE';
+  static const accountNotFound = 'ACCOUNT_NOT_FOUND';
   static const insufficientBalance = 'INSUFFICIENT_BALANCE';
   static const loadTaken = 'LOAD_TAKEN';
   static const invalidState = 'INVALID_STATE';
@@ -31,6 +32,7 @@ abstract final class ApiErrorCode {
     otpExpired,
     otpLocked,
     mobileInUse,
+    accountNotFound,
     insufficientBalance,
     loadTaken,
     invalidState,

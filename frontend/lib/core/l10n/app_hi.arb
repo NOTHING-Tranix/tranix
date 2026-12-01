@@ -520,5 +520,10 @@
   "loadMore": "और दिखाएँ",
   "landAcresInvalid": "ज़मीन एकड़ में दर्ज करें, जैसे 2.5",
   "changeNumber": "नंबर बदलें",
-  "notAllowedOnTrip": "यात्रा के दौरान यह संभव नहीं है"
+  "notAllowedOnTrip": "यात्रा के दौरान यह संभव नहीं है",
+
+  "errorAccountNotFound": "इस नंबर से कोई ट्रानिक्स खाता नहीं है।",
+  "registerFirstHint": "OTP पाने और ट्रानिक्स इस्तेमाल करने के लिए पहले रजिस्टर करें।",
+  "registerNow": "अभी रजिस्टर करें",
+  "alreadyRegisteredHint": "इस नंबर से साइन इन करें।"
 }

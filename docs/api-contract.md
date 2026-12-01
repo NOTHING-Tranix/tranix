@@ -28,7 +28,8 @@
 | `NOT_VERIFIED` | 403 | Account not `VERIFIED` for this action |
 | `NOT_FOUND` | 404 | |
 | `OTP_INVALID` / `OTP_EXPIRED` / `OTP_LOCKED` | 400/400/429 | |
-| `MOBILE_IN_USE` | 409 | Sign-up with an existing number |
+| `MOBILE_IN_USE` | 409 | Sign-up with an existing number (also on `POST /auth/otp/send` purpose SIGN_UP, before any OTP is sent — D-38) |
+| `ACCOUNT_NOT_FOUND` | 404 | `POST /auth/otp/send` purpose SIGN_IN for a number with no account — register first (D-38) |
 | `INSUFFICIENT_BALANCE` | 409 | Wallet below the required charge |
 | `LOAD_TAKEN` | 409 | Another driver accepted first |
 | `INVALID_STATE` | 409 | Action not allowed in current status |
@@ -76,7 +77,7 @@ Language: en | ta | hi
 
 | Method & path | Body → Response | Notes |
 | --- | --- | --- |
-| `POST /auth/otp/send` | `{mobile, purpose: SIGN_UP\|SIGN_IN}` → `204` | Always 204 for SIGN_IN (no account enumeration). 30 s resend cooldown |
+| `POST /auth/otp/send` | `{mobile, purpose: SIGN_UP\|SIGN_IN}` → `204` | Account checked **before** the OTP is sent (D-38): SIGN_IN with no account → `404 ACCOUNT_NOT_FOUND`; SIGN_UP with an existing account → `409 MOBILE_IN_USE`; no SMS in either case. 30 s resend cooldown |
 | `POST /auth/sign-up` | `{mobile, otp, name, role, consent: true, language, deviceId?}` → `AuthTokens` | Role ≠ ADMIN. `MOBILE_IN_USE`. Resend cooldown → `429 RATE_LIMITED` |
 | `POST /auth/sign-in` | `{mobile, otp, deviceId}` → `AuthTokens` | |
 | `POST /auth/refresh` | `{refreshToken}` → `AuthTokens` | Rotates refresh token |

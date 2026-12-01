@@ -1694,4 +1694,17 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notAllowedOnTrip => 'பயணத்தின் போது இது முடியாது';
+
+  @override
+  String get errorAccountNotFound => 'இந்த எண்ணில் டிரானிக்ஸ் கணக்கு இல்லை.';
+
+  @override
+  String get registerFirstHint =>
+      'OTP பெற்று டிரானிக்ஸைப் பயன்படுத்த முதலில் பதிவு செய்யவும்.';
+
+  @override
+  String get registerNow => 'இப்போது பதிவு செய்யவும்';
+
+  @override
+  String get alreadyRegisteredHint => 'இந்த எண்ணுடன் உள்நுழையவும்.';
 }

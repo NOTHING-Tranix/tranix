@@ -45,7 +45,10 @@ class MobileField extends StatelessWidget {
 
 /// S-03 page 1: mobile, name, role, consent → send SIGN_UP OTP.
 class SignUpScreen extends ConsumerStatefulWidget {
-  const SignUpScreen({super.key});
+  const SignUpScreen({super.key, this.initialMobile});
+
+  /// Pre-filled when the user came from sign-in with an unregistered number (D-38).
+  final String? initialMobile;
 
   @override
   ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
@@ -53,7 +56,7 @@ class SignUpScreen extends ConsumerStatefulWidget {
 
 class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _form = GlobalKey<FormState>();
-  final _mobile = TextEditingController();
+  late final _mobile = TextEditingController(text: widget.initialMobile);
   final _name = TextEditingController();
   Role? _role;
   bool _consent = false;
@@ -145,7 +148,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     ? Text(l.consentRequired, style: TextStyle(color: Theme.of(context).colorScheme.error))
                     : null,
               ),
-              if (_error != null && _error!.fields.isEmpty) _ErrorText(error: _error!),
+              if (_error?.code == ApiErrorCode.mobileInUse)
+                AccountHintCard(
+                  message: l.errorMobileInUse,
+                  hint: l.alreadyRegisteredHint,
+                  actionLabel: l.actionSignIn,
+                  onAction: () => context.go(Routes.signIn, extra: _mobile.text.trim()),
+                )
+              else if (_error != null && _error!.fields.isEmpty)
+                _ErrorText(error: _error!),
               const SizedBox(height: 24),
               PrimaryButton(label: l.sendOtp, loading: _busy, onPressed: _submit),
               TextButton(onPressed: () => context.go(Routes.signIn), child: Text(l.signInInstead)),
@@ -159,7 +170,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
 /// S-04 page 1: mobile → send SIGN_IN OTP.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, this.initialMobile});
+
+  final String? initialMobile;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -167,7 +180,7 @@ class SignInScreen extends ConsumerStatefulWidget {
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _form = GlobalKey<FormState>();
-  final _mobile = TextEditingController();
+  late final _mobile = TextEditingController(text: widget.initialMobile);
   bool _busy = false;
   AppException? _error;
 
@@ -206,7 +219,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             children: [
               // Field errors go under the field, as on sign-up (audit AU4).
               MobileField(controller: _mobile, errorText: _error?.fieldError('mobile')),
-              if (_error != null && _error!.fieldError('mobile') == null) _ErrorText(error: _error!),
+              // D-38: the account is checked before the OTP — an unknown number is asked to register first.
+              if (_error?.code == ApiErrorCode.accountNotFound)
+                AccountHintCard(
+                  message: l.errorAccountNotFound,
+                  hint: l.registerFirstHint,
+                  actionLabel: l.registerNow,
+                  onAction: () => context.go(Routes.signUp, extra: _mobile.text.trim()),
+                )
+              else if (_error != null && _error!.fieldError('mobile') == null)
+                _ErrorText(error: _error!),
               const SizedBox(height: 24),
               PrimaryButton(label: l.sendOtp, loading: _busy, onPressed: _submit),
               TextButton(onPressed: () => context.go(Routes.signUp), child: Text(l.noAccount)),
@@ -351,6 +373,55 @@ class _ErrorText extends StatelessWidget {
         errorMessage(AppLocalizations.of(context), error),
         key: const Key('auth-error'),
         style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    );
+  }
+}
+
+/// D-38: "no account / already registered" before any OTP, with a button to the other form.
+class AccountHintCard extends StatelessWidget {
+  const AccountHintCard({
+    super.key,
+    required this.message,
+    required this.hint,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String message;
+  final String hint;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Card(
+      key: const Key('account-hint'),
+      margin: const EdgeInsets.only(top: 16),
+      color: scheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(Icons.info_outline, color: scheme.onErrorContainer),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(message, style: text.titleSmall?.copyWith(color: scheme.onErrorContainer)),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(hint, style: text.bodyMedium?.copyWith(color: scheme.onErrorContainer)),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(key: const Key('account-hint-action'), onPressed: onAction, child: Text(actionLabel)),
+            ),
+          ],
+        ),
       ),
     );
   }

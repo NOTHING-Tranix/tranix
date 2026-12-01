@@ -1676,4 +1676,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notAllowedOnTrip => 'Not possible during a trip';
+
+  @override
+  String get errorAccountNotFound => 'No Tranix account uses this number.';
+
+  @override
+  String get registerFirstHint =>
+      'Register first to get an OTP and start using Tranix.';
+
+  @override
+  String get registerNow => 'Register now';
+
+  @override
+  String get alreadyRegisteredHint => 'Sign in with this number instead.';
 }

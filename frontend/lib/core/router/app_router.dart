@@ -65,9 +65,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
-      GoRoute(path: Routes.signUp, builder: (_, _) => const SignUpScreen()),
+      GoRoute(path: Routes.signUp, builder: (_, s) => SignUpScreen(initialMobile: s.extra as String?)),
       GoRoute(path: Routes.signUpOtp, builder: (_, _) => const OtpScreen(signUp: true)),
-      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(path: Routes.signIn, builder: (_, s) => SignInScreen(initialMobile: s.extra as String?)),
       GoRoute(path: Routes.signInOtp, builder: (_, _) => const OtpScreen()),
       GoRoute(path: Routes.unsupported, builder: (_, _) => const UnsupportedRoleScreen()),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),

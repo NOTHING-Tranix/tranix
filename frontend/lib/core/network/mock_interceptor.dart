@@ -136,6 +136,25 @@ class MockInterceptor extends Interceptor {
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     if (latency > Duration.zero) await Future<void>.delayed(latency);
     final path = Uri.parse(options.path).path;
+    // D-38 demo: 9000000000 has no account, so sign-in is asked to register first.
+    if (path == '/auth/otp/send' && options.data is Map && (options.data as Map)['mobile'] == '9000000000' &&
+        (options.data as Map)['purpose'] == 'SIGN_IN') {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.badResponse,
+          response: Response<dynamic>(requestOptions: options, statusCode: 404, data: {
+            'type': 'about:blank',
+            'title': 'No account',
+            'status': 404,
+            'code': 'ACCOUNT_NOT_FOUND',
+            'fields': <dynamic>[],
+          }),
+        ),
+        true,
+      );
+      return;
+    }
     final route = routes.where((r) => r.method == options.method && r.pattern.hasMatch(path)).firstOrNull;
 
     if (route == null) {

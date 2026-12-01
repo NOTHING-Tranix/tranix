@@ -75,13 +75,20 @@ public class IdentityService {
 
     // ---------------------------------------------------------------- auth
 
-    /** Always succeeds for SIGN_IN so accounts can't be enumerated; no SMS is sent for unknown numbers. */
+    /** D-38: the account is checked before any OTP is sent (unknown number → ACCOUNT_NOT_FOUND, registered → MOBILE_IN_USE). */
     @Transactional
     public void sendOtp(String mobile, OtpPurpose purpose) {
         switch (purpose) {
-            case SIGN_UP -> otp.send(mobile, purpose, null, Language.en);
-            case SIGN_IN -> users.findByMobile(mobile)
-                    .ifPresent(u -> otp.send(mobile, purpose, u.getId(), u.getLanguage()));
+            case SIGN_UP -> {
+                if (users.existsByMobile(mobile)) {
+                    throw new ApiException(ErrorCode.MOBILE_IN_USE);
+                }
+                otp.send(mobile, purpose, null, Language.en);
+            }
+            case SIGN_IN -> {
+                User u = users.findByMobile(mobile).orElseThrow(() -> new ApiException(ErrorCode.ACCOUNT_NOT_FOUND));
+                otp.send(mobile, purpose, u.getId(), u.getLanguage());
+            }
             default -> throw ApiException.invalidField("purpose", "Use SIGN_UP or SIGN_IN");
         }
     }

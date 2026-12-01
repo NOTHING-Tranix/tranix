@@ -3225,6 +3225,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not possible during a trip'**
   String get notAllowedOnTrip;
+
+  /// No description provided for @errorAccountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tranix account uses this number.'**
+  String get errorAccountNotFound;
+
+  /// No description provided for @registerFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Register first to get an OTP and start using Tranix.'**
+  String get registerFirstHint;
+
+  /// No description provided for @registerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Register now'**
+  String get registerNow;
+
+  /// No description provided for @alreadyRegisteredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with this number instead.'**
+  String get alreadyRegisteredHint;
 }
 
 class _AppLocalizationsDelegate
