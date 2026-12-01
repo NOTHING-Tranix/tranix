@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../shared/models/auth.dart';
 import '../errors/app_exception.dart';
+import '../location/duty_location.dart';
 import '../network/interceptors.dart';
 import '../providers.dart';
 import '../storage/token_store.dart';
@@ -89,6 +90,7 @@ class SessionController extends Notifier<SessionState> {
         // Best effort; local sign-out always happens.
       }
     }
+    await ref.read(dutyLocationProvider).stop(); // D-37
     await _tokens.clear();
     state = const SignedOut();
   }

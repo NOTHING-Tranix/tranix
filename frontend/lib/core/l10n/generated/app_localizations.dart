@@ -2167,13 +2167,19 @@ abstract class AppLocalizations {
   /// No description provided for @locationExplainTitle.
   ///
   /// In en, this message translates to:
-  /// **'Share your location during trips'**
+  /// **'Share your location while on duty and on trips'**
   String get locationExplainTitle;
+
+  /// No description provided for @dutyLocationNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'On duty · finding loads near you'**
+  String get dutyLocationNotice;
 
   /// No description provided for @locationExplainBody.
   ///
   /// In en, this message translates to:
-  /// **'Tranix uses your location only during an active trip, so the shipper and receiver can see the truck. A notification shows while it is on.'**
+  /// **'While you are on duty, Tranix updates your location when you move, so you get loads near you. During a trip, the shipper and receiver can see the truck. A notification shows while it is on. Going off duty stops it.'**
   String get locationExplainBody;
 
   /// No description provided for @allow.

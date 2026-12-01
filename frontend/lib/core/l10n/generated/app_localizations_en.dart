@@ -1099,11 +1099,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noActiveTrip => 'No active trip. Accept a suggestion to start.';
 
   @override
-  String get locationExplainTitle => 'Share your location during trips';
+  String get locationExplainTitle =>
+      'Share your location while on duty and on trips';
+
+  @override
+  String get dutyLocationNotice => 'On duty · finding loads near you';
 
   @override
   String get locationExplainBody =>
-      'Tranix uses your location only during an active trip, so the shipper and receiver can see the truck. A notification shows while it is on.';
+      'While you are on duty, Tranix updates your location when you move, so you get loads near you. During a trip, the shipper and receiver can see the truck. A notification shows while it is on. Going off duty stops it.';
 
   @override
   String get allow => 'Allow';

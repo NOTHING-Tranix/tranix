@@ -44,6 +44,8 @@ enum AppEnv {
   staging,
   prod;
 
-  static AppEnv parse(String value) =>
-      AppEnv.values.firstWhere((e) => e.name == value, orElse: () => AppEnv.dev);
+  static AppEnv parse(String value) => AppEnv.values.firstWhere(
+    (e) => e.name == value,
+    orElse: () => AppEnv.dev,
+  );
 }

@@ -33,7 +33,7 @@ Precedence: `decisions.md` > `product-spec.md` > `api-contract.md` > `screens.md
 6. Every user-visible string is localised (en, ta, hi) via ARB files — no hard-coded text in widgets.
 7. Every screen handles loading, empty, error (with retry) and offline states.
 8. Map error codes from the contract to localised messages in one place (`core/errors`).
-9. Driver location upload only during an active trip, with clear permission explanation; buffer offline and upload in batches.
+9. Driver location upload only during an active trip (buffered offline, uploaded in batches) and, while on duty with no trip, a position update with `PUT /driver/duty` about every 1 km (D-37) — always with a clear permission explanation and the Android notification.
 10. Values like charges, OTP timers, revision limit and dropdown lists come from `GET /settings/public` — never hard-coded.
 
 ## 4. Stack (D-16)

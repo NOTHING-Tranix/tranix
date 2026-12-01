@@ -63,7 +63,7 @@ public class FcmPushSender implements PushSender {
     }
 
     @Override
-    public void send(String fcmToken, String title, String body, Map<String, String> data) {
+    public Result send(String fcmToken, String title, String body, Map<String, String> data) {
         Map<String, Object> message = Map.of("message", Map.of("token", fcmToken,
                 "notification", Map.of("title", title, "body", body),
                 "data", data == null ? Map.of() : data,
@@ -71,12 +71,22 @@ public class FcmPushSender implements PushSender {
         try {
             fcm.post().uri("/v1/projects/{p}/messages:send", projectId).contentType(MediaType.APPLICATION_JSON)
                     .header("Authorization", "Bearer " + accessToken()).body(message).retrieve().toBodilessEntity();
+            return Result.SENT;
         } catch (org.springframework.web.client.RestClientResponseException e) {
             // B-1618: say why (HTTP status + FCM error, e.g. UNREGISTERED for an old app install) — never the token
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"status\":\\s*\"([A-Z_]+)\"").matcher(e.getResponseBodyAsString());
-            log.warn("[fcm] push failed: HTTP {} {}", e.getStatusCode().value(), m.find() ? m.group(1) : "");
+            String error = e.getResponseBodyAsString();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"status\":\\s*\"([A-Z_]+)\"").matcher(error);
+            String status = m.find() ? m.group(1) : "";
+            // B-1620: 404 NOT_FOUND / errorCode UNREGISTERED = the app was removed or its token expired; the caller drops it
+            if (e.getStatusCode().value() == 404 || error.contains("UNREGISTERED")) {
+                log.info("[fcm] device token no longer valid (HTTP {} {})", e.getStatusCode().value(), status);
+                return Result.TOKEN_GONE;
+            }
+            log.warn("[fcm] push failed: HTTP {} {}", e.getStatusCode().value(), status);
+            return Result.FAILED;
         } catch (RuntimeException e) {
             log.warn("[fcm] push failed: {}", e.getClass().getSimpleName()); // a stale device token must not break the caller
+            return Result.FAILED;
         }
     }
 

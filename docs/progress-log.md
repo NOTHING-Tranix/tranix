@@ -13,6 +13,28 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
+## 2026-12-01 — AWS: latest code, real push, SMS and maps
+- Done: backend-server updated to main (B-1620–B-1623) and rebuilt; real push (Firebase) and Twilio SMS on (trial: every SMS redirected to 6381385481), free maps (OSRM/Nominatim). All three tested. Setup in `docs/aws-server.md` §4a.
+- Notes: still dev profile on a public IP (OTP 123456). No Elastic IP. tranix-backend-new is empty. Consider rotating the Twilio auth token (it was visible on screen during setup).
+
+## 2026-11-30 — Fixes from the friends' testing (B-1620–B-1623)
+- Done: B-1620 dead FCM tokens removed on 404/UNREGISTERED; B-1621 re-uploaded documents of verified users reach the admin queue; B-1622 licence-number format check on the DRIVING_LICENCE document; B-1623 driver history by delivery month. Tests: TesterFixesIT, RealAdaptersTest.
+- Decided (founder): receivers keep seeing a load only after a driver accepts it. Frontend findings (wallet calls for receivers A-1201, upload-vs-submit, PAN hint, upload problem) are for the frontend team.
+- Contract changes: notes on `GET /driver/history` and `GET /admin/verifications` (no new fields).
+
+## 2026-11-30 — AWS test server back up (docs/aws-server.md)
+- Done: backend-server (13.204.64.25) was down since 27 Nov (its Docker Postgres stopped, then a reboot; the backend had been started by hand). Now: Postgres restart policy `unless-stopped`, backend as systemd service `tranix-backend` (dev profile), 2 GB swap. SSH from AWS browser connect added to both security groups. tranix-backend-new is empty.
+- Notes: dev profile on a public IP means OTP 123456 works for anyone — switch to prod or stop the server after testing. No Elastic IP yet. Setup and undo steps in `docs/aws-server.md`.
+
+## 2026-11-30 — Driver location while on duty (D-37, A-1202)
+- Done: A-1202 — while on duty with no trip the app sends the position with `PUT /driver/duty` after ~1 km of movement, at most every 2 min (Android notification shown); stops off duty, on a trip, on sign-out. The explainer now covers duty; the confirm sheet scrolls. (Entry restored: it was dropped when PR #3's merge conflict was resolved.)
+- Contract changes: note on `PUT /driver/duty` (no new endpoint). Decision D-37; product-spec §16, frontend CLAUDE.md rule 9, screens.md and play-console.md updated.
+
+## 2026-11-30 — BE-2 API check + B-1619
+- Done: per-API live check of all 37 BE-2 APIs (Loads, Driver suggestions, Driver · Trip, wish list, farmers, Map): 121/124 passed; the 3 Map failures fixed in B-1619.
+- Contract changes: `/map/restrictions` and `/map/route-services` refuse an out-of-range or swapped `bbox` and unknown `types` with 400 VALIDATION_FAILED.
+- Notes: PR #1 (gitignore + PR workflow) is merged.
+
 ## 2026-11-27 — Push notifications on
 - Push: the server key for Firebase project tranix-7c812 is stored outside the project (C:/Users/shero/secrets/tranix-firebase.json) and FCM_SERVICE_ACCOUNT_FILE in backend/.env points to it; backend-dev.ps1 reports "Push: Firebase". Google accepts the key (a made-up device gets HTTP 400 INVALID_ARGUMENT, not 401/403).
 - The test APK (23 Nov) already contains the app's Firebase files, so phones get push without a new APK (allow notifications on first start). Test push sent to user 6381385481 (admin broadcast) — arrived on the founder's phone.

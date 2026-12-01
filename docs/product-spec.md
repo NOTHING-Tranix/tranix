@@ -181,6 +181,7 @@ Tabs: **Trips · Wallet · Tranix messages · Account**. Push (FCM) for urgent i
 - **On duty / Off duty** switch; only on-duty drivers get suggestions.
 - **Current trip:** details, in-app map with pickup/drop markers and route ETA, **Navigate** opens Google Maps turn-by-turn, advanced map layers (petrol bunks, weighbridges, puncture shops, toll plazas, heavy-vehicle entry restrictions/no-entry timings), step buttons (Reached pickup → pickup OTP → [Traveling auto] → Reached destination → delivery OTP), amount request (x of 5), cancel before pickup, report problem after pickup.
 - Background location during trips; offline buffering.
+- While on duty (no trip), the app keeps the driver's location current for suggestions (about every 1 km moved, at most every 2 minutes; notification shown) — D-37.
 - History: Trust Score, monthly earnings (trips, agreed total, confirmed received, pending), trips with payment status and ratings.
 
 ## 17. Organization specifics

@@ -111,7 +111,7 @@ Step button (one primary action by status):
 - `ARRIVED_DESTINATION` → **Enter delivery OTP**.
 - `DELIVERED` → summary, payment section (confirm/dispute), rate.
 Secondary: **Request new amount** (until pickup; "x of 5 used"; amount + reason; disabled while one is pending) · **Cancel trip** (before pickup; shows Trust Score impact) · **Report a problem** (after pickup → support).
-Background location service runs from acceptance to delivery.
+Background location service runs from acceptance to delivery. While on duty with no trip, the home screen keeps the driver's position current (`PUT /driver/duty` about every 1 km, at most every 2 min, D-37).
 
 ### DR-05 OTP entry (sheet)
 "Ask the sender/receiver for the 6-digit code", 6 boxes, expiry countdown (5 min), attempts left, Resend, "Can't get OTP?" (note → `POST /otp/help`). Verify → `POST /driver/trips/{id}/otp/verify` with lat/lng (+ reason if outside radius).

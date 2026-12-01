@@ -211,3 +211,8 @@ The app team needs endpoints in this order: **Phase 1 → 2 → 3 → 4** unbloc
 - [x] **B-1616** Refused payment webhook returns a problem body with a code. (2026-11-27)
 - [x] **B-1617** Repost only for CANCELLED or DELIVERED loads (D-34). (2026-11-27)
 - [x] **B-1618** No database values in logs (Hibernate SQL-error warnings off; duplicate race tested in LogPrivacyIT); FCM failures log HTTP status + FCM error. (2026-11-27)
+- [x] **B-1619** Map bbox checks: out-of-range latitude/longitude (was 500), swapped corners and unknown `types` now 400 VALIDATION_FAILED. (2026-11-30)
+- [x] **B-1620** Push to an uninstalled app (FCM 404 / UNREGISTERED): the device token is deleted, so the next notifications don't fail on it. (2026-11-30)
+- [x] **B-1621** Admin queue also lists VERIFIED users with a re-uploaded (PENDING) document; the account stays VERIFIED. (2026-11-30)
+- [x] **B-1622** Driving-licence document number checked with the driver-profile format (e.g. TN01 20150001234) → 400 "Invalid licence number". (2026-11-30)
+- [x] **B-1623** Driver history groups trips by the month they were delivered/cancelled, not the planned pickup date. (2026-11-30)

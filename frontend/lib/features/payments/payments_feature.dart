@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +8,7 @@ import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/field_limits.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/labels.dart';
@@ -160,7 +160,7 @@ class PaymentCard extends ConsumerWidget {
                   initialValue: amountText,
                   onChanged: (v) => setState(() => amountText = v),
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: Inputs.amount(),
                   // Show the agreed amount next to a different entry (audit PY2); whether partial payments
                   // are allowed is a business rule to confirm.
                   decoration: InputDecoration(
@@ -181,6 +181,7 @@ class PaymentCard extends ConsumerWidget {
                 ),
                 TextFormField(
                   onChanged: (v) => referenceText = v,
+                  inputFormatters: Inputs.text(FieldLimits.reference),
                   decoration: InputDecoration(labelText: l.referenceOptional),
                 ),
                 const SizedBox(height: 16),
@@ -354,6 +355,7 @@ class _HistoryTile extends ConsumerWidget {
           content: TextField(
             key: const Key('dispute-reason'),
             onChanged: (v) => setState(() => reasonText = v),
+            inputFormatters: Inputs.text(FieldLimits.note),
             decoration: InputDecoration(labelText: l.disputeReason),
           ),
           actions: [
