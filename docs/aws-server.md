@@ -1,7 +1,7 @@
 # AWS test server
 
 How the hosted **test** backend is set up, how to check it, and how to rebuild it. Last checked: 2026-11-30.
-No secrets in this file: the real values live only in `~/tranix/backend/.env` on the server.
+No secrets in this file: the real values live only in `~/tranix/backend/.env` and `~/secrets/` on the server. Last update: 2026-12-01 (push + SMS on).
 
 ## 1. What exists (AWS account 6006-2731-5627, region Mumbai `ap-south-1`)
 
@@ -27,6 +27,7 @@ No secrets in this file: the real values live only in `~/tranix/backend/.env` on
 | Backend | systemd service `tranix-backend` (profile **dev**, Java 21, heap 256–512 MB), restarts on crash | **yes** (since 2026-11-30) |
 | Memory | 2 GB swap file `/swapfile` (in `/etc/fstab`) | yes |
 | Log | `~/tranix/backend/backend.log` (appended) | yes |
+| Outside services | Push: Firebase (`PUSH_PROVIDER=fcm`, key `~/secrets/tranix-firebase.json`, mode 600) · SMS: Twilio trial (`SMS_PROVIDER=twilio`, `TWILIO_*` in `.env`, **every SMS redirected to 6381385481** with `SMS_REDIRECT_TO`) · Maps: OSRM + Nominatim (free, no key) · Payments: fake | yes |
 
 **Profile = dev** (2026-11-30, for testing): OTP is always `123456`, seed users exist (9000000001 shipper, …03 driver, …05 receiver, **…06 admin**), Swagger is on, only 9000000006 is admin. ⚠️ Port 8080 is open to the whole internet, so **anyone who finds the IP can sign in as any number, including the admin**. Switch back to `prod` (or stop the server) after a test session.
 
@@ -48,6 +49,22 @@ EC2 → Instances → tick **backend-server** → **Connect** → **EC2 Instance
 | Memory | `free -m` |
 
 Log times are UTC (add 5 h 30 min for IST).
+
+## 4a. Push, SMS and maps
+
+| Setting in `.env` | Value | Notes |
+| --- | --- | --- |
+| `PUSH_PROVIDER` | `fcm` | Needs `FCM_SERVICE_ACCOUNT_FILE` pointing to an existing key file, **otherwise the backend does not start** |
+| `FCM_SERVICE_ACCOUNT_FILE` | `/home/ec2-user/secrets/tranix-firebase.json` | Firebase project tranix-7c812 (same as the app's `google-services.json`) |
+| `SMS_PROVIDER` | `twilio` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` in `.env` |
+| `SMS_REDIRECT_TO` | `6381385481` | Twilio **trial** can only reach verified numbers, so every SMS goes here. Remove it once Twilio is upgraded |
+| `MAPS_PROVIDER` / `GEOCODING_PROVIDER` | `osrm` / `nominatim` | Free public services, rate-limited; fine for testing |
+| `DEV_OTP` | (not set → `123456` in dev) | Testers sign in with 123456 because their own phones get no SMS on the trial |
+
+Secrets are pasted by a person (never committed, never typed by a tool): open the file with `nano`, paste, `Ctrl+O`, `Enter`, `Ctrl+X`.
+Check without showing values: `wc -c < ~/secrets/tranix-firebase.json; grep -E '^TWILIO_[A-Z_]+=.+' ~/tranix/backend/.env | cut -d= -f1`.
+Switch back to fake push/SMS: `cp ~/env-before-push-sms.bak ~/tranix/backend/.env && sudo systemctl restart tranix-backend`.
+Tested 2026-12-01: OTP SMS arrived on 6381385481; an admin wallet credit's push arrived on the phone signed in as 9000000001; Chennai → Vellore route 137.8 km.
 
 ## 5. Switch profile (dev ↔ prod)
 
