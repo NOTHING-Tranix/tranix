@@ -35,3 +35,5 @@ build/
 
 # Environment variables
 .env
+# Spring Modulith docs written by the test run
+**/generated-spring-modulith/
