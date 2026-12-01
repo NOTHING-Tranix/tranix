@@ -1,4 +1,5 @@
 
+import '../../shared_shell/welcome_banner.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +53,7 @@ class ShipperHomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const ModuleWelcomeBanner(),
             if (me?.walletBalanceInr != null)
               Card(
                 child: ListTile(
@@ -372,7 +374,7 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
               'senderName' || 'receiverName' => Inputs.text(FieldLimits.name),
               _ => Inputs.text(FieldLimits.note), // description
             },
-            decoration: InputDecoration(labelText: label, counterText: ''),
+            decoration: InputDecoration(labelText: validator != null ? '$label *' : label, counterText: ''),
             onChanged: onChanged,
             validator: validator,
           ),
@@ -432,7 +434,7 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
             DropdownButtonFormField<String>(
               key: const Key('pl-goods'),
               initialValue: x.goodsType,
-              decoration: InputDecoration(labelText: l.goodsType),
+              decoration: InputDecoration(labelText: '${l.goodsType} *'),
               items: [for (final g in settings?.goodsTypes ?? const <String>[]) DropdownMenuItem(value: g, child: Text(g))],
               onChanged: (v) => _set((y) => y.copyWith(goodsType: v)),
               validator: (v) => v == null ? l.fieldRequired : null,
@@ -451,7 +453,7 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: DropdownButtonFormField<QuantityUnit>(
                       initialValue: x.unit,
-                      decoration: InputDecoration(labelText: l.unit),
+                      decoration: InputDecoration(labelText: '${l.unit} *'),
                       items: [
                         for (final u in QuantityUnit.values.where((u) => u != QuantityUnit.unknown))
                           DropdownMenuItem(value: u, child: Text(unitLabel(l, u))),
@@ -466,7 +468,7 @@ class _PostLoadScreenState extends ConsumerState<PostLoadScreen> {
                 validator: positive, type: const TextInputType.numberWithOptions(decimal: true)),
             DropdownButtonFormField<VehicleType>(
               initialValue: x.vehicleType,
-              decoration: InputDecoration(labelText: l.vehicleType),
+              decoration: InputDecoration(labelText: '${l.vehicleType} *'),
               items: [
                 for (final v in VehicleType.values.where((v) => v != VehicleType.unknown))
                   DropdownMenuItem(value: v, child: Text(vehicleLabel(l, v))),

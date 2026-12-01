@@ -15,9 +15,18 @@ Future<dynamic> fixtureJson(String name) async => jsonDecode(await diskFixture(n
 
 /// Overrides for a mock-mode app in widget tests: no latency, fixtures preloaded (real file I/O does not
 /// complete inside testWidgets' fake async zone), always online.
-Future<List<Override>> mockAppOverrides({Map<String, String> patch = const {}, Map<String, Object> initialPrefs = const {}}) async {
+/// Welcome banners (item 11) are hidden unless [showWelcome], so older tests see the same first screen.
+Future<List<Override>> mockAppOverrides({
+  Map<String, String> patch = const {},
+  Map<String, Object> initialPrefs = const {},
+  bool showWelcome = false,
+}) async {
   mapTilesEnabled = false; // no network in widget tests
-  SharedPreferences.setMockInitialValues(initialPrefs);
+  SharedPreferences.setMockInitialValues({
+    if (!showWelcome)
+      for (final r in ['loadProvider', 'farmerNetwork', 'driver', 'organization', 'receiver']) 'tranix.welcome_dismissed.$r': true,
+    ...initialPrefs,
+  });
   final prefs = await SharedPreferences.getInstance();
   final fixtures = {
     for (final f in Directory('assets/mock').listSync().whereType<File>())

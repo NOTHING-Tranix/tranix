@@ -217,9 +217,9 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(TranixApp)));
     unawaited(container.read(routerProvider).push(Routes.profileRole));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Licence valid until'));
+    await tester.ensureVisible(find.text('Licence valid until *'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Licence valid until'));
+    await tester.tap(find.text('Licence valid until *'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('month-12')), findsOneWidget);

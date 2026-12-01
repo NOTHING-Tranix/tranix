@@ -31,7 +31,8 @@ class OrgHit {
 
 /// `GET /wishlist/candidates` row.
 class WishlistCandidate {
-  WishlistCandidate(this.targetType, this.truckId, this.truckNumber, this.driverName, this.orgId, this.orgName, this.tripsTogether);
+  WishlistCandidate(this.targetType, this.truckId, this.truckNumber, this.driverName, this.orgId, this.orgName, this.tripsTogether,
+      {this.inList = false});
 
   factory WishlistCandidate.fromJson(Map<String, dynamic> j) => WishlistCandidate(
         j['targetType'] == 'TRUCK' ? WishlistTargetType.truck : WishlistTargetType.organization,
@@ -41,6 +42,7 @@ class WishlistCandidate {
         j['orgId'] as String?,
         j['orgName'] as String?,
         (j['tripsTogether'] as num?)?.toInt() ?? 0,
+        inList: j['inList'] == true,
       );
 
   final WishlistTargetType targetType;
@@ -50,6 +52,9 @@ class WishlistCandidate {
   final String? orgId;
   final String? orgName;
   final int tripsTogether;
+
+  /// Truck search only: already in my wish list.
+  final bool inList;
 }
 
 /// Contract §6A.
@@ -77,6 +82,12 @@ class WishlistApi {
   Future<List<OrgHit>> orgSearch(String q) async => [
         for (final e in (await guardApi(() => _dio.get<List<dynamic>>('/wishlist/org-search', queryParameters: {'q': q}))).data!)
           OrgHit.fromJson(e as Map<String, dynamic>),
+      ];
+
+  /// D-39: a known driver by exact truck number or 10-digit mobile (0 or 1 result).
+  Future<List<WishlistCandidate>> truckSearch(String q) async => [
+        for (final e in (await guardApi(() => _dio.get<List<dynamic>>('/wishlist/truck-search', queryParameters: {'q': q}))).data!)
+          WishlistCandidate.fromJson(e as Map<String, dynamic>),
       ];
 
   Future<List<WishlistCandidate>> candidates() async => [
@@ -144,6 +155,14 @@ class _MyList extends ConsumerWidget {
         onRefresh: () async => ref.invalidate(wishlistProvider),
         child: ListView(padding: const EdgeInsets.all(16), children: [
           Text(l.wishlistCount(list.length, max), style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          PrimaryButton(
+            key: const Key('add-truck-driver'),
+            label: l.addTruckDriver,
+            icon: Icons.person_add_alt_1_outlined,
+            onPressed: list.length >= max ? null : () => showAddKnownDriver(context),
+          ),
+          const SizedBox(height: 8),
           if (list.isEmpty) EmptyState(icon: Icons.favorite_border, message: l.wishlistEmptyHint),
           for (final e in list)
             Card(
@@ -375,4 +394,117 @@ Future<void> addTripTruckToWishlist(BuildContext context, WidgetRef ref, String 
     await api.addTruck(match.truckId!);
     ref.invalidate(wishlistProvider);
   }, done: l.addedToWishlist);
+}
+
+/// D-39 "Add truck / driver": drivers I worked with before, or a driver I know by truck number / mobile.
+Future<void> showAddKnownDriver(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => SizedBox(
+        height: MediaQuery.of(c).size.height * 0.75,
+        child: const _AddKnownDriverSheet(),
+      ),
+    );
+
+class _AddKnownDriverSheet extends StatelessWidget {
+  const _AddKnownDriverSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return DefaultTabController(
+      length: 2,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l.addTruckDriver, style: Theme.of(context).textTheme.titleLarge),
+        ),
+        TabBar(tabs: [Tab(text: l.workedWithBefore), Tab(text: l.findKnownDriver)]),
+        const Expanded(child: TabBarView(children: [_FromTrips(), _TruckSearch()])),
+      ]),
+    );
+  }
+}
+
+class _TruckSearch extends ConsumerStatefulWidget {
+  const _TruckSearch();
+
+  @override
+  ConsumerState<_TruckSearch> createState() => _TruckSearchState();
+}
+
+class _TruckSearchState extends ConsumerState<_TruckSearch> {
+  final _q = TextEditingController();
+  Future<List<WishlistCandidate>>? _results;
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  void _search() {
+    final q = _q.text.trim();
+    if (q.length < 4) return;
+    setState(() => _results = ref.read(wishlistApiProvider).truckSearch(q));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Text(l.findKnownDriverHint, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 8),
+      TextField(
+        key: const Key('truck-search'),
+        controller: _q,
+        textCapitalization: TextCapitalization.characters,
+        textInputAction: TextInputAction.search,
+        inputFormatters: Inputs.text(FieldLimits.search),
+        onSubmitted: (_) => _search(),
+        decoration: InputDecoration(
+          labelText: l.truckOrMobile,
+          suffixIcon: IconButton(tooltip: l.truckOrMobile, icon: const Icon(Icons.search), onPressed: _search),
+        ),
+      ),
+      const SizedBox(height: 8),
+      if (_results != null)
+        FutureBuilder<List<WishlistCandidate>>(
+          future: _results,
+          builder: (context, snap) {
+            if (snap.hasError) return Text(errorMessage(l, snap.error!));
+            if (!snap.hasData) return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()));
+            final hits = snap.data!;
+            if (hits.isEmpty) return EmptyState(icon: Icons.search_off, message: l.noKnownDriverFound);
+            return Column(children: [
+              for (final c in hits)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.local_shipping_outlined),
+                    title: Text(c.truckNumber ?? ''),
+                    subtitle: Text([
+                      if (c.driverName != null) c.driverName!,
+                      if (c.orgName != null) c.orgName!,
+                      l.tripsTogether(c.tripsTogether),
+                    ].join(' · ')),
+                    trailing: c.inList
+                        ? Icon(Icons.favorite, color: Theme.of(context).colorScheme.primary)
+                        : FilledButton(
+                            key: Key('add-known-${c.truckId}'),
+                            onPressed: () => _guard(context, () async {
+                              await ref.read(wishlistApiProvider).addTruck(c.truckId!);
+                              ref.invalidate(wishlistProvider);
+                              ref.invalidate(wishlistCandidatesProvider);
+                              _search();
+                            }, done: l.addedToWishlist),
+                            child: Text(l.addAction),
+                          ),
+                  ),
+                ),
+            ]);
+          },
+        ),
+    ]);
+  }
 }

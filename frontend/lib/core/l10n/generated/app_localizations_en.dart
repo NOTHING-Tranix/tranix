@@ -1698,4 +1698,249 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pressBackAgainToExit => 'Press back again to exit';
+
+  @override
+  String get actionEdit => 'Edit';
+
+  @override
+  String get actionStart => 'Start';
+
+  @override
+  String get actionRemove => 'Remove';
+
+  @override
+  String get actionView => 'View';
+
+  @override
+  String get requiredTag => 'Required';
+
+  @override
+  String get optionalTag => 'Optional';
+
+  @override
+  String get requiredLegend => 'Fields marked * are required';
+
+  @override
+  String get stepDone => 'Completed · 100%';
+
+  @override
+  String get stepNotDone => 'Not done · 0%';
+
+  @override
+  String get verifyStepsTitle => 'Steps to get verified';
+
+  @override
+  String overallProgress(int percent) {
+    return 'Profile $percent% complete';
+  }
+
+  @override
+  String stepsLeft(int count) {
+    return '$count required step(s) left';
+  }
+
+  @override
+  String get stepBasicsTitle => 'Name and address';
+
+  @override
+  String get stepBasicsHint => 'Your full name and address with PIN code.';
+
+  @override
+  String get stepPhotoHint => '1 clear photo of your face · JPG or PNG.';
+
+  @override
+  String get stepIdHint =>
+      'Any ONE: PAN card, Voter ID or Driving licence · 1–3 files (front and back).';
+
+  @override
+  String get stepRoleHint =>
+      'Details about your account. Fields marked * are required.';
+
+  @override
+  String get stepLicenceHint =>
+      'Driving licence, front and back · 1–3 files · licence number and valid-until month.';
+
+  @override
+  String get stepCertHint => 'Registration certificate · 1–3 files.';
+
+  @override
+  String get fileRules => 'JPG, PNG or PDF · max 10 MB each';
+
+  @override
+  String get optionalDocsTitle => 'Other documents';
+
+  @override
+  String get optionalDocsHint =>
+      'Not needed for verification. You can add a GST certificate if you have one.';
+
+  @override
+  String get reviewAndSubmit => 'Review & submit';
+
+  @override
+  String get completeStepsToSubmit =>
+      'Finish every required step to review and submit.';
+
+  @override
+  String get verifyReviewTitle => 'Check your details';
+
+  @override
+  String get reviewIntro =>
+      'Our team checks these details against your documents. Make sure everything is correct, then submit.';
+
+  @override
+  String get confirmDetailsCorrect =>
+      'I confirm these details and documents are correct';
+
+  @override
+  String get submittedForVerification => 'Submitted for verification';
+
+  @override
+  String get whatToUpload => 'What to upload';
+
+  @override
+  String filesCount(int count, int max) {
+    return '$count of $max files';
+  }
+
+  @override
+  String maxFilesReached(int max) {
+    return 'You can attach up to $max file(s)';
+  }
+
+  @override
+  String get addFile => 'Add file';
+
+  @override
+  String get uploadedDocument => 'Uploaded document';
+
+  @override
+  String get editToChange => 'Tap Edit to change this document.';
+
+  @override
+  String get replaceFilesHint =>
+      'Remove the old file and add the new one, then save.';
+
+  @override
+  String get savedFile => 'Saved file';
+
+  @override
+  String get noValue => 'Not given';
+
+  @override
+  String get addTruckDriver => 'Add truck / driver';
+
+  @override
+  String get workedWithBefore => 'Worked with before';
+
+  @override
+  String get findKnownDriver => 'Find a driver I know';
+
+  @override
+  String get findKnownDriverHint =>
+      'Enter the full truck number (e.g. TN57AB1234) or the driver\'s 10-digit mobile. Only verified drivers are shown.';
+
+  @override
+  String get truckOrMobile => 'Truck number or driver mobile';
+
+  @override
+  String get noKnownDriverFound =>
+      'No verified driver found. Check the number and try again.';
+
+  @override
+  String get addAction => 'Add';
+
+  @override
+  String welcomeLpTitle(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get welcomeLpBody =>
+      'Tranix finds verified trucks for your goods and lets you follow every trip until delivery.';
+
+  @override
+  String get welcomeLp1 =>
+      'Post a load and get matched with nearby verified drivers';
+
+  @override
+  String get welcomeLp2 =>
+      'Track the truck live and share the delivery OTP with the receiver';
+
+  @override
+  String get welcomeLp3 => 'Keep favourite trucks in your wish list';
+
+  @override
+  String welcomeFnTitle(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get welcomeFnBody =>
+      'Move your farmers\' produce with verified trucks and keep every farmer informed.';
+
+  @override
+  String get welcomeFn1 => 'Add your farmers once and post loads for them';
+
+  @override
+  String get welcomeFn2 =>
+      'Farmers get the pickup OTP and a tracking link by SMS';
+
+  @override
+  String get welcomeFn3 => 'Track every trip until delivery';
+
+  @override
+  String welcomeDriverTitle(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get welcomeDriverBody =>
+      'Find loads near you, accept the ones that suit your truck and get paid for every trip.';
+
+  @override
+  String get welcomeDriver1 => 'Go on duty to receive trip suggestions';
+
+  @override
+  String get welcomeDriver2 => 'Use the OTP at pickup and delivery';
+
+  @override
+  String get welcomeDriver3 => 'Keep your licence and truck documents valid';
+
+  @override
+  String welcomeOrgTitle(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get welcomeOrgBody =>
+      'Run your fleet on Tranix: your trucks and drivers get loads and you see every trip.';
+
+  @override
+  String get welcomeOrg1 => 'Add trucks and invite your drivers';
+
+  @override
+  String get welcomeOrg2 => 'Allocate a truck to each driver';
+
+  @override
+  String get welcomeOrg3 => 'Follow trips and earnings in one place';
+
+  @override
+  String welcomeReceiverTitle(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get welcomeReceiverBody =>
+      'See the goods coming to you, know when they arrive and confirm delivery.';
+
+  @override
+  String get welcomeReceiver1 => 'Track incoming loads live';
+
+  @override
+  String get welcomeReceiver2 =>
+      'Give the delivery OTP only when the goods reach you';
+
+  @override
+  String get welcomeReceiver3 =>
+      'Report the condition of the goods with photos';
 }

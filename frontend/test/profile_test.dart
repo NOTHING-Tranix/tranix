@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show Key;
+import 'package:flutter/widgets.dart' show Key, Scrollable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tranix_app/app.dart';
@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Oddanchatram'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('f-pin')), '012');
-    await tester.ensureVisible(find.text('Save'));
+    await tester.scrollUntilVisible(find.text('Save'), 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();

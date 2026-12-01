@@ -7,6 +7,7 @@ import '../../features/auth/presentation/auth_screens.dart';
 import '../../features/auth/presentation/placeholder_auth_screens.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/profile/presentation/profile_screens.dart';
+import '../../features/profile/presentation/verification_screens.dart';
 import '../../features/driver/driver_feature.dart';
 import '../../features/notifications/notifications_feature.dart';
 import '../../features/wallet/wallet_feature.dart';
@@ -55,7 +56,13 @@ class _SessionListenable extends ChangeNotifier {
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _SessionListenable();
-  ref.listen(sessionProvider, (_, _) => refresh.notify());
+  // Re-run redirects only when the sign-in state or role changes. A profile refresh (new `Me`) must not, or the
+  // router rebuilds its pages and back from a pushed page (e.g. Verification) lands on home.
+  ref.listen(sessionProvider, (prev, next) {
+    final prevRole = prev is SignedIn ? prev.me.role : null;
+    final nextRole = next is SignedIn ? next.me.role : null;
+    if (prev.runtimeType != next.runtimeType || prevRole != nextRole) refresh.notify();
+  });
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -78,12 +85,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => DocumentFormScreen(
           type: documentTypeFromWire(s.uri.queryParameters['type']),
           replaceId: s.uri.queryParameters['replace'],
+          kind: docKindFromWire(s.uri.queryParameters['kind']),
           truck: s.uri.queryParameters['truck'] == '1',
           orgTruckId: s.uri.queryParameters['orgTruck'],
         ),
       ),
       GoRoute(path: Routes.profileMobile, builder: (_, _) => const ChangeMobileScreen()),
       GoRoute(path: Routes.verification, builder: (_, _) => const VerificationScreen()),
+      GoRoute(path: Routes.verificationReview, builder: (_, _) => const VerificationReviewScreen()),
       GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
       GoRoute(path: Routes.trustScore, builder: (_, _) => const TrustScoreScreen()),
       GoRoute(path: Routes.wishlist, builder: (_, _) => const WishlistScreen()),

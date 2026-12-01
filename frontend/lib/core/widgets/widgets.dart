@@ -10,6 +10,7 @@ export 'money_text.dart';
 export 'month_year_picker.dart';
 export 'otp_input.dart';
 export 'primary_button.dart';
+export 'section_title.dart';
 export 'state_views.dart';
 export 'status_chip.dart';
 export 'trust_score_badge.dart';

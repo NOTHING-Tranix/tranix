@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../shared_shell/welcome_banner.dart';
 import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,11 +74,11 @@ class ReceiverLoadsScreen extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(receiverLoadsProvider(ongoing)),
         onRetry: () => ref.invalidate(receiverLoadsProvider(ongoing)),
-        data: (list) => list.isEmpty
-            ? EmptyState(icon: Icons.inventory_2_outlined, message: ongoing ? l.noIncomingLoads : l.noLoads)
-            : AppRefreshIndicator(
+        data: (list) => AppRefreshIndicator(
                 onRefresh: () async => ref.invalidate(receiverLoadsProvider(ongoing)),
                 child: ListView(padding: const EdgeInsets.all(16), children: [
+                  if (ongoing) const ModuleWelcomeBanner(),
+                  if (list.isEmpty) EmptyState(icon: Icons.inventory_2_outlined, message: ongoing ? l.noIncomingLoads : l.noLoads),
                   for (final m in list)
                     Builder(builder: (context) {
                       final s = LoadSummary.fromJson(m);

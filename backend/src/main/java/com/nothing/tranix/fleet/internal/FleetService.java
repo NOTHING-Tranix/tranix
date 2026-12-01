@@ -326,8 +326,23 @@ public class FleetService implements FleetApi {
     @Override
     @Transactional(readOnly = true)
     public Optional<TruckView> truck(UUID truckId) {
-        return truckRow(truckId).map(t -> new TruckView(t.id(), t.number(), t.vehicleType(), t.capacity(),
-                "DRIVER".equals(t.ownerType()) ? t.ownerId() : null, "ORG".equals(t.ownerType()) ? t.ownerId() : null));
+        return truckRow(truckId).map(FleetService::toView);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<TruckView> activeTruckByNumber(String number) {
+        String n = number == null ? "" : number.replaceAll("[\\s-]", "").toUpperCase();
+        if (!n.matches(TRUCK_NUMBER)) {
+            return Optional.empty();
+        }
+        return jdbc.query("select * from fleet_truck where number = ? and active", TRUCK, n).stream().findFirst()
+                .map(FleetService::toView);
+    }
+
+    private static TruckView toView(Truck t) {
+        return new TruckView(t.id(), t.number(), t.vehicleType(), t.capacity(),
+                "DRIVER".equals(t.ownerType()) ? t.ownerId() : null, "ORG".equals(t.ownerType()) ? t.ownerId() : null);
     }
 
     @Override

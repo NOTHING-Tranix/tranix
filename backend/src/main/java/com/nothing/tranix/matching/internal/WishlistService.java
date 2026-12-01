@@ -93,8 +93,10 @@ public class WishlistService implements PostingHooks.AudienceValidator, Matching
             if (truckId == null) {
                 throw ApiException.invalidField("truckId", "Choose a truck");
             }
-            if (trips.stream().noneMatch(t -> truckId.equals(t.truckId()))) {
-                throw new ApiException(ErrorCode.FORBIDDEN, "Only trucks from your own trips can be added");
+            // D-39: a truck from my trips, or a known driver's truck found by number / mobile (verified only).
+            if (trips.stream().noneMatch(t -> truckId.equals(t.truckId()))
+                    && fleet.truck(truckId).filter(this::verifiedTruck).isEmpty()) {
+                throw new ApiException(ErrorCode.FORBIDDEN, "Only trucks of verified drivers can be added");
             }
         } else {
             if (orgId == null) {
@@ -159,6 +161,56 @@ public class WishlistService implements PostingHooks.AudienceValidator, Matching
             m.put("trucksCount", fleet.activeTruckCount(o.orgId()));
             return m;
         }).toList();
+    }
+
+    /**
+     * D-39: find a driver the shipper already knows, by exact truck number or the driver's 10-digit mobile.
+     * Only verified, active drivers/Organizations are returned; the mobile number is never sent back.
+     */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> truckSearch(UUID shipperId, String q) {
+        requireShipper(shipperId);
+        String query = q == null ? "" : q.trim();
+        Optional<FleetApi.TruckView> truck;
+        if (query.matches("\\d{10}")) {
+            truck = users.findByMobile(query)
+                    .filter(u -> u.role() == Role.DRIVER && u.verificationStatus() == VerificationStatus.VERIFIED && !u.suspended())
+                    .flatMap(u -> fleet.driver(u.id(), LocalDate.now(clock)))
+                    .flatMap(d -> d.truckId() == null ? Optional.empty() : fleet.truck(d.truckId()));
+        } else {
+            truck = fleet.activeTruckByNumber(query);
+        }
+        Set<UUID> listed = new HashSet<>();
+        entries(shipperId).forEach(e -> {
+            if (e.truckId() != null) {
+                listed.add(e.truckId());
+            }
+        });
+        List<LoadDirectory.PastTrip> trips = loads.pastTripsOfShipper(shipperId);
+        return truck.filter(this::verifiedTruck).map(t -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("targetType", Target.TRUCK);
+            m.put("truckId", t.id());
+            m.put("truckNumber", t.number());
+            m.put("vehicleType", t.vehicleType());
+            m.put("capacityTonnes", t.capacityTonnes());
+            List<UUID> drivers = fleet.driversForTruck(t.id());
+            m.put("driverName", drivers.isEmpty() ? null : users.find(drivers.getFirst()).map(UserDirectory.UserView::name).orElse(null));
+            m.put("orgId", t.orgId());
+            m.put("orgName", t.orgId() == null ? null : orgName(t.orgId()));
+            UUID owner = t.ownerDriverId() != null ? t.ownerDriverId() : t.orgId();
+            m.put("trustScore", users.find(owner).map(UserDirectory.UserView::trustScore).orElse(null));
+            m.put("tripsTogether", trips.stream().filter(x -> t.id().equals(x.truckId())).count());
+            m.put("inList", listed.contains(t.id()));
+            return List.of(m);
+        }).orElse(List.of());
+    }
+
+    /** The truck's owner (owner-driver or Organization) is verified and not suspended. */
+    private boolean verifiedTruck(FleetApi.TruckView t) {
+        UUID owner = t.ownerDriverId() != null ? t.ownerDriverId() : t.orgId();
+        return owner != null && users.find(owner)
+                .filter(u -> u.verificationStatus() == VerificationStatus.VERIFIED && !u.suspended()).isPresent();
     }
 
     @Transactional(readOnly = true)

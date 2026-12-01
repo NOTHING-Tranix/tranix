@@ -210,7 +210,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
           DropdownButtonFormField<String>(
             key: const Key('t-type'),
             initialValue: _type,
-            decoration: InputDecoration(labelText: l.ticketType),
+            decoration: InputDecoration(labelText: '${l.ticketType} *'),
             items: [
               for (final t in const ['COMPLAINT', 'FEEDBACK', 'WALLET', 'PAYMENT_DISPUTE', 'OTHERS'])
                 DropdownMenuItem(value: t, child: Text(ticketTypeLabel(l, t))),
@@ -228,7 +228,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
           DropdownButtonFormField<String?>(
             key: ValueKey('t-trip-${trips.length}'),
             initialValue: _validLoadId(trips),
-            decoration: InputDecoration(labelText: _tripRequired ? l.tripRequired : l.tripOptional),
+            decoration: InputDecoration(labelText: _tripRequired ? '${l.tripRequired} *' : l.tripOptional),
             items: [
               const DropdownMenuItem<String?>(value: null, child: Text('—')),
               for (final (id, code) in trips) DropdownMenuItem<String?>(value: id, child: Text(code)),
@@ -242,7 +242,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
             minLines: 3,
             maxLines: 6,
             maxLength: 1000,
-            decoration: InputDecoration(labelText: l.descriptionLabel),
+            decoration: InputDecoration(labelText: '${l.descriptionLabel} *'),
             validator: (v) => v == null || v.trim().isEmpty ? l.fieldRequired : null,
           ),
           Text(l.photosUpTo3),

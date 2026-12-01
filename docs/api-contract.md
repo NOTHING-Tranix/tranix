@@ -161,7 +161,8 @@ LoadDetail = LoadSummary + { pickup, drop, senderName, senderMobile, receiverNam
 | Method & path | Notes |
 | --- | --- |
 | `GET /wishlist` | `[WishlistEntry{id, targetType, truckNumber?, vehicleType?, capacityTonnes?, driverName?, orgId?, orgName?, trustScore, tripsTogether, note?, available (any eligible now)}]` |
-| `POST /wishlist` | `{targetType, truckId? \| orgId?, note?}` → `WishlistEntry`. Truck must come from my past trips (`FORBIDDEN` otherwise); `WISHLIST_FULL` |
+| `POST /wishlist` | `{targetType, truckId? \| orgId?, note?}` → `WishlistEntry`. Truck must come from my past trips or belong to a verified driver/Organization (D-39; `FORBIDDEN` otherwise); `WISHLIST_FULL` |
+| `GET /wishlist/truck-search?q=` | D-39: a known driver by **exact** truck number or the driver's 10-digit mobile → `[{targetType: TRUCK, truckId, truckNumber, vehicleType, capacityTonnes, driverName?, orgId?, orgName?, trustScore, tripsTogether, inList}]` (0 or 1 item; verified, non-suspended owners only; never returns a mobile) |
 | `PUT /wishlist/{id}` | `{note}` |
 | `DELETE /wishlist/{id}` | Remove |
 | `GET /wishlist/org-search?q=` | Verified Organizations by name or code (≥ 2 chars): `[{orgId, orgName, orgCode ("ORG-1A2B3C"), district, trustScore, trucksCount}]` |

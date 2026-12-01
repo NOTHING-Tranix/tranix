@@ -1716,4 +1716,255 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get pressBackAgainToExit => 'வெளியேற மீண்டும் பின் அழுத்தவும்';
+
+  @override
+  String get actionEdit => 'திருத்து';
+
+  @override
+  String get actionStart => 'தொடங்கு';
+
+  @override
+  String get actionRemove => 'நீக்கு';
+
+  @override
+  String get actionView => 'பார்';
+
+  @override
+  String get requiredTag => 'கட்டாயம்';
+
+  @override
+  String get optionalTag => 'விருப்பம்';
+
+  @override
+  String get requiredLegend => '* குறியிட்டவை கட்டாயம்';
+
+  @override
+  String get stepDone => 'முடிந்தது · 100%';
+
+  @override
+  String get stepNotDone => 'முடியவில்லை · 0%';
+
+  @override
+  String get verifyStepsTitle => 'சரிபார்ப்புக்கான படிகள்';
+
+  @override
+  String overallProgress(int percent) {
+    return 'சுயவிவரம் $percent% முடிந்தது';
+  }
+
+  @override
+  String stepsLeft(int count) {
+    return 'இன்னும் $count கட்டாய படி(கள்)';
+  }
+
+  @override
+  String get stepBasicsTitle => 'பெயர் மற்றும் முகவரி';
+
+  @override
+  String get stepBasicsHint => 'உங்கள் முழுப் பெயர் மற்றும் PIN உடன் முகவரி.';
+
+  @override
+  String get stepPhotoHint =>
+      'உங்கள் முகத்தின் 1 தெளிவான புகைப்படம் · JPG அல்லது PNG.';
+
+  @override
+  String get stepIdHint =>
+      'ஏதேனும் ஒன்று: PAN, வாக்காளர் அட்டை அல்லது ஓட்டுநர் உரிமம் · 1–3 கோப்புகள் (முன், பின்).';
+
+  @override
+  String get stepRoleHint => 'உங்கள் கணக்கு விவரங்கள். * குறியிட்டவை கட்டாயம்.';
+
+  @override
+  String get stepLicenceHint =>
+      'ஓட்டுநர் உரிமம், முன் மற்றும் பின் · 1–3 கோப்புகள் · உரிம எண் மற்றும் செல்லுபடி மாதம்.';
+
+  @override
+  String get stepCertHint => 'பதிவுச் சான்றிதழ் · 1–3 கோப்புகள்.';
+
+  @override
+  String get fileRules => 'JPG, PNG அல்லது PDF · ஒவ்வொன்றும் அதிகபட்சம் 10 MB';
+
+  @override
+  String get optionalDocsTitle => 'மற்ற ஆவணங்கள்';
+
+  @override
+  String get optionalDocsHint =>
+      'சரிபார்ப்புக்குத் தேவையில்லை. GST சான்றிதழ் இருந்தால் சேர்க்கலாம்.';
+
+  @override
+  String get reviewAndSubmit => 'சரிபார்த்து சமர்ப்பி';
+
+  @override
+  String get completeStepsToSubmit =>
+      'சரிபார்த்து சமர்ப்பிக்க எல்லா கட்டாய படிகளையும் முடிக்கவும்.';
+
+  @override
+  String get verifyReviewTitle => 'உங்கள் விவரங்களைச் சரிபார்க்கவும்';
+
+  @override
+  String get reviewIntro =>
+      'எங்கள் குழு இந்த விவரங்களை உங்கள் ஆவணங்களுடன் சரிபார்க்கும். எல்லாம் சரியா என்று பார்த்து சமர்ப்பிக்கவும்.';
+
+  @override
+  String get confirmDetailsCorrect =>
+      'இந்த விவரங்களும் ஆவணங்களும் சரியானவை என உறுதிப்படுத்துகிறேன்';
+
+  @override
+  String get submittedForVerification =>
+      'சரிபார்ப்புக்குச் சமர்ப்பிக்கப்பட்டது';
+
+  @override
+  String get whatToUpload => 'என்ன பதிவேற்ற வேண்டும்';
+
+  @override
+  String filesCount(int count, int max) {
+    return '$max இல் $count கோப்புகள்';
+  }
+
+  @override
+  String maxFilesReached(int max) {
+    return 'அதிகபட்சம் $max கோப்பு(கள்) இணைக்கலாம்';
+  }
+
+  @override
+  String get addFile => 'கோப்பைச் சேர்';
+
+  @override
+  String get uploadedDocument => 'பதிவேற்றிய ஆவணம்';
+
+  @override
+  String get editToChange => 'இந்த ஆவணத்தை மாற்ற திருத்து என்பதைத் தட்டவும்.';
+
+  @override
+  String get replaceFilesHint =>
+      'பழைய கோப்பை நீக்கி புதியதைச் சேர்த்து சேமிக்கவும்.';
+
+  @override
+  String get savedFile => 'சேமித்த கோப்பு';
+
+  @override
+  String get noValue => 'கொடுக்கப்படவில்லை';
+
+  @override
+  String get addTruckDriver => 'லாரி / ஓட்டுநர் சேர்';
+
+  @override
+  String get workedWithBefore => 'முன்பு வேலை செய்தவர்கள்';
+
+  @override
+  String get findKnownDriver => 'தெரிந்த ஓட்டுநரைத் தேடு';
+
+  @override
+  String get findKnownDriverHint =>
+      'முழு லாரி எண் (எ.கா. TN57AB1234) அல்லது ஓட்டுநரின் 10 இலக்க மொபைல் எண்ணை உள்ளிடவும். சரிபார்க்கப்பட்ட ஓட்டுநர்கள் மட்டும் காட்டப்படுவர்.';
+
+  @override
+  String get truckOrMobile => 'லாரி எண் அல்லது ஓட்டுநர் மொபைல்';
+
+  @override
+  String get noKnownDriverFound =>
+      'சரிபார்க்கப்பட்ட ஓட்டுநர் இல்லை. எண்ணைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get addAction => 'சேர்';
+
+  @override
+  String welcomeLpTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeLpBody =>
+      'டிரானிக்ஸ் உங்கள் சரக்குக்குச் சரிபார்க்கப்பட்ட லாரிகளைக் கண்டறிந்து, டெலிவரி வரை ஒவ்வொரு பயணத்தையும் பின்தொடர உதவுகிறது.';
+
+  @override
+  String get welcomeLp1 =>
+      'சரக்கைப் பதிவிட்டு அருகிலுள்ள சரிபார்க்கப்பட்ட ஓட்டுநர்களுடன் இணையுங்கள்';
+
+  @override
+  String get welcomeLp2 =>
+      'லாரியை நேரலையில் கண்காணித்து பெறுநருடன் டெலிவரி OTP பகிருங்கள்';
+
+  @override
+  String get welcomeLp3 =>
+      'விருப்பமான லாரிகளை விருப்பப் பட்டியலில் வைத்திருங்கள்';
+
+  @override
+  String welcomeFnTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeFnBody =>
+      'உங்கள் விவசாயிகளின் விளைபொருட்களைச் சரிபார்க்கப்பட்ட லாரிகளில் அனுப்பி, ஒவ்வொரு விவசாயிக்கும் தகவல் தெரிவியுங்கள்.';
+
+  @override
+  String get welcomeFn1 =>
+      'உங்கள் விவசாயிகளை ஒருமுறை சேர்த்து அவர்களுக்காகச் சரக்கைப் பதிவிடுங்கள்';
+
+  @override
+  String get welcomeFn2 =>
+      'விவசாயிகளுக்கு பிக்அப் OTP மற்றும் கண்காணிப்பு இணைப்பு SMS-ல் வரும்';
+
+  @override
+  String get welcomeFn3 => 'டெலிவரி வரை ஒவ்வொரு பயணத்தையும் கண்காணியுங்கள்';
+
+  @override
+  String welcomeDriverTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeDriverBody =>
+      'உங்கள் அருகிலுள்ள சரக்குகளைக் கண்டறிந்து, உங்கள் லாரிக்கு ஏற்றதை ஏற்று, ஒவ்வொரு பயணத்துக்கும் பணம் பெறுங்கள்.';
+
+  @override
+  String get welcomeDriver1 => 'பயண பரிந்துரைகளைப் பெற பணியில் இருங்கள்';
+
+  @override
+  String get welcomeDriver2 =>
+      'பிக்அப் மற்றும் டெலிவரியில் OTP பயன்படுத்துங்கள்';
+
+  @override
+  String get welcomeDriver3 =>
+      'உங்கள் உரிமம் மற்றும் லாரி ஆவணங்களைச் செல்லுபடியாக வைத்திருங்கள்';
+
+  @override
+  String welcomeOrgTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeOrgBody =>
+      'உங்கள் வாகனக் குழுவை டிரானிக்ஸில் இயக்குங்கள்: உங்கள் லாரிகளுக்கும் ஓட்டுநர்களுக்கும் சரக்குகள் கிடைக்கும், ஒவ்வொரு பயணமும் உங்களுக்குத் தெரியும்.';
+
+  @override
+  String get welcomeOrg1 => 'லாரிகளைச் சேர்த்து ஓட்டுநர்களை அழையுங்கள்';
+
+  @override
+  String get welcomeOrg2 => 'ஒவ்வொரு ஓட்டுநருக்கும் ஒரு லாரியை ஒதுக்குங்கள்';
+
+  @override
+  String get welcomeOrg3 =>
+      'பயணங்களையும் வருமானத்தையும் ஒரே இடத்தில் பாருங்கள்';
+
+  @override
+  String welcomeReceiverTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeReceiverBody =>
+      'உங்களுக்கு வரும் சரக்குகளைப் பாருங்கள், எப்போது வரும் என்று அறிந்து டெலிவரியை உறுதிப்படுத்துங்கள்.';
+
+  @override
+  String get welcomeReceiver1 => 'வரும் சரக்குகளை நேரலையில் கண்காணியுங்கள்';
+
+  @override
+  String get welcomeReceiver2 =>
+      'சரக்கு உங்களிடம் வந்ததும் மட்டும் டெலிவரி OTP கொடுங்கள்';
+
+  @override
+  String get welcomeReceiver3 =>
+      'சரக்கின் நிலையைப் புகைப்படங்களுடன் தெரிவியுங்கள்';
 }

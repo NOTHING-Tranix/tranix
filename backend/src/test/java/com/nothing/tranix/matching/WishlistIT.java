@@ -116,7 +116,21 @@ class WishlistIT {
                 .andExpect(jsonPath("$[0].truckId").value(truck.toString())).andExpect(jsonPath("$[0].tripsTogether").value(1));
 
         TestApi.Session stranger = trips.driverAt(area()[0], 70);
+        // D-39: an unverified driver can't be found or added ...
+        jdbc.update("update identity_user set verification_status = 'NOT_SUBMITTED' where id = ?", stranger.userId());
         api.send("/api/v1/wishlist", Map.of("targetType", "TRUCK", "truckId", truckOf(stranger)), s).andExpect(status().isForbidden());
+        api.get("/api/v1/wishlist/truck-search?q=" + stranger.mobile(), s).andExpect(jsonPath("$", hasSize(0)));
+        // ... a verified known driver is found by mobile or exact truck number (no mobile in the result) and can be added
+        jdbc.update("update identity_user set verification_status = 'VERIFIED' where id = ?", stranger.userId());
+        String strangerTruck = truckOf(stranger).toString();
+        String number = JsonPath.read(api.body(api.get("/api/v1/wishlist/truck-search?q=" + stranger.mobile(), s)
+                .andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].truckId").value(strangerTruck))
+                .andExpect(jsonPath("$[0].inList").value(false)).andExpect(jsonPath("$[0].mobile").doesNotExist())), "$[0].truckNumber");
+        api.get("/api/v1/wishlist/truck-search?q=" + number.toLowerCase(), s).andExpect(jsonPath("$[0].truckId").value(strangerTruck));
+        api.get("/api/v1/wishlist/truck-search?q=TN", s).andExpect(jsonPath("$", hasSize(0)));
+        String known = JsonPath.read(api.body(api.send("/api/v1/wishlist", Map.of("targetType", "TRUCK", "truckId", strangerTruck), s)
+                .andExpect(status().isOk())), "$.id");
+        api.delete("/api/v1/wishlist/" + known, s).andExpect(status().isNoContent());
         String id = JsonPath.read(api.body(api.send("/api/v1/wishlist", Map.of("targetType", "TRUCK", "truckId", truck, "note", "good"), s)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.truckNumber").exists())
                 .andExpect(jsonPath("$.tripsTogether").value(1)).andExpect(jsonPath("$.available").value(true))), "$.id");

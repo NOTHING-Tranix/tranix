@@ -15,6 +15,7 @@ abstract final class Routes {
   static const profileDocument = '/profile/document';
   static const profileMobile = '/profile/mobile';
   static const verification = '/verification';
+  static const verificationReview = '/verification/review';
   static const wallet = '/wallet';
   static const trustScore = '/trust-score';
   static const wishlist = '/wishlist';

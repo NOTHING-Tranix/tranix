@@ -1701,4 +1701,245 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pressBackAgainToExit => 'बाहर निकलने के लिए फिर से बैक दबाएँ';
+
+  @override
+  String get actionEdit => 'बदलें';
+
+  @override
+  String get actionStart => 'शुरू करें';
+
+  @override
+  String get actionRemove => 'हटाएँ';
+
+  @override
+  String get actionView => 'देखें';
+
+  @override
+  String get requiredTag => 'ज़रूरी';
+
+  @override
+  String get optionalTag => 'वैकल्पिक';
+
+  @override
+  String get requiredLegend => '* वाले फ़ील्ड ज़रूरी हैं';
+
+  @override
+  String get stepDone => 'पूरा · 100%';
+
+  @override
+  String get stepNotDone => 'बाकी · 0%';
+
+  @override
+  String get verifyStepsTitle => 'सत्यापन के चरण';
+
+  @override
+  String overallProgress(int percent) {
+    return 'प्रोफ़ाइल $percent% पूरी';
+  }
+
+  @override
+  String stepsLeft(int count) {
+    return '$count ज़रूरी चरण बाकी';
+  }
+
+  @override
+  String get stepBasicsTitle => 'नाम और पता';
+
+  @override
+  String get stepBasicsHint => 'आपका पूरा नाम और पिन कोड के साथ पता।';
+
+  @override
+  String get stepPhotoHint => 'आपके चेहरे की 1 साफ़ फ़ोटो · JPG या PNG।';
+
+  @override
+  String get stepIdHint =>
+      'कोई एक: पैन कार्ड, वोटर आईडी या ड्राइविंग लाइसेंस · 1–3 फ़ाइलें (आगे और पीछे)।';
+
+  @override
+  String get stepRoleHint => 'आपके खाते का विवरण। * वाले फ़ील्ड ज़रूरी हैं।';
+
+  @override
+  String get stepLicenceHint =>
+      'ड्राइविंग लाइसेंस, आगे और पीछे · 1–3 फ़ाइलें · लाइसेंस नंबर और वैधता का महीना।';
+
+  @override
+  String get stepCertHint => 'पंजीकरण प्रमाणपत्र · 1–3 फ़ाइलें।';
+
+  @override
+  String get fileRules => 'JPG, PNG या PDF · हर फ़ाइल अधिकतम 10 MB';
+
+  @override
+  String get optionalDocsTitle => 'अन्य दस्तावेज़';
+
+  @override
+  String get optionalDocsHint =>
+      'सत्यापन के लिए ज़रूरी नहीं। GST प्रमाणपत्र हो तो जोड़ सकते हैं।';
+
+  @override
+  String get reviewAndSubmit => 'जाँचें और जमा करें';
+
+  @override
+  String get completeStepsToSubmit =>
+      'जाँचने और जमा करने के लिए सभी ज़रूरी चरण पूरे करें।';
+
+  @override
+  String get verifyReviewTitle => 'अपना विवरण जाँचें';
+
+  @override
+  String get reviewIntro =>
+      'हमारी टीम इन विवरणों को आपके दस्तावेज़ों से मिलाती है। सब सही है, यह देखकर जमा करें।';
+
+  @override
+  String get confirmDetailsCorrect =>
+      'मैं पुष्टि करता/करती हूँ कि ये विवरण और दस्तावेज़ सही हैं';
+
+  @override
+  String get submittedForVerification => 'सत्यापन के लिए जमा किया गया';
+
+  @override
+  String get whatToUpload => 'क्या अपलोड करें';
+
+  @override
+  String filesCount(int count, int max) {
+    return '$max में से $count फ़ाइलें';
+  }
+
+  @override
+  String maxFilesReached(int max) {
+    return 'आप अधिकतम $max फ़ाइल जोड़ सकते हैं';
+  }
+
+  @override
+  String get addFile => 'फ़ाइल जोड़ें';
+
+  @override
+  String get uploadedDocument => 'अपलोड किया गया दस्तावेज़';
+
+  @override
+  String get editToChange => 'इस दस्तावेज़ को बदलने के लिए बदलें दबाएँ।';
+
+  @override
+  String get replaceFilesHint => 'पुरानी फ़ाइल हटाएँ, नई जोड़ें, फिर सेव करें।';
+
+  @override
+  String get savedFile => 'सेव की गई फ़ाइल';
+
+  @override
+  String get noValue => 'नहीं दिया';
+
+  @override
+  String get addTruckDriver => 'ट्रक / ड्राइवर जोड़ें';
+
+  @override
+  String get workedWithBefore => 'पहले साथ काम किया';
+
+  @override
+  String get findKnownDriver => 'जाने-पहचाने ड्राइवर को खोजें';
+
+  @override
+  String get findKnownDriverHint =>
+      'पूरा ट्रक नंबर (जैसे TN57AB1234) या ड्राइवर का 10 अंकों का मोबाइल डालें। केवल सत्यापित ड्राइवर दिखेंगे।';
+
+  @override
+  String get truckOrMobile => 'ट्रक नंबर या ड्राइवर मोबाइल';
+
+  @override
+  String get noKnownDriverFound =>
+      'कोई सत्यापित ड्राइवर नहीं मिला। नंबर जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get addAction => 'जोड़ें';
+
+  @override
+  String welcomeLpTitle(String name) {
+    return 'स्वागत है, $name';
+  }
+
+  @override
+  String get welcomeLpBody =>
+      'ट्रानिक्स आपके माल के लिए सत्यापित ट्रक ढूँढता है और डिलीवरी तक हर ट्रिप पर नज़र रखने देता है।';
+
+  @override
+  String get welcomeLp1 => 'लोड पोस्ट करें और पास के सत्यापित ड्राइवर पाएँ';
+
+  @override
+  String get welcomeLp2 =>
+      'ट्रक को लाइव ट्रैक करें और रिसीवर को डिलीवरी OTP दें';
+
+  @override
+  String get welcomeLp3 => 'पसंदीदा ट्रक विश लिस्ट में रखें';
+
+  @override
+  String welcomeFnTitle(String name) {
+    return 'स्वागत है, $name';
+  }
+
+  @override
+  String get welcomeFnBody =>
+      'अपने किसानों की उपज सत्यापित ट्रकों से भेजें और हर किसान को जानकारी देते रहें।';
+
+  @override
+  String get welcomeFn1 =>
+      'अपने किसान एक बार जोड़ें और उनके लिए लोड पोस्ट करें';
+
+  @override
+  String get welcomeFn2 =>
+      'किसानों को पिकअप OTP और ट्रैकिंग लिंक SMS से मिलता है';
+
+  @override
+  String get welcomeFn3 => 'डिलीवरी तक हर ट्रिप ट्रैक करें';
+
+  @override
+  String welcomeDriverTitle(String name) {
+    return 'स्वागत है, $name';
+  }
+
+  @override
+  String get welcomeDriverBody =>
+      'पास के लोड खोजें, अपने ट्रक के लायक लोड स्वीकार करें और हर ट्रिप का भुगतान पाएँ।';
+
+  @override
+  String get welcomeDriver1 => 'ट्रिप सुझाव पाने के लिए ड्यूटी पर आएँ';
+
+  @override
+  String get welcomeDriver2 => 'पिकअप और डिलीवरी पर OTP इस्तेमाल करें';
+
+  @override
+  String get welcomeDriver3 => 'अपना लाइसेंस और ट्रक दस्तावेज़ वैध रखें';
+
+  @override
+  String welcomeOrgTitle(String name) {
+    return 'स्वागत है, $name';
+  }
+
+  @override
+  String get welcomeOrgBody =>
+      'अपना बेड़ा ट्रानिक्स पर चलाएँ: आपके ट्रक और ड्राइवरों को लोड मिलते हैं और आप हर ट्रिप देखते हैं।';
+
+  @override
+  String get welcomeOrg1 => 'ट्रक जोड़ें और ड्राइवरों को आमंत्रित करें';
+
+  @override
+  String get welcomeOrg2 => 'हर ड्राइवर को एक ट्रक दें';
+
+  @override
+  String get welcomeOrg3 => 'ट्रिप और कमाई एक जगह देखें';
+
+  @override
+  String welcomeReceiverTitle(String name) {
+    return 'स्वागत है, $name';
+  }
+
+  @override
+  String get welcomeReceiverBody =>
+      'आपके पास आ रहा माल देखें, कब पहुँचेगा जानें और डिलीवरी की पुष्टि करें।';
+
+  @override
+  String get welcomeReceiver1 => 'आने वाले लोड लाइव ट्रैक करें';
+
+  @override
+  String get welcomeReceiver2 => 'माल पहुँचने पर ही डिलीवरी OTP दें';
+
+  @override
+  String get welcomeReceiver3 => 'फ़ोटो के साथ माल की हालत बताएँ';
 }

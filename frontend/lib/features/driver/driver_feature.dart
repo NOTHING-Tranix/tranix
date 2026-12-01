@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../shared_shell/welcome_banner.dart';
 import '../../core/refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,6 +136,7 @@ class DriverHomeScreen extends ConsumerWidget {
           data: (h) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              const ModuleWelcomeBanner(),
               for (final inv in invitations) InvitationCard(invitation: inv),
               const HomeNotificationCards(),
               _DutyTile(onDuty: h.onDuty),
@@ -431,13 +433,13 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
                     controller: _number,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: Inputs.text(FieldLimits.truckNumber),
-                    decoration: InputDecoration(labelText: l.truckNumber, errorText: _error?.fieldError('number')),
+                    decoration: InputDecoration(labelText: '${l.truckNumber} *', errorText: _error?.fieldError('number')),
                     validator: (v) => v == null || v.trim().length < 6 ? l.fieldRequired : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<VehicleType>(
                     initialValue: _type,
-                    decoration: InputDecoration(labelText: l.vehicleType, errorText: _error?.fieldError('vehicleType')),
+                    decoration: InputDecoration(labelText: '${l.vehicleType} *', errorText: _error?.fieldError('vehicleType')),
                     items: [
                       for (final v in VehicleType.values.where((v) => v != VehicleType.unknown && v != VehicleType.any))
                         DropdownMenuItem(value: v, child: Text(vehicleLabel(l, v))),
@@ -450,7 +452,7 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
                     controller: _capacity,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: Inputs.decimal(),
-                    decoration: InputDecoration(labelText: l.capacityTonnes, errorText: _error?.fieldError('capacityTonnes')),
+                    decoration: InputDecoration(labelText: '${l.capacityTonnes} *', errorText: _error?.fieldError('capacityTonnes')),
                     validator: (v) => (num.tryParse(v ?? '') ?? 0) > 0 ? null : l.fieldRequired,
                   ),
                   if (_error != null && _error!.fields.isEmpty)

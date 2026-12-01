@@ -322,7 +322,7 @@ class _FarmerFormState extends ConsumerState<_FarmerForm> {
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 inputFormatters: Inputs.text(FieldLimits.name),
-                decoration: InputDecoration(labelText: l.nameLabel, errorText: fe('name')),
+                decoration: InputDecoration(labelText: '${l.nameLabel} *', errorText: fe('name')),
                 validator: (v) => Validators.name(v) ? null : l.nameInvalid,
               ),
               TextFormField(
@@ -331,7 +331,7 @@ class _FarmerFormState extends ConsumerState<_FarmerForm> {
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: l.mobileLabel, prefixText: '+91 ', counterText: '', errorText: fe('mobile')),
+                decoration: InputDecoration(labelText: '${l.mobileLabel} *', prefixText: '+91 ', counterText: '', errorText: fe('mobile')),
                 validator: (v) => Validators.mobile(v) ? null : l.mobileInvalid,
               ),
               TextFormField(
@@ -339,7 +339,7 @@ class _FarmerFormState extends ConsumerState<_FarmerForm> {
                 controller: _village,
                 textCapitalization: TextCapitalization.words,
                 inputFormatters: Inputs.text(FieldLimits.place),
-                decoration: InputDecoration(labelText: l.village, errorText: fe('village')),
+                decoration: InputDecoration(labelText: '${l.village} *', errorText: fe('village')),
                 validator: (v) => v == null || v.trim().isEmpty ? l.fieldRequired : null,
               ),
               TextFormField(

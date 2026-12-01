@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../shared_shell/welcome_banner.dart';
 import '../../core/refresh.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -133,6 +134,7 @@ class OrgDashboardScreen extends ConsumerWidget {
           return AppRefreshIndicator(
             onRefresh: () async => ref.invalidate(orgDashboardProvider),
             child: ListView(padding: const EdgeInsets.all(16), children: [
+              const ModuleWelcomeBanner(),
               const HomeNotificationCards(),
               Card(
                 child: ListTile(
@@ -275,12 +277,12 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
               controller: _number,
               textCapitalization: TextCapitalization.characters,
               inputFormatters: Inputs.text(FieldLimits.truckNumber),
-              decoration: InputDecoration(labelText: l.truckNumber, errorText: _error?.fieldError('number')),
+              decoration: InputDecoration(labelText: '${l.truckNumber} *', errorText: _error?.fieldError('number')),
               validator: (v) => v == null || v.trim().length < 6 ? l.fieldRequired : null,
             ),
             DropdownButtonFormField<VehicleType>(
               initialValue: _type,
-              decoration: InputDecoration(labelText: l.vehicleType),
+              decoration: InputDecoration(labelText: '${l.vehicleType} *'),
               items: [
                 for (final v in VehicleType.values.where((v) => v != VehicleType.unknown && v != VehicleType.any))
                   DropdownMenuItem(value: v, child: Text(vehicleLabel(l, v))),
@@ -292,7 +294,7 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
               controller: _capacity,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: Inputs.decimal(),
-              decoration: InputDecoration(labelText: l.capacityTonnes, errorText: _error?.fieldError('capacityTonnes')),
+              decoration: InputDecoration(labelText: '${l.capacityTonnes} *', errorText: _error?.fieldError('capacityTonnes')),
               validator: (v) => (num.tryParse(v ?? '') ?? 0) > 0 ? null : l.fieldRequired,
             ),
             if (_error != null && _error!.fields.isEmpty)
@@ -468,7 +470,7 @@ class OrgDriversScreen extends ConsumerWidget {
             TextFormField(
               key: const Key('inv-name'),
               inputFormatters: Inputs.text(FieldLimits.name),
-              decoration: InputDecoration(labelText: l.nameLabel),
+              decoration: InputDecoration(labelText: '${l.nameLabel} *'),
               onChanged: (v) => name = v,
               validator: (v) => Validators.name(v) ? null : l.nameInvalid,
             ),
@@ -477,7 +479,7 @@ class OrgDriversScreen extends ConsumerWidget {
               keyboardType: TextInputType.phone,
               maxLength: 10,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l.mobileLabel, prefixText: '+91 ', counterText: ''),
+              decoration: InputDecoration(labelText: '${l.mobileLabel} *', prefixText: '+91 ', counterText: ''),
               onChanged: (v) => mobile = v,
               validator: (v) => Validators.mobile(v) ? null : l.mobileInvalid,
             ),

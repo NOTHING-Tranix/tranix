@@ -216,3 +216,7 @@ The app team needs endpoints in this order: **Phase 1 → 2 → 3 → 4** unbloc
 - [x] **B-1621** Admin queue also lists VERIFIED users with a re-uploaded (PENDING) document; the account stays VERIFIED. (2026-11-30)
 - [x] **B-1622** Driving-licence document number checked with the driver-profile format (e.g. TN01 20150001234) → 400 "Invalid licence number". (2026-11-30)
 - [x] **B-1623** Driver history groups trips by the month they were delivered/cancelled, not the planned pickup date. (2026-11-30)
+
+## Phase 17 — User feedback round (2026-12-01)
+- [x] **B-1701** `POST /auth/otp/send` checks the account first: SIGN_IN unknown → 404 ACCOUNT_NOT_FOUND, SIGN_UP registered → 409 MOBILE_IN_USE, no SMS (D-38). (2026-12-01)
+- [x] **B-1702** `GET /wishlist/truck-search?q=` (exact truck number or driver mobile, verified owners only, no mobile returned); `POST /wishlist` accepts verified trucks (D-39). (2026-12-01)
