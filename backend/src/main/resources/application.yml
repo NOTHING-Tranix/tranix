@@ -67,6 +67,8 @@ tranix:
     secret: ${JWT_SECRET:}
     access-ttl: 15m
     refresh-ttl: 30d
+    # D-40: the same refresh token sent again this soon after its rotation (two requests at once) still works
+    refresh-reuse-grace: 60s
   files:
     storage-dir: ${FILES_DIR:./data/files}
     # Secret for signed, short-lived file view URLs.

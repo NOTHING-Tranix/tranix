@@ -55,7 +55,7 @@ public class ProblemAuthenticationHandlers implements AuthenticationEntryPoint, 
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         Map<String, Object> body = Map.of(
-                "type", "about:blank",
+                "type", com.nothing.tranix.shared.error.Problems.typeOf(code.name()),
                 "title", code.title(),
                 "status", code.status().value(),
                 "code", code.name(),

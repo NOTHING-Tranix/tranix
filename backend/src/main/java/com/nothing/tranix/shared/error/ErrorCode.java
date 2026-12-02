@@ -14,6 +14,7 @@ public enum ErrorCode {
     OTP_EXPIRED(HttpStatus.BAD_REQUEST, "OTP expired"),
     OTP_LOCKED(HttpStatus.TOO_MANY_REQUESTS, "Too many wrong OTPs"),
     MOBILE_IN_USE(HttpStatus.CONFLICT, "Mobile number already registered"),
+    MOBILE_NOT_REGISTERED(HttpStatus.NOT_FOUND, "Mobile number not registered"),
     INSUFFICIENT_BALANCE(HttpStatus.CONFLICT, "Insufficient wallet balance"),
     LOAD_TAKEN(HttpStatus.CONFLICT, "Taken by another driver"),
     INVALID_STATE(HttpStatus.CONFLICT, "Action not allowed in current status"),

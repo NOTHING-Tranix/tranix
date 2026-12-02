@@ -80,8 +80,10 @@ public class IdentityService {
     public void sendOtp(String mobile, OtpPurpose purpose) {
         switch (purpose) {
             case SIGN_UP -> otp.send(mobile, purpose, null, Language.en);
-            case SIGN_IN -> users.findByMobile(mobile)
-                    .ifPresent(u -> otp.send(mobile, purpose, u.getId(), u.getLanguage()));
+            case SIGN_IN -> { // D-38: say so instead of a silent 204
+                User u = users.findByMobile(mobile).orElseThrow(IdentityService::notRegistered);
+                otp.send(mobile, purpose, u.getId(), u.getLanguage());
+            }
             default -> throw ApiException.invalidField("purpose", "Use SIGN_UP or SIGN_IN");
         }
     }
@@ -103,10 +105,14 @@ public class IdentityService {
         return authResult(user, tokens.issue(user, deviceId));
     }
 
+    static ApiException notRegistered() {
+        return new ApiException(ErrorCode.MOBILE_NOT_REGISTERED, "This number is not registered. Sign up first.");
+    }
+
     @Transactional(noRollbackFor = ApiException.class)
     public AuthResult signIn(String mobile, String code, String deviceId) {
+        User user = users.findByMobile(mobile).orElseThrow(IdentityService::notRegistered); // D-38
         otp.verify(mobile, OtpPurpose.SIGN_IN, code);
-        User user = users.findByMobile(mobile).orElseThrow(() -> new ApiException(ErrorCode.OTP_INVALID));
         if (user.getRole() == Role.ADMIN && !adminMobiles.isEmpty() && !adminMobiles.contains(mobile)) {
             throw new ApiException(ErrorCode.FORBIDDEN, "This number is not allowed to sign in as admin");
         }

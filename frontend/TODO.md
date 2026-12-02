@@ -128,3 +128,4 @@ Markers: `[ ]` todo · `[~]` doing · `[x]` done · `[!]` blocked · `[-]` dropp
 ## Phase 12 — Test fixes (2026-11-27)
 - [ ] **A-1201** Profile menu: show the Wallet item only when `Me.walletBalanceInr` is not null (Receivers and Organization drivers have no wallet — B-1608).
 - [x] **A-1202** Driver location while on duty (D-37): `DutyLocationService` sends `PUT /driver/duty` about every 1 km (≥ 2 min apart); starts on duty, stops off duty / on a trip / on sign-out; explainer text covers duty; confirm sheet scrolls for long messages. (2026-11-30)
+- [ ] **A-1203** Show the new error `MOBILE_NOT_REGISTERED` (sign-in with a number that has no account, D-38) as "This number is not registered. Sign up first." with a Sign up button; the auth interceptor can rely on refresh being safe to call twice (D-40).
