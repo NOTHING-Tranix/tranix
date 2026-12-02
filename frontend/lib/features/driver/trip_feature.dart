@@ -17,6 +17,7 @@ import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
 import '../../core/router/routes.dart';
 import '../../core/settings_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/field_limits.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
@@ -119,6 +120,9 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
   Timer? _poll;
   bool _busy = false;
   bool _trackingAsked = false;
+
+  /// Delivery was just confirmed on this screen: offer the trip summary (History).
+  bool _justDelivered = false;
 
   @override
   void initState() {
@@ -248,7 +252,10 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
               rethrow;
             }
           }
-          if (purpose == OtpPurpose.delivery) await ref.read(tripLocationProvider).stop();
+          if (purpose == OtpPurpose.delivery) {
+            await ref.read(tripLocationProvider).stop();
+            if (mounted) setState(() => _justDelivered = true);
+          }
           _refresh();
         },
         onResend: () => api.resend(t.id, purpose),
@@ -370,52 +377,98 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
           value: trip,
           onRetry: _refresh,
           data: (t) {
-            if (t == null) return ListView(children: [EmptyState(icon: Icons.route_outlined, message: l.noActiveTrip)]);
+            if (t == null) {
+              return ListView(children: [
+                EmptyState(
+                  icon: _justDelivered ? Icons.check_circle_outline : Icons.route_outlined,
+                  message: _justDelivered ? l.tripDone : l.noActiveTrip,
+                  action: _justDelivered
+                      ? FilledButton(onPressed: () => context.go('${Routes.driver}/history'), child: Text(l.viewTripSummary))
+                      : OutlinedButton(onPressed: () => context.go('${Routes.driver}/suggestions'), child: Text(l.viewSuggestions)),
+                ),
+              ]);
+            }
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _ensureTracking(t);
             });
-            final beforePickup = t.status == LoadStatus.waitingForPickup || t.status == LoadStatus.amountNegotiation;
+            final beforePickup = t.status == LoadStatus.accepted ||
+                t.status == LoadStatus.waitingForPickup ||
+                t.status == LoadStatus.amountNegotiation;
             final pending = t.revisions.any((r) => r.status == RevisionStatus.pending);
+            // The server only moves a trip through "reached" and the two OTP steps.
             final stepLabel = switch (t.status) {
               LoadStatus.waitingForPickup || LoadStatus.amountNegotiation => l.stepReachedPickup,
-              LoadStatus.locationReached => l.stepEnterPickupOtp,
+              LoadStatus.locationReached => l.confirmLoading,
               LoadStatus.traveling => l.stepReachedDrop,
-              LoadStatus.arrivedDestination => l.stepEnterDeliveryOtp,
+              LoadStatus.arrivedDestination => l.confirmDeliveryDone,
               _ => null,
             };
-            final next = t.status == LoadStatus.traveling || t.status == LoadStatus.arrivedDestination ? t.drop : t.pickup;
+            final toDrop = t.status == LoadStatus.pickedUp ||
+                t.status == LoadStatus.traveling ||
+                t.status == LoadStatus.arrivedDestination;
+            final next = toDrop ? t.drop : t.pickup;
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: pagePadding(context),
               children: [
-                Row(children: [
-                  Expanded(child: Text(t.code, style: Theme.of(context).textTheme.headlineSmall)),
-                  StatusChip.load(context, t.status),
-                ]),
-                MoneyText(t.agreedAmountInr, large: true),
-                Text('${t.goodsType} · ${t.quantity} ${unitLabel(l, t.quantityUnit)} · ${Fmt.tonnes(t.weightTonnes)}'),
-                if (t.deliveryEta != null) Text('${l.deliveryEstimate}: ${Fmt.dateTime(t.deliveryEta!)}'),
-                const SizedBox(height: 8),
-                _PlaceTile(icon: Icons.trip_origin, title: l.pickupAt, place: t.pickup, person: t.senderName,
-                    mobile: t.senderMobile, callLabel: l.callSender, when: Fmt.dateTime(t.pickupWindowStart)),
-                _PlaceTile(icon: Icons.location_on, title: l.dropAt, place: t.drop, person: t.receiverName,
-                    mobile: t.receiverMobile, callLabel: l.callReceiver),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(onPressed: () => openNavigation(next), icon: const Icon(Icons.navigation), label: Text(l.navigate)),
-                MapLayers(center: GeoPoint(lat: next.lat, lng: next.lng)),
-                const SizedBox(height: 16),
+                AppCard(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    CardHeader(t.code, badge: StatusChip.load(context, t.status)),
+                    const SizedBox(height: Gap.sm),
+                    Text(l.agreedPayment, style: Theme.of(context).textTheme.bodySmall),
+                    MoneyText(t.agreedAmountInr, large: true),
+                    if (t.deliveryEta != null) ...[
+                      const SizedBox(height: Gap.sm),
+                      Text(l.deliveryEstimate, style: Theme.of(context).textTheme.bodySmall),
+                      Text(Fmt.dateTime(t.deliveryEta!), style: Theme.of(context).textTheme.titleLarge),
+                    ],
+                  ]),
+                ),
+                // One primary action, near the top where a driver sees it at once.
                 if (stepLabel != null)
-                  SizedBox(
-                    height: 64,
-                    child: PrimaryButton(key: const Key('step'), label: stepLabel, loading: _busy, onPressed: () => _step(t)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+                    child: SizedBox(
+                      height: 64,
+                      child: PrimaryButton(key: const Key('step'), label: stepLabel, loading: _busy, onPressed: () => _step(t)),
+                    ),
                   ),
+                if (t.status != LoadStatus.delivered)
+                  SizedBox(
+                    height: 56,
+                    child: OutlinedButton.icon(
+                      onPressed: () => openNavigation(next),
+                      icon: const Icon(Icons.navigation),
+                      label: Text(l.startNavigation),
+                    ),
+                  ),
+                SectionTitle(l.tripProgress),
+                _TripProgress(status: t.status),
+                SectionTitle(l.goodsLabel),
+                AppCard(
+                  child: Column(children: [
+                    _Field(l.goodsLabel, '${t.goodsType}${t.description == null ? '' : ' · ${t.description}'}'),
+                    _Field(l.quantityLabel, '${t.quantity} ${unitLabel(l, t.quantityUnit)}'),
+                    _Field(l.weightLabel, Fmt.tonnes(t.weightTonnes)),
+                  ]),
+                ),
+                _PlaceCard(icon: Icons.trip_origin, title: l.pickupAt, place: t.pickup, person: t.senderName,
+                    mobile: t.senderMobile, callLabel: l.callSender, when: Fmt.dateTime(t.pickupWindowStart)),
+                _PlaceCard(icon: Icons.location_on, title: l.dropAt, place: t.drop, person: t.receiverName,
+                    mobile: t.receiverMobile, callLabel: l.callReceiver),
+                SectionTitle(l.roadHelp),
+                MapLayers(center: GeoPoint(lat: next.lat, lng: next.lng)),
+                const SizedBox(height: Gap.lg),
                 if (beforePickup) ...[
-                  const SizedBox(height: 12),
                   OutlinedButton(
                     key: const Key('request-amount'),
                     onPressed: pending || t.revisionsUsed >= limit ? null : () => _requestAmount(t),
                     child: Text(pending ? l.amountPendingWait : '${l.requestAmount} (${l.amountUsed(t.revisionsUsed, limit)})'),
                   ),
-                  TextButton(onPressed: () => _cancel(t), child: Text(l.cancelTrip)),
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                    onPressed: () => _cancel(t),
+                    child: Text(l.cancelTrip),
+                  ),
                 ],
                 if (!beforePickup && t.status != LoadStatus.delivered)
                   TextButton(onPressed: () => context.push(Routes.support), child: Text(l.support)),
@@ -428,8 +481,76 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
   }
 }
 
-class _PlaceTile extends StatelessWidget {
-  const _PlaceTile({required this.icon, required this.title, required this.place, required this.person,
+/// The six stages of a trip; the current one is highlighted.
+class _TripProgress extends StatelessWidget {
+  const _TripProgress({required this.status});
+
+  final LoadStatus status;
+
+  static int stageOf(LoadStatus s) => switch (s) {
+        LoadStatus.locationReached => 1,
+        LoadStatus.pickedUp => 2,
+        LoadStatus.traveling => 3,
+        LoadStatus.arrivedDestination => 4,
+        LoadStatus.delivered => 5,
+        _ => 0,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final stages = [l.stageAccepted, l.stageAtPickup, l.stageLoaded, l.stageTransit, l.stageAtDrop, l.stageDone];
+    final current = stageOf(status);
+    return AppCard(
+      child: Column(children: [
+        for (var i = 0; i < stages.length; i++)
+          Semantics(
+            selected: i == current,
+            child: Container(
+              key: Key('stage-$i${i == current ? '-current' : ''}'),
+              decoration: BoxDecoration(
+                color: i == current ? theme.colorScheme.primaryContainer : null,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: 6),
+              child: Row(children: [
+                Icon(
+                  i < current ? Icons.check_circle : (i == current ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                  size: 20,
+                  color: i <= current ? theme.colorScheme.primary : theme.colorScheme.outline,
+                ),
+                const SizedBox(width: Gap.md),
+                Expanded(
+                  child: Text('${i + 1}. ${stages[i]}', style: TextStyle(fontWeight: i == current ? FontWeight.w700 : null)),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class _Field extends StatelessWidget {
+  const _Field(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 2, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+          Expanded(flex: 3, child: Text(value)),
+        ]),
+      );
+}
+
+/// Full address, contact name and a labelled call button.
+class _PlaceCard extends StatelessWidget {
+  const _PlaceCard({required this.icon, required this.title, required this.place, required this.person,
       required this.mobile, required this.callLabel, this.when});
 
   final IconData icon;
@@ -442,13 +563,23 @@ class _PlaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text('$title: ${place.address}'),
-        subtitle: Text([?place.landmark, person, ?when].join(' · ')),
-        trailing: IconButton(tooltip: callLabel, icon: const Icon(Icons.call), onPressed: () => launchUrl(Uri(scheme: 'tel', path: mobile))),
-      ),
+    return AppCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: Theme.of(context).textTheme.bodySmall),
+        InfoRow(icon, place.address),
+        if (place.landmark != null) InfoRow(Icons.flag_outlined, place.landmark!),
+        InfoRow(Icons.person_outline, person),
+        if (when != null) InfoRow(Icons.schedule, when!),
+        const SizedBox(height: Gap.sm),
+        Tooltip(
+          message: callLabel,
+          child: OutlinedButton.icon(
+            onPressed: () => launchUrl(Uri(scheme: 'tel', path: mobile)),
+            icon: const Icon(Icons.call),
+            label: Text(callLabel),
+          ),
+        ),
+      ]),
     );
   }
 }

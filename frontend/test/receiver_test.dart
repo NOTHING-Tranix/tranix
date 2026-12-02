@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tranix_app/app.dart';
@@ -24,9 +25,12 @@ void main() {
     expect(find.text('Incoming loads'), findsOneWidget);
     expect(find.text('TRX-000123'), findsOneWidget);
     expect(find.textContaining('Expected'), findsWidgets);
+    await tester.ensureVisible(find.text('TRX-000123'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('TRX-000123'));
     await tester.pumpAndSettle();
-    expect(find.text('Delivery receipt'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Shortage or damage'), 150, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Confirm Delivery'), findsWidgets);
     expect(find.text('Received in full'), findsOneWidget);
     expect(find.text('Shortage or damage'), findsOneWidget);
   });

@@ -46,7 +46,7 @@ Score, updated date, small trend line (`GET /trust-score`); event list (date, tr
 ### Home cards (all roles)
 Latest Tranix message and latest trip update from `GET /notifications/summary`.
 
-## 2. Load Provider (`/lp`) — bottom nav: Home · Tracking · History · Wish list · Profile (Wallet from the profile pop-up and home)
+## 2. Load Provider (`/lp`) — bottom nav: Home · Tracking · Load History · Wish list · Profile (Wallet from the profile pop-up and home)
 
 ### LP-01 Home · `/lp`
 Wallet balance, **Post a load**, ongoing load cards (status chip), Tranix message card, pending rating banner, verification banner if not verified.
@@ -77,7 +77,7 @@ List of entries: truck number + vehicle type + capacity + driver name (truck), o
 ### LP-06 Payment (inside load detail)
 If freight paid by me: **Mark as paid** (amount, mode, reference) → `POST /loads/{id}/payment/mark-paid`. Shows driver confirmation or dispute.
 
-## 3. Farmer Network (`/fn`) — bottom nav: Home · Farmers · Tracking · History · Profile
+## 3. Farmer Network (`/fn`) — bottom nav: Home · Farmers · Tracking · Load History · Wish list (Profile from the avatar, D-40)
 Same as Load Provider (including Wish list LP-07, reached from Home and Profile) plus:
 
 ### FN-01 Registration · `/fn/registration`
@@ -136,7 +136,7 @@ Allocate: select verified unallocated driver → select verified available truck
 ### OR-05 Trips · `/org/trips`
 Toggle By driver / By truck, filters (date, status), list → load detail (read-only, live location). Export CSV (download via browser link).
 
-## 6. Receiver (`/receiver`, registered) — bottom nav: Loads · History · Notifications · Profile
+## 6. Receiver (`/receiver`, registered) — bottom nav: Incoming Loads · Load History · Notifications (unread badge) · Profile
 
 ### RC-01 Incoming loads · `/receiver`
 Cards with status and ETA (`GET /receiver/loads?scope=ONGOING`).

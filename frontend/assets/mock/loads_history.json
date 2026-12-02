@@ -1,0 +1,37 @@
+{
+ "items": [
+  {
+   "id": "a1b2c3d4-0000-4000-8000-000000000126",
+   "code": "TRX-000126",
+   "status": "DELIVERED",
+   "goodsType": "Vegetables",
+   "description": "Tomatoes, fresh",
+   "quantity": 120,
+   "quantityUnit": "CRATES",
+   "pickupArea": "Oddanchatram, Dindigul",
+   "dropArea": "Koyambedu, Chennai",
+   "pickupWindowStart": "2026-11-21T03:30:00Z",
+   "agreedAmountInr": 18500,
+   "paymentStatus": "CONFIRMED",
+   "postedForFarmerName": null
+  },
+  {
+   "id": "a1b2c3d4-0000-4000-8000-000000000127",
+   "code": "TRX-000127",
+   "status": "CANCELLED",
+   "goodsType": "Fruits",
+   "description": "Bananas",
+   "quantity": 300,
+   "quantityUnit": "BOXES",
+   "pickupArea": "Theni",
+   "dropArea": "Coimbatore",
+   "pickupWindowStart": "2026-11-23T02:00:00Z",
+   "agreedAmountInr": 9000,
+   "paymentStatus": null,
+   "postedForFarmerName": null
+  }
+ ],
+ "page": 0,
+ "size": 20,
+ "total": 2
+}

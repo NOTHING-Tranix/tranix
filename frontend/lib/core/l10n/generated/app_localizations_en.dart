@@ -123,13 +123,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navNotifications => 'Notifications';
 
   @override
-  String get loadStatusNotAccepted => 'Not accepted';
+  String get loadStatusNotAccepted => 'Not Accepted';
 
   @override
   String get loadStatusAccepted => 'Accepted';
 
   @override
-  String get loadStatusAmountNegotiation => 'Amount request';
+  String get loadStatusAmountNegotiation => 'Rate Negotiation Pending';
 
   @override
   String get loadStatusWaitingForPickup => 'Waiting for pickup';
@@ -138,10 +138,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadStatusLocationReached => 'Reached pickup';
 
   @override
-  String get loadStatusPickedUp => 'Picked up';
+  String get loadStatusPickedUp => 'Picked Up';
 
   @override
-  String get loadStatusTraveling => 'Traveling';
+  String get loadStatusTraveling => 'In Transit';
 
   @override
   String get loadStatusArrivedDestination => 'Arrived';
@@ -153,16 +153,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadStatusCancelled => 'Cancelled';
 
   @override
-  String get paymentStatusPending => 'Payment pending';
+  String get paymentStatusPending => 'Payment Pending';
 
   @override
-  String get paymentStatusPaid => 'Paid';
+  String get paymentStatusPaid => 'Marked as Paid';
 
   @override
-  String get paymentStatusConfirmed => 'Payment confirmed';
+  String get paymentStatusConfirmed => 'Payment Received';
 
   @override
-  String get paymentStatusDisputed => 'Disputed';
+  String get paymentStatusDisputed => 'Payment Disputed';
 
   @override
   String get statusUnknown => 'Unknown';
@@ -645,13 +645,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNotifications => 'No notifications';
 
   @override
-  String get latestTranixMessage => 'From Tranix';
+  String get latestTranixMessage => 'Tranix Announcements';
 
   @override
-  String get latestTripUpdate => 'Latest trip update';
+  String get latestTripUpdate => 'Recent Updates';
 
   @override
-  String get postLoad => 'Post a load';
+  String get postLoad => 'Post a Load';
 
   @override
   String get pickupSection => 'Pickup';
@@ -902,7 +902,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offDuty => 'Off duty';
 
   @override
-  String get goOnDutyHint => 'Go on duty to get trip suggestions';
+  String get goOnDutyHint =>
+      'You are currently unavailable for new trip suggestions. Go on duty to receive suitable trips.';
 
   @override
   String get myTruck => 'My truck';
@@ -971,16 +972,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invitations => 'Organization invitations';
 
   @override
-  String get sortNearest => 'Nearest';
+  String get sortNearest => 'Nearest pickup';
 
   @override
-  String get sortAmount => 'Amount';
+  String get sortAmount => 'Highest payment';
 
   @override
-  String get sortEarliest => 'Earliest';
+  String get sortEarliest => 'Earliest pickup';
 
   @override
-  String get acceptTrip => 'Accept';
+  String get acceptTrip => 'Accept trip';
 
   @override
   String get acceptConfirmTitle => 'Accept this trip?';
@@ -1018,7 +1019,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSuggestions =>
-      'No trips right now. New ones arrive every few minutes.';
+      'No trips available at the moment. New opportunities will appear here when suitable loads are available.';
 
   @override
   String get driverSection => 'Driver';
@@ -1045,7 +1046,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navigate => 'Navigate';
 
   @override
-  String get requestAmount => 'Request new amount';
+  String get requestAmount => 'Request fare revision';
 
   @override
   String amountUsed(int used, int limit) {
@@ -1223,7 +1224,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get referenceOptional => 'Reference (optional)';
 
   @override
-  String get confirmReceived => 'Confirm received';
+  String get confirmReceived => 'Confirm payment received';
 
   @override
   String get disputePayment => 'Dispute';
@@ -1245,13 +1246,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get agreedTotal => 'Agreed';
+  String get agreedTotal => 'Total agreed amount';
 
   @override
-  String get receivedTotal => 'Received';
+  String get receivedTotal => 'Amount received';
 
   @override
-  String get pendingTotal => 'Pending';
+  String get pendingTotal => 'Amount pending';
 
   @override
   String rateTitle(String name) {
@@ -1308,13 +1309,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evDriverCancelled => 'Driver cancelled';
 
   @override
-  String get myList => 'My list';
+  String get myList => 'Saved Trucks';
 
   @override
-  String get fromMyTrips => 'From my trips';
+  String get fromMyTrips => 'Previous Trips';
 
   @override
-  String get findOrganization => 'Find organization';
+  String get findOrganization => 'Find Transporters';
 
   @override
   String get searchOrgHint => 'Organization name or code';
@@ -1412,7 +1413,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchFarmers => 'Search by name, mobile or village';
 
   @override
-  String get postForFarmer => 'Post for a farmer';
+  String get postForFarmer => 'Create Request for a Farmer';
 
   @override
   String get chooseFarmer => 'Choose a farmer';
@@ -1445,7 +1446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notAllocated => 'Not allocated';
 
   @override
-  String get addOrgTruck => 'Add truck';
+  String get addOrgTruck => 'Register Truck';
 
   @override
   String get inviteDriver => 'Invite driver';
@@ -1454,7 +1455,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invitedLabel => 'Invited — waiting to join';
 
   @override
-  String get allocateAction => 'Allocate truck';
+  String get allocateAction => 'Assign Truck';
 
   @override
   String get pauseAction => 'Pause';
@@ -1530,10 +1531,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noIncomingLoads => 'No loads on the way to you.';
 
   @override
-  String get receiptTitle => 'Delivery receipt';
+  String get receiptTitle => 'Confirm Delivery';
 
   @override
-  String get receiptPhotos => 'Receipt photos (1 to 5)';
+  String get receiptPhotos =>
+      'Upload 1–5 photos of the received goods or delivery receipt.';
 
   @override
   String get conditionFull => 'Received in full';
@@ -1548,7 +1550,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remarksRequired => 'Describe the shortage or damage';
 
   @override
-  String get receiptSent => 'Receipt sent';
+  String get receiptSent => 'Delivery confirmation submitted successfully.';
 
   @override
   String expectedDelivery(String time) {
@@ -1913,7 +1915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeOrgBody =>
-      'Run your fleet on Tranix: your trucks and drivers get loads and you see every trip.';
+      'Manage your fleet, assign drivers and track transportation activities from one place.';
 
   @override
   String get welcomeOrg1 => 'Add trucks and invite your drivers';
@@ -1957,7 +1959,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTrips => 'Code, goods or place';
 
   @override
-  String get searchLoads => 'Code, goods or place';
+  String get searchLoads => 'Search by Load ID, commodity or location';
 
   @override
   String get noMatches => 'Nothing matches your search or filters';
@@ -2029,11 +2031,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountLabel => 'Amount';
 
   @override
-  String get navIncoming => 'Incoming';
+  String get navIncoming => 'Incoming Loads';
 
   @override
   String get incomingLoadsHint =>
-      'Goods on their way to you. Open a load to track it and confirm delivery.';
+      'View loads coming to you, track ongoing deliveries and confirm receipt.';
 
   @override
   String get filterAwaitingPickup => 'Before pickup';
@@ -2051,19 +2053,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortEtaSoonest => 'Arriving first';
 
   @override
-  String get sortNewest => 'Newest pickup';
+  String get sortNewest => 'Pickup date (newest)';
 
   @override
   String get sortOldest => 'Oldest pickup';
 
   @override
-  String get actionTrack => 'Track load';
+  String get actionTrack => 'Track Load';
 
   @override
   String get actionShowOtp => 'Show delivery OTP';
 
   @override
-  String get actionViewDetails => 'View details';
+  String get actionViewDetails => 'View Load Details';
 
   @override
   String photoCount(int count) {
@@ -2080,9 +2082,548 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNote => 'Add a note (optional)';
 
   @override
-  String get confirmReceiptTitle => 'Submit delivery receipt?';
+  String get confirmReceiptTitle => 'Confirm delivery?';
 
   @override
   String get confirmReceiptBody =>
-      'You can send the receipt only once for this load.';
+      'Please check that the goods received and the uploaded photos are correct. Once submitted, the confirmation is recorded against this load.';
+
+  @override
+  String get postNewLoad => 'Post a New Load';
+
+  @override
+  String get postTransportRequest => 'Post a Transport Request';
+
+  @override
+  String get myLoads => 'My Loads';
+
+  @override
+  String get myActiveRequests => 'My Active Requests';
+
+  @override
+  String get tabOngoingTrips => 'Ongoing Trips';
+
+  @override
+  String get tabActiveLoads => 'Active Loads';
+
+  @override
+  String get tabRecentActivity => 'Recent Activity';
+
+  @override
+  String get emptyOngoing =>
+      'No trips are running. A load appears here once a driver accepts it.';
+
+  @override
+  String get emptyActive =>
+      'No loads are waiting for a driver. Post a load to find one.';
+
+  @override
+  String get emptyActivity => 'No recent trip updates yet.';
+
+  @override
+  String get navLoadHistory => 'Load History';
+
+  @override
+  String get viewLoadDetails => 'View Load Details';
+
+  @override
+  String get paymentPaidDriver => 'Marked paid, please confirm';
+
+  @override
+  String get pickupDetailsTitle => 'Pickup Details';
+
+  @override
+  String get senderInfoTitle => 'Sender Information';
+
+  @override
+  String get goodsDetailsTitle => 'Goods Details';
+
+  @override
+  String get dropDetailsTitle => 'Drop Details';
+
+  @override
+  String get receiverInfoTitle => 'Receiver Information';
+
+  @override
+  String get paymentDetailsTitle => 'Payment Details';
+
+  @override
+  String get offerPrefsTitle => 'Offer Preferences';
+
+  @override
+  String get stepDetails => 'Details';
+
+  @override
+  String get stepReview => 'Review';
+
+  @override
+  String get stepPosted => 'Posted';
+
+  @override
+  String get histAll => 'All';
+
+  @override
+  String get histCompleted => 'Completed';
+
+  @override
+  String get histCancelled => 'Cancelled';
+
+  @override
+  String get searchByLoadId => 'Search by Load ID';
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get clearDates => 'Clear dates';
+
+  @override
+  String get partialResults =>
+      'Showing loaded records only. Tap Load more to search older ones.';
+
+  @override
+  String get emptyHistory =>
+      'No finished loads yet. Delivered and cancelled loads appear here.';
+
+  @override
+  String get searchWishlist => 'Truck, driver or transporter';
+
+  @override
+  String get filterTrucks => 'Trucks';
+
+  @override
+  String get filterTransporters => 'Transporters';
+
+  @override
+  String savedCount(int count) {
+    return '$count saved';
+  }
+
+  @override
+  String get grpPersonal => 'Personal information';
+
+  @override
+  String get grpVehicle => 'Vehicle and documents';
+
+  @override
+  String get grpDocuments => 'Documents';
+
+  @override
+  String get grpAccount => 'Account and security';
+
+  @override
+  String get grpPrefs => 'Preferences';
+
+  @override
+  String get menuPersonal => 'Personal details';
+
+  @override
+  String get menuPersonalDesc =>
+      'View and update your name, email and address.';
+
+  @override
+  String get menuAccount => 'Account information';
+
+  @override
+  String get menuAccountDesc => 'Manage the details of your account type.';
+
+  @override
+  String get menuDocs => 'Personal documents';
+
+  @override
+  String get menuDocsDesc => 'Upload and manage your identity documents.';
+
+  @override
+  String get menuVerify => 'Identity verification';
+
+  @override
+  String get menuVehicle => 'My vehicle';
+
+  @override
+  String get menuVehicleDesc => 'Manage truck details and vehicle documents.';
+
+  @override
+  String get menuSaved => 'Saved documents';
+
+  @override
+  String get menuSavedDesc => 'Access your stored transport documents.';
+
+  @override
+  String get menuWallet => 'My wallet';
+
+  @override
+  String get menuWalletDesc => 'View balance and transaction history.';
+
+  @override
+  String get menuNotifications => 'Notifications';
+
+  @override
+  String get menuNotificationsDesc =>
+      'Read your trip, wallet and account alerts.';
+
+  @override
+  String get menuMobile => 'Update mobile number';
+
+  @override
+  String get menuMobileDesc => 'Change your sign-in number with an OTP.';
+
+  @override
+  String get menuLanguage => 'App language';
+
+  @override
+  String get menuLanguageDesc => 'Choose English, Tamil or Hindi.';
+
+  @override
+  String get signOutTitle => 'Sign out of Tranix?';
+
+  @override
+  String get signOutBody =>
+      'You will need your mobile number and an OTP to sign in again.';
+
+  @override
+  String profileComplete(int percent) {
+    return 'Profile completion: $percent%';
+  }
+
+  @override
+  String get profileAllDone => 'All required details are filled in.';
+
+  @override
+  String get profileMissing =>
+      'Open verification to see what is still missing.';
+
+  @override
+  String trustScoreOf(int score) {
+    return 'Trust Score: $score/100';
+  }
+
+  @override
+  String get trustExplain =>
+      'The trust score starts at 70 and shows reliability on Tranix. It changes with trips finished on time, late pickup or delivery, cancellations, ratings, upheld complaints, payment confirmations and disputes, and adjustments by Tranix.';
+
+  @override
+  String get onDutyHint => 'You are available to receive trip suggestions.';
+
+  @override
+  String get bannerOnDuty =>
+      'You are on duty. Explore available trips matching your vehicle.';
+
+  @override
+  String get declineAction => 'Decline';
+
+  @override
+  String invitedOn(String date) {
+    return 'Invited on $date';
+  }
+
+  @override
+  String get viewSuggestions => 'View suggestions';
+
+  @override
+  String get transactionHistory => 'Transaction history';
+
+  @override
+  String get renewUpload => 'Renew / Upload';
+
+  @override
+  String get viewTrip => 'View trip';
+
+  @override
+  String get pickupLabel => 'Pickup';
+
+  @override
+  String get dropLabel => 'Delivery';
+
+  @override
+  String get goodsLabel => 'Goods';
+
+  @override
+  String get quantityLabel => 'Quantity';
+
+  @override
+  String get weightLabel => 'Total weight';
+
+  @override
+  String get agreedPayment => 'Agreed trip payment';
+
+  @override
+  String get shipperTrust => 'Shipper trust score';
+
+  @override
+  String get preferredExplain => 'This shipper saved you in their wish list.';
+
+  @override
+  String get tripProgress => 'Trip progress';
+
+  @override
+  String get stageAccepted => 'Trip accepted';
+
+  @override
+  String get stageAtPickup => 'Reached pickup';
+
+  @override
+  String get stageLoaded => 'Loading completed';
+
+  @override
+  String get stageTransit => 'In transit';
+
+  @override
+  String get stageAtDrop => 'Reached destination';
+
+  @override
+  String get stageDone => 'Delivery completed';
+
+  @override
+  String get startNavigation => 'Start navigation';
+
+  @override
+  String get confirmLoading => 'Confirm loading completed';
+
+  @override
+  String get confirmDeliveryDone => 'Confirm delivery completed';
+
+  @override
+  String get viewTripSummary => 'View trip summary';
+
+  @override
+  String get tripDone => 'Delivery completed. The trip is now in your history.';
+
+  @override
+  String get roadHelp => 'Nearby help and road information';
+
+  @override
+  String get totalTrips => 'Total trips';
+
+  @override
+  String get searchTripId => 'Search by trip ID';
+
+  @override
+  String get tripStatusLabel => 'Trip status';
+
+  @override
+  String get chooseMonth => 'Choose month';
+
+  @override
+  String get vehicleRegNumber => 'Vehicle registration number';
+
+  @override
+  String get bodyType => 'Body type';
+
+  @override
+  String get loadCapacity => 'Load capacity (tonnes)';
+
+  @override
+  String get saveVehicle => 'Save vehicle details';
+
+  @override
+  String get truckDocsWhyTitle => 'Why are truck documents needed?';
+
+  @override
+  String get truckDocsWhy =>
+      'Keep your vehicle registration and insurance documents updated to remain eligible for load assignments.';
+
+  @override
+  String validUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get docMeaningApproved => 'Document verified';
+
+  @override
+  String get docMeaningPending => 'Verification in progress';
+
+  @override
+  String get docMeaningRejected => 'Upload a corrected document';
+
+  @override
+  String get docMeaningExpiring => 'Renewal required soon';
+
+  @override
+  String get docMeaningExpired => 'Upload a valid document';
+
+  @override
+  String get previewAction => 'Preview';
+
+  @override
+  String get replaceAction => 'Replace';
+
+  @override
+  String get orgOverview => 'Organisation Overview';
+
+  @override
+  String get orgPurpose =>
+      'Manage your fleet, assign drivers and track transportation activities from one place.';
+
+  @override
+  String get whatCanYouDo => 'What can you do here?';
+
+  @override
+  String get availableTrucks => 'Available trucks';
+
+  @override
+  String get availableDrivers => 'Available drivers';
+
+  @override
+  String get pendingCount => 'Pending actions';
+
+  @override
+  String get totalTrucks => 'Total trucks';
+
+  @override
+  String get totalDrivers => 'Total drivers';
+
+  @override
+  String get alertVerification => 'Drivers pending verification';
+
+  @override
+  String get filterPendingVerification => 'Pending Verification';
+
+  @override
+  String get addInviteDriver => 'Add / Invite Driver';
+
+  @override
+  String get addInviteHint =>
+      'Add an existing driver or invite a new driver to join your organisation.';
+
+  @override
+  String get invitedSection => 'Invited, not yet joined';
+
+  @override
+  String get viewTripHistory => 'View Trip History';
+
+  @override
+  String get viewDriverDetails => 'View Driver Details';
+
+  @override
+  String get registerTruckHint =>
+      'Register your organisation\'s vehicle and upload the required documents to make it available for transportation.';
+
+  @override
+  String get vehicleInfo => 'Vehicle information';
+
+  @override
+  String get viewTripsBy => 'View Trips By';
+
+  @override
+  String get allTrips => 'All Trips';
+
+  @override
+  String get filterAccepted => 'Accepted';
+
+  @override
+  String get tripInfo => 'Trip information';
+
+  @override
+  String get pickupDelivery => 'Pickup and delivery';
+
+  @override
+  String get loadInfo => 'Load information';
+
+  @override
+  String get paymentInfo => 'Payment information';
+
+  @override
+  String get contactInfo => 'Contact information';
+
+  @override
+  String get receiptSubmitted => 'Delivery confirmation';
+
+  @override
+  String get receiptExplain =>
+      'Please verify the received goods and submit delivery confirmation with supporting photos.';
+
+  @override
+  String get proofTitle => 'Delivery proof';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseGallery => 'Choose from gallery';
+
+  @override
+  String get conditionQuestion =>
+      'What is the condition of the received goods?';
+
+  @override
+  String get conditionFullDesc =>
+      'All goods received in the expected quantity and condition.';
+
+  @override
+  String get conditionDamageDesc =>
+      'Some goods are missing or received in damaged condition.';
+
+  @override
+  String get issueType => 'Issue type';
+
+  @override
+  String get issueShortage => 'Shortage';
+
+  @override
+  String get issueDamaged => 'Damaged goods';
+
+  @override
+  String get issueBoth => 'Both';
+
+  @override
+  String get expectedQty => 'Expected quantity';
+
+  @override
+  String get receivedQty => 'Received quantity';
+
+  @override
+  String get damagedQty => 'Damaged quantity';
+
+  @override
+  String get issueDescription => 'Description of the issue';
+
+  @override
+  String get extraRemarks => 'Additional remarks (optional)';
+
+  @override
+  String get extraRemarksHint =>
+      'Enter any additional details about the delivery...';
+
+  @override
+  String get confirmDeliveryAction => 'Confirm Delivery';
+
+  @override
+  String get filterNegotiation => 'Rate Negotiation';
+
+  @override
+  String get sortDelivery => 'Delivery date';
+
+  @override
+  String get sortSoonest => 'Nearest pickup date';
+
+  @override
+  String get assignedDriverTitle => 'Assigned Driver';
+
+  @override
+  String get callDriver => 'Call Driver';
+
+  @override
+  String deliveredAt(String date) {
+    return 'Delivered on $date';
+  }
+
+  @override
+  String createdOn(String date) {
+    return 'Created on $date';
+  }
+
+  @override
+  String get freightPaidByLine => 'Freight paid by';
+
+  @override
+  String get rateHistory => 'Rate negotiation history';
+
+  @override
+  String accountKind(String role) {
+    return '$role account';
+  }
+
+  @override
+  String get routeMapAction => 'View on map';
 }

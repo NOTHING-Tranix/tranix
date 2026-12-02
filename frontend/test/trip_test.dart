@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show Key;
+import 'package:flutter/widgets.dart' show Key, Scrollable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,12 +22,16 @@ void main() {
     await tester.tap(find.text('Current trip').last);
     await tester.pumpAndSettle();
     expect(find.text('TRX-000123'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('Gandhi Market'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('Gandhi Market'), findsOneWidget); // exact pickup only after acceptance
     expect(find.byTooltip('Call sender'), findsOneWidget);
-    expect(find.text('Navigate'), findsOneWidget);
-    await tester.scrollUntilVisible(find.byKey(const Key('step')), 200);
-    expect(find.text('Reached pickup'), findsOneWidget);
+    expect(find.text('Start navigation', skipOffstage: false), findsWidgets);
+    await tester.scrollUntilVisible(find.textContaining('1 of 5 used'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('1 of 5 used'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('step')), -200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const Key('step')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const Key('step')), matching: find.text('Reached pickup')), findsOneWidget);
     await tester.tap(find.byKey(const Key('step')));
     await tester.pumpAndSettle();
     expect(find.text('Ask the sender for the 6-digit code'), findsOneWidget);
@@ -39,10 +43,12 @@ void main() {
 
   testWidgets('A-405: shipper sees live tracking on the load detail', (tester) async {
     await openAs(tester, 'Load Provider');
-    await tester.scrollUntilVisible(find.text('TRX-000123'), 200);
+    await tester.scrollUntilVisible(find.text('TRX-000123'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('TRX-000123'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('TRX-000123'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Live tracking'), 200);
+    await tester.scrollUntilVisible(find.text('Live tracking'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('On time'), findsOneWidget);
   });
 

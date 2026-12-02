@@ -134,7 +134,7 @@ class DriverHomeScreen extends ConsumerWidget {
           value: home,
           onRetry: () => _refreshDriver(ref),
           data: (h) => ListView(
-            padding: const EdgeInsets.all(16),
+            padding: pagePadding(context),
             children: [
               const ModuleWelcomeBanner(),
               for (final inv in invitations) InvitationCard(invitation: inv),
@@ -150,37 +150,42 @@ class DriverHomeScreen extends ConsumerWidget {
                     onTap: () => context.go('${Routes.driver}/trip'),
                   ),
                 ),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.list_alt),
-                  title: Text(l.suggestionsAvailable(h.suggestionsCount)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('${Routes.driver}/suggestions'),
-                ),
+              AppCard(
+                onTap: () => context.go('${Routes.driver}/suggestions'),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  InfoRow(Icons.list_alt, l.suggestionsAvailable(h.suggestionsCount)),
+                  const SizedBox(height: Gap.sm),
+                  OutlinedButton(onPressed: () => context.go('${Routes.driver}/suggestions'), child: Text(l.viewSuggestions)),
+                ]),
               ),
               _TruckCard(truck: h.truck, orgName: h.orgName),
-              Card(
-                child: ListTile(
-                  title: Text(h.orgName == null ? l.walletBalance : l.roleOrganization),
-                  subtitle: h.orgName == null ? MoneyText(h.walletBalanceInr ?? 0, large: true) : Text(h.orgName!),
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    TrustScoreBadge(score: h.trustScore),
-                    if (h.orgName == null) ...[
-                      const SizedBox(width: 8),
+              AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(h.orgName == null ? l.walletBalance : l.roleOrganization, style: Theme.of(context).textTheme.bodySmall),
+                  if (h.orgName == null) ...[
+                    MoneyText(h.walletBalanceInr ?? 0, large: true),
+                    Wrap(spacing: Gap.sm, runSpacing: Gap.sm, children: [
                       FilledButton.tonal(onPressed: () => context.push(Routes.wallet), child: Text(l.topUp)),
-                    ],
-                  ]),
-                ),
+                      TextButton(onPressed: () => context.push(Routes.wallet), child: Text(l.transactionHistory)),
+                    ]),
+                  ] else
+                    Text(h.orgName!, style: Theme.of(context).textTheme.titleMedium),
+                  TrustScoreLine(score: h.trustScore, onTap: () => context.push(Routes.trustScore)),
+                ]),
               ),
               if (h.expiringDocuments.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(l.expiringDocs, style: Theme.of(context).textTheme.titleMedium),
+                SectionTitle(l.expiringDocs),
                 for (final d in h.expiringDocuments)
-                  ListTile(
-                    leading: Icon(Icons.warning_amber, color: context.statusColors.warning),
-                    title: Text(docTypeLabel(l, d.type)),
-                    subtitle: d.expiresOn == null ? null : Text(l.expiresOnDate(Fmt.validity(d.expiresOn!))),
-                    onTap: () => context.push(Routes.driverLocker),
+                  Card(
+                    child: ListTile(
+                      leading: Icon(Icons.warning_amber, color: context.statusColors.warning),
+                      title: Text(docTypeLabel(l, d.type)),
+                      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        if (d.expiresOn != null) Text(l.expiresOnDate(Fmt.validity(d.expiresOn!))),
+                        TextButton(onPressed: () => context.push(Routes.driverLocker), child: Text(l.renewUpload)),
+                      ]),
+                      onTap: () => context.push(Routes.driverLocker),
+                    ),
                   ),
               ],
             ],
@@ -248,7 +253,7 @@ class _DutyTileState extends ConsumerState<_DutyTile> {
         key: const Key('duty'),
         value: onDuty,
         title: Text(onDuty ? l.onDuty : l.offDuty, style: Theme.of(context).textTheme.titleLarge),
-        subtitle: onDuty ? null : Text(l.goOnDutyHint),
+        subtitle: Text(onDuty ? l.onDutyHint : l.goOnDutyHint),
         activeThumbColor: TranixColors.amber,
         onChanged: _busy ? null : _toggle,
       ),
@@ -323,9 +328,10 @@ class _InvitationCardState extends ConsumerState<InvitationCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.invitationFrom(invitation.orgName), style: Theme.of(context).textTheme.titleMedium),
+            Text(l.invitedOn(Fmt.dateOnly(invitation.createdAt.toLocal())), style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: respond(false), child: Text(l.reject))),
+              Expanded(child: OutlinedButton(onPressed: respond(false), child: Text(l.declineAction))),
               const SizedBox(width: 12),
               Expanded(child: FilledButton(onPressed: respond(true), child: Text(l.accept))),
             ]),
@@ -433,13 +439,13 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
                     controller: _number,
                     textCapitalization: TextCapitalization.characters,
                     inputFormatters: Inputs.text(FieldLimits.truckNumber),
-                    decoration: InputDecoration(labelText: '${l.truckNumber} *', errorText: _error?.fieldError('number')),
+                    decoration: InputDecoration(labelText: '${l.vehicleRegNumber} *', errorText: _error?.fieldError('number')),
                     validator: (v) => v == null || v.trim().length < 6 ? l.fieldRequired : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<VehicleType>(
                     initialValue: _type,
-                    decoration: InputDecoration(labelText: '${l.vehicleType} *', errorText: _error?.fieldError('vehicleType')),
+                    decoration: InputDecoration(labelText: '${l.bodyType} *', errorText: _error?.fieldError('vehicleType')),
                     items: [
                       for (final v in VehicleType.values.where((v) => v != VehicleType.unknown && v != VehicleType.any))
                         DropdownMenuItem(value: v, child: Text(vehicleLabel(l, v))),
@@ -452,7 +458,7 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
                     controller: _capacity,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: Inputs.decimal(),
-                    decoration: InputDecoration(labelText: '${l.capacityTonnes} *', errorText: _error?.fieldError('capacityTonnes')),
+                    decoration: InputDecoration(labelText: '${l.loadCapacity} *', errorText: _error?.fieldError('capacityTonnes')),
                     validator: (v) => (num.tryParse(v ?? '') ?? 0) > 0 ? null : l.fieldRequired,
                   ),
                   if (_error != null && _error!.fields.isEmpty)
@@ -461,19 +467,23 @@ class _TruckFormScreenState extends ConsumerState<TruckFormScreen> {
                       child: Text(errorMessage(l, _error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
                     ),
                   const SizedBox(height: 16),
-                  PrimaryButton(label: l.save, loading: _busy, onPressed: _save),
+                  PrimaryButton(label: l.saveVehicle, loading: _busy, onPressed: _save),
                   if (_exists) ...[
                     const Divider(height: 32),
                     Row(children: [
                       Expanded(child: Text(l.truckDocuments, style: Theme.of(context).textTheme.titleMedium)),
                       if (truck != null) truckStatusChip(context, truck.status),
                     ]),
+                    AppCard(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(l.truckDocsWhyTitle, style: Theme.of(context).textTheme.titleSmall),
+                        Text(l.truckDocsWhy, style: Theme.of(context).textTheme.bodySmall),
+                      ]),
+                    ),
                     for (final d in truck?.documents ?? const <Document>[])
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(docTypeLabel(l, d.type)),
-                        subtitle: d.expiresOn == null ? null : Text(l.expiresOnDate(Fmt.validity(d.expiresOn!))),
-                        trailing: documentChip(context, d.status),
+                      DocumentCard(
+                        document: d,
+                        onReplace: () => context.push('${Routes.profileDocument}?truck=1&type=${wireName(d.type)}'),
                       ),
                     TextButton.icon(
                       onPressed: () => context.push('${Routes.profileDocument}?truck=1'),
@@ -497,29 +507,38 @@ class LockerScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final mine = ref.watch(verificationProvider);
     final truck = ref.watch(driverTruckProvider).value;
-    Widget tile(Document d, {bool truckDoc = false}) => ListTile(
-          title: Text(docTypeLabel(l, d.type)),
-          subtitle: Text([if (d.numberMasked != null) d.numberMasked!, if (d.expiresOn != null) l.expiresOnDate(Fmt.validity(d.expiresOn!))].join(' · ')),
-          trailing: documentChip(context, d.status),
-          onTap: () => context.push(truckDoc
+    Widget card(Document d, {bool truckDoc = false}) => DocumentCard(
+          document: d,
+          onReplace: () => context.push(truckDoc
               ? '${Routes.profileDocument}?truck=1&type=${wireName(d.type)}'
               : '${Routes.profileDocument}?type=${wireName(d.type)}&replace=${d.id}'),
         );
     return Scaffold(
-      appBar: AppBar(title: Text(l.locker)),
+      appBar: AppBar(title: Text(l.menuSaved)),
       body: AsyncView(
         value: mine,
+        skeleton: true,
         onRetry: () => ref.invalidate(verificationProvider),
-        data: (v) => ListView(
-          children: [
-            for (final d in v.documents) tile(d),
-            if (truck != null && truck.ownedByMe) ...[
-              const Divider(),
-              ListTile(title: Text(l.truckDocuments, style: Theme.of(context).textTheme.titleMedium)),
-              for (final d in truck.documents) tile(d, truckDoc: true),
+        data: (v) {
+          final truckDocs = truck != null && truck.ownedByMe ? truck.documents : const <Document>[];
+          if (v.documents.isEmpty && truckDocs.isEmpty) {
+            return EmptyState(
+              icon: Icons.folder_open_outlined,
+              message: l.noDocuments,
+              action: OutlinedButton(onPressed: () => context.push(Routes.verification), child: Text(l.addDocument)),
+            );
+          }
+          return ListView(
+            padding: pagePadding(context),
+            children: [
+              for (final d in v.documents) card(d),
+              if (truckDocs.isNotEmpty) ...[
+                SectionTitle(l.truckDocuments),
+                for (final d in truckDocs) card(d, truckDoc: true),
+              ],
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }

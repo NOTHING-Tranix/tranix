@@ -23,14 +23,14 @@ void main() {
   testWidgets('A-401: home shows wallet, post button and ongoing loads', (tester) async {
     await openAsLoadProvider(tester);
     expect(find.text('₹1,250'), findsOneWidget);
-    expect(find.text('Post a load'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('TRX-000123'), 200);
+    expect(find.text('Post a New Load'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('TRX-000123'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('TRX-000123'), findsOneWidget);
   });
 
   testWidgets('A-402: post form requires date, places and goods', (tester) async {
     final container = await openAsLoadProvider(tester);
-    await tester.tap(find.text('Post a load'));
+    await tester.tap(find.text('Post a New Load'));
     await tester.pumpAndSettle();
     expect(container.read(loadDraftProvider).senderName, 'Murugan Traders'); // sender prefilled from Me
     await tester.scrollUntilVisible(find.text('Continue'), 300,

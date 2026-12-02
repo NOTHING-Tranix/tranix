@@ -3,6 +3,10 @@
 Newest first. Claude adds an entry at the end of every session and at every milestone checkpoint.
 
 ```
+## 2026-12-02 — UI debugging report (frontend)
+- Done: report items implemented for all five modules on branch `fe/ui-review-report` (D-40). `flutter analyze` clean, 109 tests green. Item-by-item result: `docs/ui-implementation-status.md`.
+- Open: not checked on a device; Tamil/Hindi wording needs review; skipped items need backend data (see the status file).
+
 ## 2026-12-02 — Organization and Receiver UI, shared design tokens (frontend)
 - Done: new theme tokens (light; dark prepared, not offered), shared search/filter/card widgets; Organization dashboard, drivers, trucks, trips; Receiver loads, detail, receipt form. No backend or contract change. `flutter analyze` clean, 94 tests green. Not committed.
 - Open: Organization has no trip timeline endpoint; no visual check on a device yet.

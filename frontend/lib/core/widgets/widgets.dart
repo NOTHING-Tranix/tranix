@@ -15,3 +15,4 @@ export 'section_title.dart';
 export 'state_views.dart';
 export 'status_chip.dart';
 export 'trust_score_badge.dart';
+export 'trust_score_line.dart';

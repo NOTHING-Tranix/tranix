@@ -173,21 +173,18 @@ class HomeNotificationCards extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final s = ref.watch(notificationSummaryProvider).value;
-    if (s == null) return const SizedBox.shrink();
-    Widget card(String label, AppNotification n) => Card(
-          child: ListTile(
-            title: Text(label, style: Theme.of(context).textTheme.labelMedium),
-            subtitle: Text('${n.title}\n${n.body}'),
-            isThreeLine: true,
-            onTap: n.route == null ? null : () => openDeepLink(GoRouter.of(context), n.route!),
-          ),
-        );
-    return Column(
-      children: [
-        if (s.latestTripUpdate != null) card(l.latestTripUpdate, s.latestTripUpdate!),
-        if (s.latestTranixMessage != null) card(l.latestTranixMessage, s.latestTranixMessage!),
-      ],
+    final n = ref.watch(notificationSummaryProvider).value?.latestTripUpdate;
+    if (n == null) return const SizedBox.shrink();
+    final open = n.route == null ? null : () => openDeepLink(GoRouter.of(context), n.route!);
+    return AppCard(
+      onTap: open,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.latestTripUpdate, style: Theme.of(context).textTheme.bodySmall),
+        Text(n.title, style: Theme.of(context).textTheme.titleMedium),
+        Text(n.body),
+        InfoRow(Icons.schedule, Fmt.dateTime(n.createdAt)),
+        if (open != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: open, child: Text(l.viewTrip))),
+      ]),
     );
   }
 }

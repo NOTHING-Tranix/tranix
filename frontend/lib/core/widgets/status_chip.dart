@@ -27,12 +27,13 @@ class StatusChip extends StatelessWidget {
     };
   }
 
-  factory StatusChip.payment(BuildContext context, PaymentStatus status) {
+  /// [forPayee]: the driver reads "payer says paid" as something still to confirm.
+  factory StatusChip.payment(BuildContext context, PaymentStatus status, {bool forPayee = false}) {
     final l = AppLocalizations.of(context);
     final c = context.statusColors;
     return switch (status) {
       PaymentStatus.pending => StatusChip(label: l.paymentStatusPending, color: c.warning),
-      PaymentStatus.paid => StatusChip(label: l.paymentStatusPaid, color: c.info),
+      PaymentStatus.paid => StatusChip(label: forPayee ? l.paymentPaidDriver : l.paymentStatusPaid, color: c.info),
       PaymentStatus.confirmed => StatusChip(label: l.paymentStatusConfirmed, color: c.success),
       PaymentStatus.disputed => StatusChip(label: l.paymentStatusDisputed, color: c.error),
       PaymentStatus.unknown => StatusChip(label: l.statusUnknown, color: c.neutral),
@@ -47,7 +48,7 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     // Capped width: long Tamil/Hindi labels at large text wrap instead of pushing tiles and rows out (A-1005).
     return Container(
-      constraints: const BoxConstraints(maxWidth: 132),
+      constraints: const BoxConstraints(maxWidth: 150),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: filled ? color : context.statusColors.backgroundOf(color),

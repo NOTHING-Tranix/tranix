@@ -9,6 +9,7 @@ import '../../core/router/routes.dart';
 import '../../core/session/session_controller.dart';
 import '../../shared/models/enums.dart';
 import '../../core/widgets/widgets.dart';
+import '../notifications/notifications_feature.dart';
 import '../trust_score/trust_feature.dart';
 
 /// Bottom-navigation scaffold of a role (`StatefulShellRoute`), with the offline banner on top.
@@ -74,6 +75,10 @@ class _RoleShellState extends ConsumerState<RoleShell> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final shell = widget.navigationShell;
+    // Unread badge on the Notifications tab (only roles that have that tab).
+    final unread = widget.tabs.any((t) => t.label == TabLabel.notifications)
+        ? (ref.watch(notificationSummaryProvider).value?.unreadByTab.values.fold<int>(0, (a, b) => a + b) ?? 0)
+        : 0;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onBack,
@@ -91,7 +96,12 @@ class _RoleShellState extends ConsumerState<RoleShell> {
           onDestinationSelected: _onTab,
           destinations: [
             for (final tab in widget.tabs)
-              NavigationDestination(icon: Icon(tabIcon(tab.label)), label: tabLabel(l, tab.label)),
+              NavigationDestination(
+                icon: tab.label == TabLabel.notifications
+                    ? Badge(isLabelVisible: unread > 0, label: Text('$unread'), child: Icon(tabIcon(tab.label)))
+                    : Icon(tabIcon(tab.label)),
+                label: tabLabel(l, tab.label),
+              ),
           ],
         ),
       ),
@@ -114,6 +124,7 @@ String tabLabel(AppLocalizations l, TabLabel label) => switch (label) {
       TabLabel.trips => l.navTrips,
       TabLabel.loads => l.navIncoming,
       TabLabel.notifications => l.navNotifications,
+      TabLabel.loadHistory => l.navLoadHistory,
     };
 
 IconData tabIcon(TabLabel label) => switch (label) {
@@ -131,6 +142,7 @@ IconData tabIcon(TabLabel label) => switch (label) {
       TabLabel.trips => Icons.map_outlined,
       TabLabel.loads => Icons.inventory_2_outlined,
       TabLabel.notifications => Icons.notifications_none,
+      TabLabel.loadHistory => Icons.history,
     };
 
 /// "Complete your profile to start" until the account is VERIFIED (S-03 → role shell).

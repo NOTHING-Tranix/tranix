@@ -53,12 +53,13 @@ void main() {
     expect(find.text('TRX-000125'), findsNothing);
   });
 
-  testWidgets('shortage needs remarks only when selected', (tester) async {
+  testWidgets('shortage or damage asks for the issue details', (tester) async {
     await open(tester, 'Receiver');
     await tap(tester, find.text('TRX-000123'));
     await tester.scrollUntilVisible(find.text('Shortage or damage'), 150, scrollable: find.byType(Scrollable).last);
-    expect(find.byKey(const Key('receipt-remarks')), findsNothing);
+    expect(find.byKey(const Key('qty-received')), findsNothing);
     await tap(tester, find.text('Shortage or damage'));
-    expect(find.byKey(const Key('receipt-remarks')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('qty-received')), 150, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Damaged goods'), findsOneWidget);
   });
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../theme/app_theme.dart';
+import '../utils/formatters.dart';
 
 /// Page padding that keeps content readable on tablets and desktop browsers.
 EdgeInsets pagePadding(BuildContext context, {double bottom = Gap.lg}) {
@@ -198,4 +199,43 @@ class StatGrid extends StatelessWidget {
 ButtonStyle destructiveStyle(BuildContext context) {
   final error = Theme.of(context).colorScheme.error;
   return OutlinedButton.styleFrom(foregroundColor: error, side: BorderSide(color: error));
+}
+
+/// Optional date range filter with a clear button.
+class DateRangeButton extends StatelessWidget {
+  const DateRangeButton({super.key, required this.value, required this.onChanged});
+
+  final DateTimeRange? value;
+  final ValueChanged<DateTimeRange?> onChanged;
+
+  /// Whether [at] falls on a day inside [range] (every date when there is no range).
+  static bool contains(DateTimeRange? range, DateTime at) {
+    if (range == null) return true;
+    final day = DateUtils.dateOnly(at.toLocal());
+    return !day.isBefore(DateUtils.dateOnly(range.start)) && !day.isAfter(DateUtils.dateOnly(range.end));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final r = value;
+    return Row(children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          onPressed: () async {
+            final picked = await showDateRangePicker(
+              context: context,
+              firstDate: DateTime(2020),
+              lastDate: DateTime.now().add(const Duration(days: 90)),
+              initialDateRange: r,
+            );
+            if (picked != null) onChanged(picked);
+          },
+          icon: const Icon(Icons.date_range),
+          label: Text(r == null ? l.dateRange : '${Fmt.dateOnly(r.start)} – ${Fmt.dateOnly(r.end)}'),
+        ),
+      ),
+      if (r != null) IconButton(tooltip: l.clearDates, icon: const Icon(Icons.close), onPressed: () => onChanged(null)),
+    ]);
+  }
 }

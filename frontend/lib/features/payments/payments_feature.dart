@@ -225,6 +225,17 @@ class DriverHistoryScreen extends ConsumerStatefulWidget {
 
 class _DriverHistoryScreenState extends ConsumerState<DriverHistoryScreen> {
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  String _query = '';
+  PaymentStatus? _payment;
+  LoadStatus? _status;
+
+  Future<void> _pickMonth() async {
+    final picked = await showMonthYearPicker(context, initial: _month, yearsAhead: 0);
+    if (picked == null || !mounted) return;
+    final now = DateTime.now();
+    final month = DateTime(picked.year, picked.month);
+    setState(() => _month = month.isAfter(now) ? DateTime(now.year, now.month) : month);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -236,57 +247,95 @@ class _DriverHistoryScreenState extends ConsumerState<DriverHistoryScreen> {
       appBar: AppBar(title: Text(l.navHistory), actions: const [NotificationBell(), ProfileAvatarButton()]),
       body: AsyncView(
         value: ref.watch(driverHistoryProvider(key)),
+        skeleton: true,
         onRetry: () => ref.invalidate(driverHistoryProvider(key)),
-        data: (h) => AppRefreshIndicator(
-          onRefresh: () async => ref.invalidate(driverHistoryProvider(key)),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chevron_left),
-                    tooltip: '<',
-                    onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
-                  ),
-                  Expanded(
-                    child: Text(isCurrent ? l.thisMonth : key, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.chevron_right),
-                    tooltip: '>',
-                    onPressed: isCurrent ? null : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
-                  ),
-                ],
-              ),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+        data: (h) {
+          final shown = h.items
+              .where((t) =>
+                  (_payment == null || t.paymentStatus == _payment) &&
+                  (_status == null || t.status == _status) &&
+                  t.code.toLowerCase().contains(_query))
+              .toList();
+          return AppRefreshIndicator(
+            onRefresh: () async => ref.invalidate(driverHistoryProvider(key)),
+            child: ListView(
+              padding: pagePadding(context),
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.chevron_left),
+                      tooltip: '<',
+                      onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
+                    ),
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: _pickMonth,
+                        icon: const Icon(Icons.calendar_month),
+                        label: Text(isCurrent ? l.thisMonth : Fmt.monthYear(_month), semanticsLabel: l.chooseMonth),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.chevron_right),
+                      tooltip: '>',
+                      onPressed: isCurrent ? null : () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
+                    ),
+                  ],
+                ),
+                AppCard(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l.tripsCount(h.trips), style: Theme.of(context).textTheme.titleMedium),
-                      _row(l.agreedTotal, h.agreedTotalInr),
-                      _row(l.receivedTotal, h.confirmedInr),
-                      _row(l.pendingTotal, h.pendingInr),
+                      _row(l.totalTrips, Text('${h.trips}', style: Theme.of(context).textTheme.titleLarge)),
+                      _row(l.agreedTotal, MoneyText(h.agreedTotalInr)),
+                      _row(l.receivedTotal, MoneyText(h.confirmedInr)),
+                      _row(l.pendingTotal, MoneyText(h.pendingInr)),
                     ],
                   ),
                 ),
-              ),
-              if (h.items.isEmpty) EmptyState(message: l.noLoads, icon: Icons.history),
-              for (final t in h.items) _HistoryTile(trip: t, month: key),
-            ],
-          ),
-        ),
+                if (h.items.isEmpty)
+                  EmptyState(message: l.noLoads, icon: Icons.history)
+                else ...[
+                  const SizedBox(height: Gap.sm),
+                  SearchField(hint: l.searchTripId, onChanged: (v) => setState(() => _query = v)),
+                  const SizedBox(height: Gap.md),
+                  DropdownButtonFormField<PaymentStatus?>(
+                    initialValue: _payment,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.paymentLabel),
+                    items: [
+                      DropdownMenuItem<PaymentStatus?>(value: null, child: Text(l.allItems)),
+                      for (final p in PaymentStatus.values.where((p) => p != PaymentStatus.unknown))
+                        DropdownMenuItem<PaymentStatus?>(value: p, child: Text(StatusChip.payment(context, p, forPayee: true).label)),
+                    ],
+                    onChanged: (v) => setState(() => _payment = v),
+                  ),
+                  const SizedBox(height: Gap.md),
+                  DropdownButtonFormField<LoadStatus?>(
+                    initialValue: _status,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.tripStatusLabel),
+                    items: [
+                      DropdownMenuItem<LoadStatus?>(value: null, child: Text(l.allItems)),
+                      for (final s in const [LoadStatus.delivered, LoadStatus.cancelled])
+                        DropdownMenuItem<LoadStatus?>(value: s, child: Text(StatusChip.load(context, s).label)),
+                    ],
+                    onChanged: (v) => setState(() => _status = v),
+                  ),
+                  const SizedBox(height: Gap.sm),
+                  if (shown.isEmpty) EmptyState(icon: Icons.search_off, message: l.noMatches),
+                  for (final t in shown) _HistoryTile(trip: t, month: key),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _row(String label, int amount) => Row(
-    children: [
-      Expanded(child: Text(label)),
-      MoneyText(amount),
-    ],
+  Widget _row(String label, Widget value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+    child: Row(children: [Expanded(child: Text(label)), value]),
   );
 }
 
@@ -300,35 +349,59 @@ class _HistoryTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final paid = trip.paymentStatus == PaymentStatus.paid;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return AppCard(
+      onTap: () => _details(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CardHeader(trip.code, badge: StatusChip.load(context, trip.status)),
+          InfoRow(Icons.route_outlined, '${trip.pickupArea} → ${trip.dropArea}'),
+          InfoRow(Icons.event_outlined, Fmt.dateOnly(trip.pickupWindowStart.toLocal())),
+          const SizedBox(height: Gap.sm),
+          Row(children: [
+            Expanded(
+              child: trip.paymentStatus == null
+                  ? const SizedBox.shrink()
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: StatusChip.payment(context, trip.paymentStatus!, forPayee: true),
+                    ),
+            ),
+            MoneyText(trip.agreedAmountInr),
+          ]),
+          if (paid)
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: Gap.sm,
               children: [
-                Expanded(child: Text(trip.code, style: Theme.of(context).textTheme.titleSmall)),
-                if (trip.paymentStatus != null) StatusChip.payment(context, trip.paymentStatus!) else StatusChip.load(context, trip.status),
+                TextButton(onPressed: () => _dispute(context, ref), child: Text(l.disputePayment)),
+                FilledButton(onPressed: () => _confirm(context, ref), child: Text(l.confirmReceived)),
               ],
             ),
-            Text('${trip.pickupArea} → ${trip.dropArea}'),
-            Row(
-              children: [
-                Expanded(child: Text(Fmt.dateOnly(trip.pickupWindowStart))),
-                MoneyText(trip.agreedAmountInr),
-              ],
-            ),
-            if (paid)
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                children: [
-                  TextButton(onPressed: () => _dispute(context, ref), child: Text(l.disputePayment)),
-                  FilledButton(onPressed: () => _confirm(context, ref), child: Text(l.confirmReceived)),
-                ],
-              ),
-          ],
+        ],
+      ),
+    );
+  }
+
+  /// Details from the history row; there is no driver endpoint for a finished trip.
+  Future<void> _details(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.tripDetails, style: Theme.of(c).textTheme.titleLarge),
+            CardHeader(trip.code, badge: StatusChip.load(c, trip.status)),
+            InfoRow(Icons.trip_origin, '${l.pickupLabel}: ${trip.pickupArea}'),
+            InfoRow(Icons.location_on_outlined, '${l.dropLabel}: ${trip.dropArea}'),
+            InfoRow(Icons.event_outlined, Fmt.dateTimeYear(trip.pickupWindowStart)),
+            InfoRow(Icons.inventory_2_outlined, '${trip.goodsType} · ${trip.quantity} ${unitLabel(l, trip.quantityUnit)}'),
+            InfoRow(Icons.payments_outlined, '${l.agreedPayment}: ${Fmt.money(trip.agreedAmountInr)}'),
+          ]),
         ),
       ),
     );

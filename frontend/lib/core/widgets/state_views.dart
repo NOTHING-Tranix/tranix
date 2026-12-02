@@ -145,7 +145,10 @@ class OfflineBanner extends ConsumerWidget {
 
 /// Renders an [AsyncValue] with the standard loading / error-with-retry views.
 class AsyncView<T> extends StatelessWidget {
-  const AsyncView({super.key, required this.value, required this.data, required this.onRetry});
+  const AsyncView({super.key, required this.value, required this.data, required this.onRetry, this.skeleton = false});
+
+  /// Lists show placeholder cards instead of a spinner.
+  final bool skeleton;
 
   final AsyncValue<T> value;
   final Widget Function(T data) data;
@@ -155,7 +158,9 @@ class AsyncView<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return value.when(
       data: data,
-      loading: () => const LoadingView(),
+      loading: () => skeleton
+          ? const SingleChildScrollView(padding: EdgeInsets.all(16), child: LoadingSkeleton())
+          : const LoadingView(),
       error: (e, _) => ErrorState(error: e, onRetry: onRetry),
     );
   }

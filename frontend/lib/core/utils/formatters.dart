@@ -18,6 +18,12 @@ abstract final class Fmt {
         '${local.hour < 12 ? 'am' : 'pm'}';
   }
 
+  /// For history records, where the year matters: `20 Nov 2026, 9:30 am`.
+  static String dateTimeYear(DateTime at) {
+    final local = at.toLocal();
+    return '${dateOnly(local)}, ${DateFormat('h:mm', 'en').format(local)} ${local.hour < 12 ? 'am' : 'pm'}';
+  }
+
   /// `dd MMM yyyy, h:mm a` (architecture.md).
   static String fullDateTime(DateTime at) => DateFormat('dd MMM yyyy, h:mm a', 'en').format(at.toLocal());
 

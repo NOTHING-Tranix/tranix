@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../shared/models/models.dart';
 
@@ -61,4 +63,59 @@ Widget documentChip(BuildContext context, DocumentStatus s) {
     DocumentStatus.pending => StatusChip(label: l.docPending, color: c.warning),
     DocumentStatus.unknown => StatusChip(label: l.statusUnknown, color: c.neutral),
   };
+}
+
+/// Same 30-day window the server uses for "expiring".
+bool expiresWithin(Document d, int days) {
+  final on = DateTime.tryParse(d.expiresOn ?? '');
+  if (on == null) return false;
+  final now = DateTime.now();
+  return on.isBefore(DateTime(now.year, now.month, now.day + days));
+}
+
+/// Approved / Pending / Rejected from the server, plus Expiring soon / Expired from the validity date.
+({String label, Color color, String meaning}) documentState(BuildContext context, Document d) {
+  final l = AppLocalizations.of(context);
+  final c = context.statusColors;
+  if (d.status == DocumentStatus.rejected) return (label: l.docRejected, color: c.error, meaning: l.docMeaningRejected);
+  if (expiresWithin(d, 0)) return (label: l.docsExpired, color: c.error, meaning: l.docMeaningExpired);
+  if (d.status == DocumentStatus.pending) return (label: l.docPending, color: c.warning, meaning: l.docMeaningPending);
+  if (d.status != DocumentStatus.approved) return (label: l.statusUnknown, color: c.neutral, meaning: '');
+  if (expiresWithin(d, 30)) return (label: l.docsExpiring, color: c.warning, meaning: l.docMeaningExpiring);
+  return (label: l.docApproved, color: c.success, meaning: l.docMeaningApproved);
+}
+
+/// One document as its own card: status, validity, meaning, preview and replace.
+class DocumentCard extends StatelessWidget {
+  const DocumentCard({super.key, required this.document, this.onReplace});
+
+  final Document document;
+  final VoidCallback? onReplace;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final d = document;
+    final state = documentState(context, d);
+    return AppCard(
+      onTap: onReplace,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CardHeader(docTypeLabel(l, d.type), badge: StatusChip(label: state.label, color: state.color)),
+        if (d.numberMasked != null) InfoRow(Icons.tag, d.numberMasked!),
+        if (d.expiresOn != null) InfoRow(Icons.event_outlined, l.validUntil(Fmt.validity(d.expiresOn!))),
+        if (state.meaning.isNotEmpty) InfoRow(Icons.info_outline, state.meaning),
+        if (d.rejectReason != null) InfoRow(Icons.error_outline, d.rejectReason!),
+        Wrap(spacing: Gap.sm, children: [
+          if (d.viewUrl != null)
+            TextButton.icon(
+              onPressed: () => launchUrl(Uri.parse(d.viewUrl!), mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.visibility_outlined),
+              label: Text(l.previewAction),
+            ),
+          if (onReplace != null)
+            TextButton.icon(onPressed: onReplace, icon: const Icon(Icons.upload_file), label: Text(l.replaceAction)),
+        ]),
+      ]),
+    );
+  }
 }

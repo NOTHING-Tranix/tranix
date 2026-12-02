@@ -8,6 +8,7 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
 import '../../core/settings_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/field_limits.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
@@ -141,57 +142,102 @@ Future<void> _guard(BuildContext context, Future<void> Function() action, {Strin
   }
 }
 
-class _MyList extends ConsumerWidget {
+enum _SavedFilter { all, trucks, transporters, available }
+
+bool _savedMatches(WishlistEntry e, _SavedFilter f) => switch (f) {
+      _SavedFilter.all => true,
+      _SavedFilter.trucks => e.targetType == WishlistTargetType.truck,
+      _SavedFilter.transporters => e.targetType == WishlistTargetType.organization,
+      _SavedFilter.available => e.available,
+    };
+
+class _MyList extends ConsumerStatefulWidget {
   const _MyList();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MyList> createState() => _MyListState();
+}
+
+class _MyListState extends ConsumerState<_MyList> {
+  _SavedFilter _filter = _SavedFilter.all;
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final max = ref.watch(publicSettingsProvider).value?.wishlistMax ?? 20;
     return AsyncView(
       value: ref.watch(wishlistProvider),
+      skeleton: true,
       onRetry: () => ref.invalidate(wishlistProvider),
-      data: (list) => AppRefreshIndicator(
-        onRefresh: () async => ref.invalidate(wishlistProvider),
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          Text(l.wishlistCount(list.length, max), style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          PrimaryButton(
-            key: const Key('add-truck-driver'),
-            label: l.addTruckDriver,
-            icon: Icons.person_add_alt_1_outlined,
-            onPressed: list.length >= max ? null : () => showAddKnownDriver(context),
-          ),
-          const SizedBox(height: 8),
-          if (list.isEmpty) EmptyState(icon: Icons.favorite_border, message: l.wishlistEmptyHint),
-          for (final e in list)
-            Card(
-              child: ListTile(
-                leading: Icon(e.targetType == WishlistTargetType.truck ? Icons.local_shipping_outlined : Icons.business),
-                title: Text(entryTitle(e)),
-                subtitle: Text([
-                  if (e.vehicleType != null) vehicleLabel(l, e.vehicleType!),
-                  if (e.targetType == WishlistTargetType.truck && e.orgName != null) e.orgName!,
-                  if (e.driverName != null) e.driverName!,
-                  l.tripsTogether(e.tripsTogether),
-                  if (e.available) l.availableNow,
-                  if (e.note != null) '“${e.note}”',
-                ].join(' · ')),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  TrustScoreBadge(score: e.trustScore),
-                  PopupMenuButton<String>(
-                    key: Key('entry-${e.id}'),
-                    onSelected: (v) => v == 'note' ? _editNote(context, ref, e) : _remove(context, ref, e),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(value: 'note', child: Text(l.noteLabel)),
-                      PopupMenuItem(value: 'remove', child: Text(l.removeAction)),
-                    ],
+      data: (list) {
+        final labels = {
+          _SavedFilter.all: l.histAll,
+          _SavedFilter.trucks: l.filterTrucks,
+          _SavedFilter.transporters: l.filterTransporters,
+          _SavedFilter.available: l.truckAvailable,
+        };
+        final shown = list
+            .where((e) =>
+                _savedMatches(e, _filter) &&
+                '${entryTitle(e)} ${e.driverName ?? ''} ${e.orgName ?? ''}'.toLowerCase().contains(_query))
+            .toList();
+        return AppRefreshIndicator(
+          onRefresh: () async => ref.invalidate(wishlistProvider),
+          child: ListView(padding: pagePadding(context), children: [
+            Text(l.wishlistCount(list.length, max), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Gap.sm),
+            PrimaryButton(
+              key: const Key('add-truck-driver'),
+              label: l.addTruckDriver,
+              icon: Icons.person_add_alt_1_outlined,
+              onPressed: list.length >= max ? null : () => showAddKnownDriver(context),
+            ),
+            const SizedBox(height: Gap.sm),
+            if (list.isEmpty)
+              EmptyState(icon: Icons.favorite_border, message: l.wishlistEmptyHint)
+            else ...[
+              SearchField(hint: l.searchWishlist, onChanged: (v) => setState(() => _query = v)),
+              FilterTabs<_SavedFilter>(
+                options: [for (final f in _SavedFilter.values) (f, labels[f]!, list.where((e) => _savedMatches(e, f)).length)],
+                selected: _filter,
+                onSelected: (f) => setState(() => _filter = f),
+              ),
+              if (shown.isEmpty) EmptyState(icon: Icons.search_off, message: l.noMatches),
+            ],
+            for (final e in shown)
+              AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  CardHeader(
+                    entryTitle(e),
+                    badge: e.available ? StatusChip(label: l.availableNow, color: context.statusColors.success) : null,
                   ),
+                  if (e.vehicleType != null) InfoRow(Icons.local_shipping_outlined, vehicleLabel(l, e.vehicleType!)),
+                  if (e.targetType == WishlistTargetType.truck && e.orgName != null) InfoRow(Icons.business, e.orgName!),
+                  if (e.driverName != null) InfoRow(Icons.person_outline, e.driverName!),
+                  InfoRow(Icons.route_outlined, l.tripsTogether(e.tripsTogether)),
+                  if (e.note != null) InfoRow(Icons.notes, '“${e.note}”'),
+                  TrustScoreLine(score: e.trustScore),
+                  Wrap(spacing: Gap.sm, children: [
+                    TextButton.icon(
+                      key: Key('note-${e.id}'),
+                      onPressed: () => _editNote(context, ref, e),
+                      icon: const Icon(Icons.edit_note),
+                      label: Text(l.noteLabel),
+                    ),
+                    TextButton.icon(
+                      key: Key('remove-${e.id}'),
+                      style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                      onPressed: () => _remove(context, ref, e),
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l.removeAction),
+                    ),
+                  ]),
                 ]),
               ),
-            ),
-        ]),
-      ),
+          ]),
+        );
+      },
     );
   }
 

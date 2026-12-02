@@ -156,7 +156,10 @@ class MockInterceptor extends Interceptor {
       );
       return;
     }
-    final route = routes.where((r) => r.method == options.method && r.pattern.hasMatch(path)).firstOrNull;
+    final history = options.method == 'GET' && path == '/loads' && options.queryParameters['scope'] == 'HISTORY';
+    final route = history
+        ? MockRoute('GET', RegExp(r'^/loads$'), fixture: 'loads_history.json')
+        : routes.where((r) => r.method == options.method && r.pattern.hasMatch(path)).firstOrNull;
 
     if (route == null) {
       handler.reject(

@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart' show Scrollable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tranix_app/app.dart';
@@ -45,16 +46,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('TRX-000123'), findsOneWidget);
-    expect(find.text('Traveling'), findsOneWidget);
+    expect(find.text('In Transit'), findsOneWidget);
     expect(find.text('Wish list'), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Murugan Traders'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Sign out'), 200);
+    await tester.scrollUntilVisible(find.text('Sign out'), 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out of Tranix?'), findsOneWidget);
+    await tester.tap(find.text('Sign out').last);
     await tester.pumpAndSettle();
     expect(find.text('Sign up'), findsOneWidget);
   });

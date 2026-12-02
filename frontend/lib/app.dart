@@ -28,6 +28,7 @@ class TranixApp extends ConsumerWidget {
       }
     });
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
       locale: Locale(language.name),

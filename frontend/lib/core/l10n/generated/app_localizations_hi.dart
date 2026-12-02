@@ -129,7 +129,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadStatusAccepted => 'स्वीकार हुआ';
 
   @override
-  String get loadStatusAmountNegotiation => 'राशि अनुरोध';
+  String get loadStatusAmountNegotiation => 'भाड़ा बातचीत लंबित';
 
   @override
   String get loadStatusWaitingForPickup => 'पिकअप का इंतज़ार';
@@ -138,7 +138,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadStatusLocationReached => 'पिकअप स्थान पर पहुँचे';
 
   @override
-  String get loadStatusPickedUp => 'माल उठाया गया';
+  String get loadStatusPickedUp => 'माल उठाया';
 
   @override
   String get loadStatusTraveling => 'रास्ते में';
@@ -153,16 +153,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loadStatusCancelled => 'रद्द हुआ';
 
   @override
-  String get paymentStatusPending => 'भुगतान बाकी';
+  String get paymentStatusPending => 'भुगतान लंबित';
 
   @override
-  String get paymentStatusPaid => 'भुगतान हुआ';
+  String get paymentStatusPaid => 'भुगतान किया बताया गया';
 
   @override
-  String get paymentStatusConfirmed => 'भुगतान की पुष्टि हुई';
+  String get paymentStatusConfirmed => 'भुगतान प्राप्त';
 
   @override
-  String get paymentStatusDisputed => 'विवादित';
+  String get paymentStatusDisputed => 'भुगतान विवादित';
 
   @override
   String get statusUnknown => 'अज्ञात';
@@ -648,10 +648,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noNotifications => 'कोई सूचना नहीं';
 
   @override
-  String get latestTranixMessage => 'ट्रानिक्स की ओर से';
+  String get latestTranixMessage => 'Tranix घोषणाएँ';
 
   @override
-  String get latestTripUpdate => 'ताज़ा यात्रा अपडेट';
+  String get latestTripUpdate => 'हाल के अपडेट';
 
   @override
   String get postLoad => 'लोड पोस्ट करें';
@@ -906,7 +906,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get offDuty => 'ड्यूटी से बाहर';
 
   @override
-  String get goOnDutyHint => 'यात्रा सुझाव पाने के लिए ड्यूटी पर आएँ';
+  String get goOnDutyHint =>
+      'अभी आपको नए सुझाव नहीं मिलेंगे। उपयुक्त यात्राओं के लिए ड्यूटी पर जाएँ।';
 
   @override
   String get myTruck => 'मेरा ट्रक';
@@ -975,16 +976,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invitations => 'संगठन के निमंत्रण';
 
   @override
-  String get sortNearest => 'सबसे पास';
+  String get sortNearest => 'निकटतम पिकअप';
 
   @override
-  String get sortAmount => 'राशि';
+  String get sortAmount => 'सबसे अधिक भुगतान';
 
   @override
-  String get sortEarliest => 'सबसे पहले';
+  String get sortEarliest => 'सबसे पहले पिकअप';
 
   @override
-  String get acceptTrip => 'स्वीकार करें';
+  String get acceptTrip => 'यात्रा स्वीकारें';
 
   @override
   String get acceptConfirmTitle => 'यह यात्रा स्वीकार करें?';
@@ -1021,7 +1022,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get topUpToSeeTrips => 'यात्राएँ देखने के लिए टॉप अप करें';
 
   @override
-  String get noSuggestions => 'अभी कोई यात्रा नहीं। कुछ मिनटों में नई आएँगी।';
+  String get noSuggestions =>
+      'अभी कोई यात्रा उपलब्ध नहीं। उपयुक्त लोड आने पर यहाँ दिखेंगे।';
 
   @override
   String get driverSection => 'ड्राइवर';
@@ -1048,7 +1050,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navigate => 'रास्ता दिखाएँ';
 
   @override
-  String get requestAmount => 'नई राशि माँगें';
+  String get requestAmount => 'भाड़ा संशोधन माँगें';
 
   @override
   String amountUsed(int used, int limit) {
@@ -1227,7 +1229,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get referenceOptional => 'संदर्भ (वैकल्पिक)';
 
   @override
-  String get confirmReceived => 'मिला — पुष्टि करें';
+  String get confirmReceived => 'भुगतान मिलने की पुष्टि';
 
   @override
   String get disputePayment => 'विवाद';
@@ -1249,13 +1251,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get agreedTotal => 'तय राशि';
+  String get agreedTotal => 'कुल तय राशि';
 
   @override
-  String get receivedTotal => 'मिला';
+  String get receivedTotal => 'प्राप्त राशि';
 
   @override
-  String get pendingTotal => 'बाकी';
+  String get pendingTotal => 'लंबित राशि';
 
   @override
   String rateTitle(String name) {
@@ -1312,13 +1314,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get evDriverCancelled => 'ड्राइवर ने रद्द किया';
 
   @override
-  String get myList => 'मेरी सूची';
+  String get myList => 'सहेजे ट्रक';
 
   @override
-  String get fromMyTrips => 'मेरी यात्राओं से';
+  String get fromMyTrips => 'पिछली यात्राएँ';
 
   @override
-  String get findOrganization => 'संगठन खोजें';
+  String get findOrganization => 'ट्रांसपोर्टर खोजें';
 
   @override
   String get searchOrgHint => 'संगठन का नाम या कोड';
@@ -1415,7 +1417,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchFarmers => 'नाम, मोबाइल या गाँव से खोजें';
 
   @override
-  String get postForFarmer => 'किसान के लिए पोस्ट करें';
+  String get postForFarmer => 'किसान के लिए अनुरोध बनाएँ';
 
   @override
   String get chooseFarmer => 'किसान चुनें';
@@ -1448,7 +1450,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notAllocated => 'आवंटित नहीं';
 
   @override
-  String get addOrgTruck => 'ट्रक जोड़ें';
+  String get addOrgTruck => 'ट्रक पंजीकृत करें';
 
   @override
   String get inviteDriver => 'ड्राइवर को बुलाएँ';
@@ -1457,7 +1459,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invitedLabel => 'बुलाया गया — जुड़ने का इंतज़ार';
 
   @override
-  String get allocateAction => 'ट्रक आवंटित करें';
+  String get allocateAction => 'ट्रक सौंपें';
 
   @override
   String get pauseAction => 'रोकें';
@@ -1533,10 +1535,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noIncomingLoads => 'आपकी ओर कोई लोड नहीं आ रहा।';
 
   @override
-  String get receiptTitle => 'डिलीवरी रसीद';
+  String get receiptTitle => 'डिलीवरी की पुष्टि करें';
 
   @override
-  String get receiptPhotos => 'रसीद फ़ोटो (1 से 5)';
+  String get receiptPhotos => 'मिले माल या रसीद की 1–5 फ़ोटो अपलोड करें।';
 
   @override
   String get conditionFull => 'पूरा मिला';
@@ -1551,7 +1553,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get remarksRequired => 'कमी या नुकसान बताएँ';
 
   @override
-  String get receiptSent => 'रसीद भेज दी गई';
+  String get receiptSent => 'डिलीवरी पुष्टि सफलतापूर्वक जमा हुई।';
 
   @override
   String expectedDelivery(String time) {
@@ -1914,7 +1916,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get welcomeOrgBody =>
-      'अपना बेड़ा ट्रानिक्स पर चलाएँ: आपके ट्रक और ड्राइवरों को लोड मिलते हैं और आप हर ट्रिप देखते हैं।';
+      'अपने बेड़े, ड्राइवर आवंटन और परिवहन को एक जगह से संभालें।';
 
   @override
   String get welcomeOrg1 => 'ट्रक जोड़ें और ड्राइवरों को आमंत्रित करें';
@@ -1956,7 +1958,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchTrips => 'कोड, माल या जगह';
 
   @override
-  String get searchLoads => 'कोड, माल या जगह';
+  String get searchLoads => 'लोड ID, माल या जगह से खोजें';
 
   @override
   String get noMatches => 'खोज या फ़िल्टर से कुछ नहीं मिला';
@@ -2028,11 +2030,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get amountLabel => 'राशि';
 
   @override
-  String get navIncoming => 'आने वाले';
+  String get navIncoming => 'आने वाले लोड';
 
   @override
   String get incomingLoadsHint =>
-      'आपके पास आ रहा माल। ट्रैक करने और डिलीवरी की पुष्टि के लिए लोड खोलें।';
+      'अपने पास आ रहे लोड देखें, ट्रैक करें और प्राप्ति की पुष्टि करें।';
 
   @override
   String get filterAwaitingPickup => 'पिकअप से पहले';
@@ -2050,7 +2052,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sortEtaSoonest => 'पहले पहुँचने वाले';
 
   @override
-  String get sortNewest => 'नया पिकअप';
+  String get sortNewest => 'पिकअप तारीख (नई)';
 
   @override
   String get sortOldest => 'पुराना पिकअप';
@@ -2062,7 +2064,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get actionShowOtp => 'डिलीवरी OTP देखें';
 
   @override
-  String get actionViewDetails => 'विवरण देखें';
+  String get actionViewDetails => 'लोड विवरण देखें';
 
   @override
   String photoCount(int count) {
@@ -2079,9 +2081,541 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addNote => 'नोट जोड़ें (वैकल्पिक)';
 
   @override
-  String get confirmReceiptTitle => 'डिलीवरी रसीद जमा करें?';
+  String get confirmReceiptTitle => 'डिलीवरी की पुष्टि करें?';
 
   @override
   String get confirmReceiptBody =>
-      'इस लोड की रसीद केवल एक बार भेजी जा सकती है।';
+      'मिला माल और फ़ोटो सही हैं या जाँचें। जमा करने के बाद पुष्टि इस लोड पर दर्ज होगी।';
+
+  @override
+  String get postNewLoad => 'नया लोड पोस्ट करें';
+
+  @override
+  String get postTransportRequest => 'परिवहन अनुरोध पोस्ट करें';
+
+  @override
+  String get myLoads => 'मेरे लोड';
+
+  @override
+  String get myActiveRequests => 'मेरे सक्रिय अनुरोध';
+
+  @override
+  String get tabOngoingTrips => 'जारी यात्राएँ';
+
+  @override
+  String get tabActiveLoads => 'सक्रिय लोड';
+
+  @override
+  String get tabRecentActivity => 'हाल की गतिविधि';
+
+  @override
+  String get emptyOngoing =>
+      'कोई यात्रा जारी नहीं। ड्राइवर के स्वीकार करते ही लोड यहाँ दिखेगा।';
+
+  @override
+  String get emptyActive =>
+      'कोई लोड ड्राइवर का इंतज़ार नहीं कर रहा। नया लोड पोस्ट करें।';
+
+  @override
+  String get emptyActivity => 'अभी कोई हाल का अपडेट नहीं।';
+
+  @override
+  String get navLoadHistory => 'लोड इतिहास';
+
+  @override
+  String get viewLoadDetails => 'लोड विवरण देखें';
+
+  @override
+  String get paymentPaidDriver => 'भुगतान बताया गया, पुष्टि करें';
+
+  @override
+  String get pickupDetailsTitle => 'पिकअप विवरण';
+
+  @override
+  String get senderInfoTitle => 'भेजने वाले की जानकारी';
+
+  @override
+  String get goodsDetailsTitle => 'माल विवरण';
+
+  @override
+  String get dropDetailsTitle => 'डिलीवरी विवरण';
+
+  @override
+  String get receiverInfoTitle => 'प्राप्तकर्ता की जानकारी';
+
+  @override
+  String get paymentDetailsTitle => 'भुगतान विवरण';
+
+  @override
+  String get offerPrefsTitle => 'ऑफ़र प्राथमिकताएँ';
+
+  @override
+  String get stepDetails => 'विवरण';
+
+  @override
+  String get stepReview => 'जाँचें';
+
+  @override
+  String get stepPosted => 'पोस्ट हुआ';
+
+  @override
+  String get histAll => 'सभी';
+
+  @override
+  String get histCompleted => 'पूर्ण';
+
+  @override
+  String get histCancelled => 'रद्द';
+
+  @override
+  String get searchByLoadId => 'लोड ID से खोजें';
+
+  @override
+  String get dateRange => 'तारीख सीमा';
+
+  @override
+  String get clearDates => 'तारीख हटाएँ';
+
+  @override
+  String get partialResults =>
+      'केवल लोड हुए रिकॉर्ड दिख रहे हैं। पुराने के लिए और लोड करें।';
+
+  @override
+  String get emptyHistory =>
+      'अभी कोई पूरा लोड नहीं। डिलीवर और रद्द लोड यहाँ दिखेंगे।';
+
+  @override
+  String get searchWishlist => 'ट्रक, ड्राइवर या ट्रांसपोर्टर';
+
+  @override
+  String get filterTrucks => 'ट्रक';
+
+  @override
+  String get filterTransporters => 'ट्रांसपोर्टर';
+
+  @override
+  String savedCount(int count) {
+    return '$count सहेजे';
+  }
+
+  @override
+  String get grpPersonal => 'व्यक्तिगत जानकारी';
+
+  @override
+  String get grpVehicle => 'वाहन और दस्तावेज़';
+
+  @override
+  String get grpDocuments => 'दस्तावेज़';
+
+  @override
+  String get grpAccount => 'खाता और सुरक्षा';
+
+  @override
+  String get grpPrefs => 'प्राथमिकताएँ';
+
+  @override
+  String get menuPersonal => 'व्यक्तिगत विवरण';
+
+  @override
+  String get menuPersonalDesc => 'अपना नाम, ईमेल और पता देखें और बदलें।';
+
+  @override
+  String get menuAccount => 'खाते की जानकारी';
+
+  @override
+  String get menuAccountDesc => 'अपने खाते के प्रकार का विवरण संभालें।';
+
+  @override
+  String get menuDocs => 'व्यक्तिगत दस्तावेज़';
+
+  @override
+  String get menuDocsDesc => 'पहचान दस्तावेज़ अपलोड करें और संभालें।';
+
+  @override
+  String get menuVerify => 'पहचान सत्यापन';
+
+  @override
+  String get menuVehicle => 'मेरा वाहन';
+
+  @override
+  String get menuVehicleDesc => 'ट्रक विवरण और वाहन दस्तावेज़ संभालें।';
+
+  @override
+  String get menuSaved => 'सहेजे दस्तावेज़';
+
+  @override
+  String get menuSavedDesc => 'अपने सहेजे परिवहन दस्तावेज़ देखें।';
+
+  @override
+  String get menuWallet => 'मेरा वॉलेट';
+
+  @override
+  String get menuWalletDesc => 'बैलेंस और लेन-देन देखें।';
+
+  @override
+  String get menuNotifications => 'सूचनाएँ';
+
+  @override
+  String get menuNotificationsDesc => 'यात्रा, वॉलेट और खाते के अलर्ट पढ़ें।';
+
+  @override
+  String get menuMobile => 'मोबाइल नंबर बदलें';
+
+  @override
+  String get menuMobileDesc => 'OTP से साइन-इन नंबर बदलें।';
+
+  @override
+  String get menuLanguage => 'ऐप की भाषा';
+
+  @override
+  String get menuLanguageDesc => 'अंग्रेज़ी, तमिल या हिन्दी चुनें।';
+
+  @override
+  String get signOutTitle => 'Tranix से साइन आउट करें?';
+
+  @override
+  String get signOutBody => 'दोबारा साइन इन के लिए मोबाइल नंबर और OTP चाहिए।';
+
+  @override
+  String profileComplete(int percent) {
+    return 'प्रोफ़ाइल पूर्णता: $percent%';
+  }
+
+  @override
+  String get profileAllDone => 'सभी ज़रूरी विवरण भरे हैं।';
+
+  @override
+  String get profileMissing => 'क्या बाकी है देखने के लिए सत्यापन खोलें।';
+
+  @override
+  String trustScoreOf(int score) {
+    return 'भरोसा स्कोर: $score/100';
+  }
+
+  @override
+  String get trustExplain =>
+      'भरोसा स्कोर 70 से शुरू होता है और Tranix पर विश्वसनीयता दिखाता है। यह समय पर पूरी यात्राओं, देरी, रद्दीकरण, रेटिंग, सही पाई गई शिकायतों, भुगतान पुष्टि और विवादों तथा Tranix के बदलावों से बदलता है।';
+
+  @override
+  String get onDutyHint => 'आप यात्रा सुझाव पाने के लिए उपलब्ध हैं।';
+
+  @override
+  String get bannerOnDuty =>
+      'आप ड्यूटी पर हैं। अपने वाहन के लायक यात्राएँ देखें।';
+
+  @override
+  String get declineAction => 'अस्वीकार करें';
+
+  @override
+  String invitedOn(String date) {
+    return 'आमंत्रण तारीख $date';
+  }
+
+  @override
+  String get viewSuggestions => 'सुझाव देखें';
+
+  @override
+  String get transactionHistory => 'लेन-देन इतिहास';
+
+  @override
+  String get renewUpload => 'नवीनीकरण / अपलोड';
+
+  @override
+  String get viewTrip => 'यात्रा देखें';
+
+  @override
+  String get pickupLabel => 'पिकअप';
+
+  @override
+  String get dropLabel => 'डिलीवरी';
+
+  @override
+  String get goodsLabel => 'माल';
+
+  @override
+  String get quantityLabel => 'मात्रा';
+
+  @override
+  String get weightLabel => 'कुल वज़न';
+
+  @override
+  String get agreedPayment => 'तय यात्रा भुगतान';
+
+  @override
+  String get shipperTrust => 'भेजने वाले का भरोसा स्कोर';
+
+  @override
+  String get preferredExplain =>
+      'इस भेजने वाले ने आपको अपनी पसंद सूची में रखा है।';
+
+  @override
+  String get tripProgress => 'यात्रा प्रगति';
+
+  @override
+  String get stageAccepted => 'यात्रा स्वीकृत';
+
+  @override
+  String get stageAtPickup => 'पिकअप पहुँचे';
+
+  @override
+  String get stageLoaded => 'लोडिंग पूरी';
+
+  @override
+  String get stageTransit => 'रास्ते में';
+
+  @override
+  String get stageAtDrop => 'गंतव्य पहुँचे';
+
+  @override
+  String get stageDone => 'डिलीवरी पूरी';
+
+  @override
+  String get startNavigation => 'नेविगेशन शुरू करें';
+
+  @override
+  String get confirmLoading => 'लोडिंग पूरी होने की पुष्टि';
+
+  @override
+  String get confirmDeliveryDone => 'डिलीवरी पूरी होने की पुष्टि';
+
+  @override
+  String get viewTripSummary => 'यात्रा सारांश देखें';
+
+  @override
+  String get tripDone => 'डिलीवरी पूरी हुई। यात्रा अब इतिहास में है।';
+
+  @override
+  String get roadHelp => 'आसपास की मदद और सड़क जानकारी';
+
+  @override
+  String get totalTrips => 'कुल यात्राएँ';
+
+  @override
+  String get searchTripId => 'यात्रा ID से खोजें';
+
+  @override
+  String get tripStatusLabel => 'यात्रा स्थिति';
+
+  @override
+  String get chooseMonth => 'महीना चुनें';
+
+  @override
+  String get vehicleRegNumber => 'वाहन पंजीकरण संख्या';
+
+  @override
+  String get bodyType => 'बॉडी प्रकार';
+
+  @override
+  String get loadCapacity => 'भार क्षमता (टन)';
+
+  @override
+  String get saveVehicle => 'वाहन विवरण सहेजें';
+
+  @override
+  String get truckDocsWhyTitle => 'ट्रक दस्तावेज़ क्यों ज़रूरी हैं?';
+
+  @override
+  String get truckDocsWhy =>
+      'लोड पाते रहने के लिए पंजीकरण और बीमा दस्तावेज़ अद्यतन रखें।';
+
+  @override
+  String validUntil(String date) {
+    return '$date तक मान्य';
+  }
+
+  @override
+  String get docMeaningApproved => 'दस्तावेज़ सत्यापित';
+
+  @override
+  String get docMeaningPending => 'सत्यापन जारी';
+
+  @override
+  String get docMeaningRejected => 'सुधरा दस्तावेज़ अपलोड करें';
+
+  @override
+  String get docMeaningExpiring => 'जल्द नवीनीकरण ज़रूरी';
+
+  @override
+  String get docMeaningExpired => 'मान्य दस्तावेज़ अपलोड करें';
+
+  @override
+  String get previewAction => 'पूर्वावलोकन';
+
+  @override
+  String get replaceAction => 'बदलें';
+
+  @override
+  String get orgOverview => 'संगठन अवलोकन';
+
+  @override
+  String get orgPurpose =>
+      'अपने बेड़े, ड्राइवर आवंटन और परिवहन को एक जगह से संभालें।';
+
+  @override
+  String get whatCanYouDo => 'आप यहाँ क्या कर सकते हैं?';
+
+  @override
+  String get availableTrucks => 'उपलब्ध ट्रक';
+
+  @override
+  String get availableDrivers => 'उपलब्ध ड्राइवर';
+
+  @override
+  String get pendingCount => 'लंबित कार्य';
+
+  @override
+  String get totalTrucks => 'कुल ट्रक';
+
+  @override
+  String get totalDrivers => 'कुल ड्राइवर';
+
+  @override
+  String get alertVerification => 'सत्यापन लंबित ड्राइवर';
+
+  @override
+  String get filterPendingVerification => 'सत्यापन लंबित';
+
+  @override
+  String get addInviteDriver => 'ड्राइवर जोड़ें / बुलाएँ';
+
+  @override
+  String get addInviteHint =>
+      'मौजूदा ड्राइवर जोड़ें या नए को अपने संगठन में बुलाएँ।';
+
+  @override
+  String get invitedSection => 'आमंत्रित, अभी शामिल नहीं';
+
+  @override
+  String get viewTripHistory => 'यात्रा इतिहास देखें';
+
+  @override
+  String get viewDriverDetails => 'ड्राइवर विवरण देखें';
+
+  @override
+  String get registerTruckHint =>
+      'अपने संगठन का वाहन पंजीकृत करें और ज़रूरी दस्तावेज़ अपलोड करें ताकि वह उपलब्ध हो।';
+
+  @override
+  String get vehicleInfo => 'वाहन जानकारी';
+
+  @override
+  String get viewTripsBy => 'यात्राएँ देखें';
+
+  @override
+  String get allTrips => 'सभी यात्राएँ';
+
+  @override
+  String get filterAccepted => 'स्वीकृत';
+
+  @override
+  String get tripInfo => 'यात्रा जानकारी';
+
+  @override
+  String get pickupDelivery => 'पिकअप और डिलीवरी';
+
+  @override
+  String get loadInfo => 'लोड जानकारी';
+
+  @override
+  String get paymentInfo => 'भुगतान जानकारी';
+
+  @override
+  String get contactInfo => 'संपर्क जानकारी';
+
+  @override
+  String get receiptSubmitted => 'डिलीवरी पुष्टि';
+
+  @override
+  String get receiptExplain =>
+      'मिले माल की जाँच करें और फ़ोटो के साथ डिलीवरी की पुष्टि जमा करें।';
+
+  @override
+  String get proofTitle => 'डिलीवरी प्रमाण';
+
+  @override
+  String get takePhoto => 'फ़ोटो लें';
+
+  @override
+  String get chooseGallery => 'गैलरी से चुनें';
+
+  @override
+  String get conditionQuestion => 'मिले माल की हालत कैसी है?';
+
+  @override
+  String get conditionFullDesc => 'पूरा माल अपेक्षित मात्रा और हालत में मिला।';
+
+  @override
+  String get conditionDamageDesc => 'कुछ माल कम है या खराब हालत में मिला।';
+
+  @override
+  String get issueType => 'समस्या का प्रकार';
+
+  @override
+  String get issueShortage => 'कमी';
+
+  @override
+  String get issueDamaged => 'खराब माल';
+
+  @override
+  String get issueBoth => 'दोनों';
+
+  @override
+  String get expectedQty => 'अपेक्षित मात्रा';
+
+  @override
+  String get receivedQty => 'प्राप्त मात्रा';
+
+  @override
+  String get damagedQty => 'खराब मात्रा';
+
+  @override
+  String get issueDescription => 'समस्या का विवरण';
+
+  @override
+  String get extraRemarks => 'अतिरिक्त टिप्पणी (वैकल्पिक)';
+
+  @override
+  String get extraRemarksHint => 'डिलीवरी के बारे में और विवरण लिखें...';
+
+  @override
+  String get confirmDeliveryAction => 'डिलीवरी की पुष्टि करें';
+
+  @override
+  String get filterNegotiation => 'भाड़ा बातचीत';
+
+  @override
+  String get sortDelivery => 'डिलीवरी तारीख';
+
+  @override
+  String get sortSoonest => 'निकटतम पिकअप तारीख';
+
+  @override
+  String get assignedDriverTitle => 'सौंपा गया ड्राइवर';
+
+  @override
+  String get callDriver => 'ड्राइवर को कॉल करें';
+
+  @override
+  String deliveredAt(String date) {
+    return 'डिलीवरी: $date';
+  }
+
+  @override
+  String createdOn(String date) {
+    return 'बनाया गया: $date';
+  }
+
+  @override
+  String get freightPaidByLine => 'भाड़ा देने वाला';
+
+  @override
+  String get rateHistory => 'भाड़ा बातचीत का इतिहास';
+
+  @override
+  String accountKind(String role) {
+    return '$role खाता';
+  }
+
+  @override
+  String get routeMapAction => 'मानचित्र पर देखें';
 }

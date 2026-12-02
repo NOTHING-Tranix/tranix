@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/providers.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/session/session_controller.dart';
 import '../../shared/models/models.dart';
 
@@ -30,50 +31,42 @@ class _ModuleWelcomeBannerState extends ConsumerState<ModuleWelcomeBanner> {
     if (title.isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Container(
+    return Card(
       key: const Key('welcome-banner'),
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          colors: [scheme.primary, Color.lerp(scheme.primary, scheme.tertiary, 0.6)!],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+      color: scheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 4, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(_icon(role), color: scheme.primary),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: text.titleMedium)),
+              IconButton(
+                key: const Key('welcome-close'),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(Icons.close),
+                onPressed: () async {
+                  await prefs.setBool(_key(role), true);
+                  if (mounted) setState(() {});
+                },
+              ),
+            ]),
+            Padding(padding: const EdgeInsets.only(right: 12), child: Text(body, style: text.bodySmall)),
+            const SizedBox(height: 8),
+            Text(l.whatCanYouDo, style: text.titleSmall),
+            for (final p in points)
+              Padding(
+                padding: const EdgeInsets.only(top: 2, right: 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.check_circle_outline, size: 16, color: context.statusColors.success),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(p, style: text.bodySmall)),
+                ]),
+              ),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Icon(_icon(role), color: scheme.onPrimary),
-            const SizedBox(width: 8),
-            Expanded(child: Text(title, style: text.titleMedium?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w700))),
-            IconButton(
-              key: const Key('welcome-close'),
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              icon: Icon(Icons.close, color: scheme.onPrimary),
-              onPressed: () async {
-                await prefs.setBool(_key(role), true);
-                if (mounted) setState(() {});
-              },
-            ),
-          ]),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Text(body, style: text.bodyMedium?.copyWith(color: scheme.onPrimary)),
-          ),
-          const SizedBox(height: 8),
-          for (final p in points)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, right: 8),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.check_circle, size: 18, color: scheme.onPrimary),
-                const SizedBox(width: 8),
-                Expanded(child: Text(p, style: text.bodySmall?.copyWith(color: scheme.onPrimary))),
-              ]),
-            ),
-        ],
       ),
     );
   }

@@ -27,10 +27,11 @@ class LoadsApi {
   Future<LoadDetail> update(String id, LoadCreate load) async =>
       LoadDetail.fromJson((await guardApi(() => _dio.put<Map<String, dynamic>>('/loads/$id', data: load.toJson()))).data!);
 
-  Future<Paged<LoadSummary>> list({required bool ongoing, String? farmerId, int page = 0}) async {
+  Future<Paged<LoadSummary>> list({required bool ongoing, String? farmerId, String? q, int page = 0}) async {
     final res = await guardApi(() => _dio.get<Map<String, dynamic>>('/loads', queryParameters: {
           'scope': ongoing ? 'ONGOING' : 'HISTORY',
           'farmerId': ?farmerId,
+          'q': ?q,
           'page': page,
         }));
     return Paged.fromJson(res.data!, LoadSummary.fromJson);
@@ -67,6 +68,11 @@ final loadListProvider = FutureProvider.autoDispose.family<Paged<LoadSummary>, b
 /// FN-03: loads posted for one farmer (scope, farmerId).
 final farmerLoadListProvider = FutureProvider.autoDispose.family<Paged<LoadSummary>, (bool, String)>(
   (ref, key) => ref.watchApi(loadsApiProvider).list(ongoing: key.$1, farmerId: key.$2),
+);
+
+/// History search by code, goods or place (`q`, contract §6).
+final historySearchProvider = FutureProvider.autoDispose.family<Paged<LoadSummary>, (String?, String)>(
+  (ref, key) => ref.watchApi(loadsApiProvider).list(ongoing: false, farmerId: key.$1, q: key.$2),
 );
 
 final loadDetailProvider = FutureProvider.autoDispose.family<LoadDetail, String>(

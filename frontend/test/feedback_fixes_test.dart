@@ -28,12 +28,12 @@ void main() {
 
   testWidgets('item 10: back on the home tab asks for a second press instead of leaving', (tester) async {
     await openAs(tester, 'Load Provider');
-    await tester.tap(find.text('History').last);
+    await tester.tap(find.text('Load History').last);
     await tester.pumpAndSettle();
     // back from another tab returns to home first
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Post a load'), findsOneWidget);
+    expect(find.text('Post a New Load'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(find.byKey(const Key('press-back-again')), findsOneWidget);
@@ -58,7 +58,7 @@ void main() {
     expect(c.read(appRefreshProvider.notifier).bump(minGap: const Duration(minutes: 1)), isFalse);
     expect(c.read(appRefreshProvider), before + 1);
     await tester.pumpAndSettle();
-    expect(find.text('Post a load'), findsOneWidget);
+    expect(find.text('Post a New Load'), findsOneWidget);
     unawaited(Future<void>.value());
   });
 

@@ -14,6 +14,7 @@ import '../../../core/settings_provider.dart';
 import '../../../core/utils/field_limits.dart';
 import '../../../core/utils/validators.dart';
 import '../../support/support_feature.dart' show requestAccountDeletion;
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../shared/models/models.dart';
 import '../../auth/presentation/auth_screens.dart' show MobileField;
@@ -42,77 +43,103 @@ class ProfileScreen extends ConsumerWidget {
         child: AsyncView(
           value: me,
           onRetry: () => refreshProfile(ref),
-          data: (m) => ListView(
-            padding: const EdgeInsets.all(16),
+          data: (m) {
+            final licence = m.role == Role.driver
+                ? ref.watch(verificationProvider).value?.documents.where((d) => d.type == DocumentType.drivingLicence).firstOrNull
+                : null;
+            return ListView(
+            padding: pagePadding(context),
             children: [
-              Row(
-                children: [
-                  CompletionRing(percent: m.profileCompletion),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+              AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    _PhotoAvatar(url: m.photoUrl),
+                    const SizedBox(width: Gap.lg),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(m.name, style: Theme.of(context).textTheme.titleLarge),
-                        Text('${roleLabel(l, m.role)} · +91 ${m.mobile}'),
-                        const SizedBox(height: 6),
-                        Wrap(spacing: 8, children: [verificationChip(context, m.verificationStatus), InkWell(key: const Key('trust-badge'), onTap: () => context.push(Routes.trustScore), child: TrustScoreBadge(score: m.trustScore))]),
-                      ],
+                        Text(l.accountKind(roleLabel(l, m.role))),
+                        Text('+91 ${m.mobile}', style: Theme.of(context).textTheme.bodySmall),
+                        const SizedBox(height: Gap.xs),
+                        verificationChip(context, m.verificationStatus),
+                      ]),
                     ),
-                  ),
-                  _PhotoAvatar(url: m.photoUrl),
-                ],
+                  ]),
+                  // Receivers have no Trust Score (D-29).
+                  if (m.role != Role.receiver)
+                    TrustScoreLine(key: const Key('trust-badge'), score: m.trustScore, onTap: () => context.push(Routes.trustScore)),
+                  const SizedBox(height: Gap.sm),
+                  Text(l.profileComplete(m.profileCompletion), style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: Gap.xs),
+                  LinearProgressIndicator(value: m.profileCompletion / 100, minHeight: 8, borderRadius: BorderRadius.circular(8)),
+                  Text(m.profileCompletion >= 100 ? l.profileAllDone : l.profileMissing, style: Theme.of(context).textTheme.bodySmall),
+                ]),
               ),
-              const SizedBox(height: 16),
-              // Verification (details, documents, review & submit) lives on its own page; this card leads there.
-              Card(
-                key: const Key('verification-card'),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  leading: const Icon(Icons.verified_user_outlined),
-                  title: Text(l.verificationTitle),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Row(children: [
-                      verificationChip(context, m.verificationStatus),
-                      const SizedBox(width: 8),
-                      Flexible(child: Text(l.overallProgress(m.profileCompletion), overflow: TextOverflow.ellipsis)),
-                    ]),
+              SectionTitle(l.grpPersonal),
+              _group([
+                _tile(Icons.person_outline, l.menuPersonal, l.menuPersonalDesc, () => context.push(Routes.profileEdit)),
+                _tile(Icons.phone_android, l.menuMobile, l.menuMobileDesc, () => context.push(Routes.profileMobile)),
+              ]),
+              SectionTitle(m.role == Role.driver ? l.grpVehicle : l.grpDocuments),
+              _group([
+                if (m.role == Role.driver)
+                  _tile(Icons.local_shipping_outlined, l.menuVehicle, l.menuVehicleDesc, () => context.push(Routes.driverTruckForm)),
+                _tile(Icons.description_outlined, l.menuDocs, l.menuDocsDesc, () => context.push(Routes.verification)),
+                if (m.role == Role.driver)
+                  _tile(Icons.folder_shared_outlined, l.menuSaved, l.menuSavedDesc, () => context.push(Routes.driverLocker)),
+              ]),
+              SectionTitle(l.grpAccount),
+              _group([
+                _tile(Icons.badge_outlined, l.menuAccount, l.menuAccountDesc, () => context.push(Routes.profileRole)),
+                // Verification (documents, review and submit) has its own page.
+                KeyedSubtree(
+                  key: const Key('verification-card'),
+                  child: _tile(
+                    Icons.verified_user_outlined,
+                    l.menuVerify,
+                    [
+                      '${verificationLabel(l, m.verificationStatus)} · ${l.overallProgress(m.profileCompletion)}',
+                      if (licence != null) '${l.docDrivingLicence}: ${documentState(context, licence).label}',
+                    ].join(String.fromCharCode(10)),
+                    () => context.push(Routes.verification),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push(Routes.verification),
                 ),
+              ]),
+              SectionTitle(l.grpPrefs),
+              _group([
+                _tile(Icons.translate, l.menuLanguage, l.menuLanguageDesc, () => _pickLanguage(context, ref)),
+                // Receivers have no wallet (D-25).
+                if (m.role != Role.receiver)
+                  _tile(Icons.account_balance_wallet_outlined, l.menuWallet, l.menuWalletDesc, () => context.push(Routes.wallet)),
+                _tile(Icons.notifications_none, l.menuNotifications, l.menuNotificationsDesc, () => context.push(Routes.notifications)),
+              ]),
+              const SizedBox(height: Gap.xl),
+              OutlinedButton.icon(
+                style: destructiveStyle(context),
+                onPressed: () async {
+                  final ok = await showConfirmSheet(context, title: l.signOutTitle, message: l.signOutBody, confirmLabel: l.actionSignOut);
+                  if (ok) await ref.read(sessionProvider.notifier).signOut();
+                },
+                icon: const Icon(Icons.logout),
+                label: Text(l.actionSignOut),
               ),
-              const SizedBox(height: 8),
-              _tile(context, Icons.person_outline, l.basicDetails, () => context.push(Routes.profileEdit)),
-              _tile(context, Icons.badge_outlined, l.roleDetails, () => context.push(Routes.profileRole)),
-              _tile(context, Icons.description_outlined, l.documents, () => context.push(Routes.verification)),
-              if (m.role == Role.driver) ...[
-                _tile(context, Icons.local_shipping_outlined, l.myTruck, () => context.push(Routes.driverTruckForm)),
-                _tile(context, Icons.folder_shared_outlined, l.locker, () => context.push(Routes.driverLocker)),
-              ],
-              // Receivers have no wallet (D-25).
-              if (m.role != Role.receiver)
-                _tile(context, Icons.account_balance_wallet_outlined, l.wallet, () => context.push(Routes.wallet)),
-              _tile(context, Icons.notifications_none, l.navNotifications, () => context.push(Routes.notifications)),
-              _tile(context, Icons.phone_android, l.changeMobile, () => context.push(Routes.profileMobile)),
-              _tile(context, Icons.translate, l.language, () => _pickLanguage(context, ref)),
-              _tile(context, Icons.logout, l.actionSignOut, () => ref.read(sessionProvider.notifier).signOut()),
             ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  static Widget _tile(BuildContext context, IconData icon, String title, VoidCallback onTap, {Widget? trailing}) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      trailing: trailing ?? const Icon(Icons.chevron_right),
-      onTap: onTap,
-    );
-  }
+  static Widget _group(List<Widget> tiles) => Card(clipBehavior: Clip.antiAlias, child: Column(children: tiles));
+
+  static Widget _tile(IconData icon, String title, String description, VoidCallback onTap) => ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(description),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      );
 
   static Future<void> _pickLanguage(BuildContext context, WidgetRef ref) async {
     const names = {Language.en: 'English', Language.ta: 'தமிழ்', Language.hi: 'हिन्दी'};
@@ -735,9 +762,11 @@ Future<void> showProfileSheet(BuildContext context, WidgetRef ref) {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.logout),
                   title: Text(l.actionSignOut),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(sheetContext);
-                    ref.read(sessionProvider.notifier).signOut();
+                    final session = outerRef.read(sessionProvider.notifier);
+                    final ok = await showConfirmSheet(outer, title: l.signOutTitle, message: l.signOutBody, confirmLabel: l.actionSignOut);
+                    if (ok) await session.signOut();
                   },
                 ),
               ],
