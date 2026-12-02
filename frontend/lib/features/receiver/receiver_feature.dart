@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import '../shared_shell/welcome_banner.dart';
 import '../../core/refresh.dart';
@@ -11,6 +13,7 @@ import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
 import '../../core/router/routes.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/labels.dart';
@@ -60,46 +63,144 @@ final receiverLoadsProvider =
     FutureProvider.autoDispose.family<List<Map<String, dynamic>>, bool>((ref, ongoing) => ref.watchApi(receiverApiProvider).loads(ongoing: ongoing));
 final receiverLoadProvider = FutureProvider.autoDispose.family<ReceiverLoad, String>((ref, id) => ref.watchApi(receiverApiProvider).detail(id));
 
+enum _LoadFilter { all, beforePickup, inTransit, arrived, delivered, cancelled }
+
+enum _LoadSort { serverOrder, etaSoonest, newest, oldest }
+
+bool _loadMatches(LoadStatus s, _LoadFilter f) => switch (f) {
+      _LoadFilter.all => true,
+      _LoadFilter.beforePickup => const {
+          LoadStatus.notAccepted,
+          LoadStatus.accepted,
+          LoadStatus.amountNegotiation,
+          LoadStatus.waitingForPickup,
+          LoadStatus.locationReached,
+        }.contains(s),
+      _LoadFilter.inTransit => s == LoadStatus.pickedUp || s == LoadStatus.traveling,
+      _LoadFilter.arrived => s == LoadStatus.arrivedDestination,
+      _LoadFilter.delivered => s == LoadStatus.delivered,
+      _LoadFilter.cancelled => s == LoadStatus.cancelled,
+    };
+
 /// RC-01 incoming loads (ongoing) / history.
-class ReceiverLoadsScreen extends ConsumerWidget {
+class ReceiverLoadsScreen extends ConsumerStatefulWidget {
   const ReceiverLoadsScreen({super.key, required this.ongoing});
 
   final bool ongoing;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReceiverLoadsScreen> createState() => _ReceiverLoadsScreenState();
+}
+
+class _ReceiverLoadsScreenState extends ConsumerState<ReceiverLoadsScreen> {
+  _LoadFilter _filter = _LoadFilter.all;
+  _LoadSort _sort = _LoadSort.serverOrder;
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final ongoing = widget.ongoing;
+    final filters = {
+      _LoadFilter.all: l.allItems,
+      if (ongoing) ...{
+        _LoadFilter.beforePickup: l.filterAwaitingPickup,
+        _LoadFilter.inTransit: l.filterInTransit,
+        _LoadFilter.arrived: l.loadStatusArrivedDestination,
+      } else ...{
+        _LoadFilter.delivered: l.loadStatusDelivered,
+        _LoadFilter.cancelled: l.loadStatusCancelled,
+      },
+    };
+    final sorts = {
+      _LoadSort.serverOrder: l.sortDefault,
+      if (ongoing) _LoadSort.etaSoonest: l.sortEtaSoonest,
+      _LoadSort.newest: l.sortNewest,
+      _LoadSort.oldest: l.sortOldest,
+    };
     return Scaffold(
       appBar: AppBar(title: Text(ongoing ? l.incomingLoads : l.navHistory), actions: const [NotificationBell(), ProfileAvatarButton()]),
       body: AsyncView(
         value: ref.watch(receiverLoadsProvider(ongoing)),
         onRetry: () => ref.invalidate(receiverLoadsProvider(ongoing)),
-        data: (list) => AppRefreshIndicator(
-                onRefresh: () async => ref.invalidate(receiverLoadsProvider(ongoing)),
-                child: ListView(padding: const EdgeInsets.all(16), children: [
-                  if (ongoing) const ModuleWelcomeBanner(),
-                  if (list.isEmpty) EmptyState(icon: Icons.inventory_2_outlined, message: ongoing ? l.noIncomingLoads : l.noLoads),
-                  for (final m in list)
-                    Builder(builder: (context) {
-                      final s = LoadSummary.fromJson(m);
-                      final eta = DateTime.tryParse('${m['deliveryEta']}');
-                      return Card(
-                        child: ListTile(
-                          title: Text(s.code),
-                          subtitle: Text([
-                            '${s.goodsType} · ${s.quantity} ${unitLabel(l, s.quantityUnit)}',
-                            '${s.pickupArea} → ${s.dropArea}',
-                            if (eta != null && ongoing) l.expectedDelivery(Fmt.dateTime(eta)),
-                          ].join('\n')),
-                          isThreeLine: true,
-                          trailing: StatusChip.load(context, s.status),
-                          onTap: () => context.push(Routes.receiverLoad(s.id)),
-                        ),
-                      );
-                    }),
+        data: (list) {
+          final all = [for (final m in list) (LoadSummary.fromJson(m), DateTime.tryParse('${m['deliveryEta']}'))];
+          final shown = all
+              .where((e) =>
+                  _loadMatches(e.$1.status, _filter) &&
+                  '${e.$1.code} ${e.$1.goodsType} ${e.$1.pickupArea} ${e.$1.dropArea}'.toLowerCase().contains(_query))
+              .toList();
+          final far = DateTime(9999);
+          switch (_sort) {
+            case _LoadSort.serverOrder:
+              break;
+            case _LoadSort.etaSoonest:
+              shown.sort((a, b) => (a.$2 ?? far).compareTo(b.$2 ?? far));
+            case _LoadSort.newest:
+              shown.sort((a, b) => b.$1.pickupWindowStart.compareTo(a.$1.pickupWindowStart));
+            case _LoadSort.oldest:
+              shown.sort((a, b) => a.$1.pickupWindowStart.compareTo(b.$1.pickupWindowStart));
+          }
+          return AppRefreshIndicator(
+            onRefresh: () async => ref.invalidate(receiverLoadsProvider(ongoing)),
+            child: ListView(padding: pagePadding(context), children: [
+              if (ongoing) const ModuleWelcomeBanner(),
+              if (list.isEmpty)
+                EmptyState(icon: Icons.inventory_2_outlined, message: ongoing ? l.noIncomingLoads : l.noLoads)
+              else ...[
+                if (ongoing) Text(l.incomingLoadsHint, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: Gap.md),
+                Row(children: [
+                  Expanded(child: SearchField(hint: l.searchLoads, onChanged: (v) => setState(() => _query = v))),
+                  PopupMenuButton<_LoadSort>(
+                    tooltip: l.sortBy,
+                    icon: const Icon(Icons.sort),
+                    initialValue: _sort,
+                    onSelected: (v) => setState(() => _sort = v),
+                    itemBuilder: (_) => [for (final e in sorts.entries) PopupMenuItem(value: e.key, child: Text(e.value))],
+                  ),
                 ]),
-              ),
+                FilterTabs<_LoadFilter>(
+                  options: [for (final e in filters.entries) (e.key, e.value, all.where((x) => _loadMatches(x.$1.status, e.key)).length)],
+                  selected: _filter,
+                  onSelected: (f) => setState(() => _filter = f),
+                ),
+                if (shown.isEmpty) EmptyState(icon: Icons.search_off, message: l.noMatches),
+                for (final (s, eta) in shown) _IncomingCard(load: s, eta: ongoing ? eta : null),
+              ],
+            ]),
+          );
+        },
       ),
+    );
+  }
+}
+
+class _IncomingCard extends StatelessWidget {
+  const _IncomingCard({required this.load, this.eta});
+
+  final LoadSummary load;
+  final DateTime? eta;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    void open() => context.push(Routes.receiverLoad(load.id));
+    final (label, icon) = switch (load.status) {
+      LoadStatus.arrivedDestination => (l.actionShowOtp, Icons.password),
+      LoadStatus.pickedUp || LoadStatus.traveling => (l.actionTrack, Icons.location_on_outlined),
+      _ => (l.actionViewDetails, Icons.chevron_right),
+    };
+    return AppCard(
+      onTap: open,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        CardHeader(load.code, badge: StatusChip.load(context, load.status)),
+        InfoRow(Icons.inventory_2_outlined, '${load.goodsType} · ${load.quantity} ${unitLabel(l, load.quantityUnit)}'),
+        InfoRow(Icons.route_outlined, '${load.pickupArea} → ${load.dropArea}'),
+        if (eta != null) InfoRow(Icons.schedule, l.expectedDelivery(Fmt.dateTime(eta!))),
+        const SizedBox(height: Gap.md),
+        OutlinedButton.icon(onPressed: open, icon: Icon(icon), label: Text(label)),
+      ]),
     );
   }
 }
@@ -123,10 +224,17 @@ class ReceiverLoadScreen extends ConsumerWidget {
           final d = r.detail;
           return AppRefreshIndicator(
             onRefresh: () async => ref.invalidate(receiverLoadProvider(id)),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Row(children: [Expanded(child: Text(d.code, style: Theme.of(context).textTheme.titleLarge)), StatusChip.load(context, d.status)]),
-              Text('${d.goodsType} · ${d.quantity} ${unitLabel(l, d.quantityUnit)}'),
-              Text('${l.sender}: ${d.senderName}'),
+            child: ListView(padding: pagePadding(context), children: [
+              AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  CardHeader(d.code, badge: StatusChip.load(context, d.status)),
+                  InfoRow(Icons.inventory_2_outlined, '${d.goodsType} · ${d.quantity} ${unitLabel(l, d.quantityUnit)}'),
+                  InfoRow(Icons.route_outlined, '${d.pickupArea} → ${d.dropArea}'),
+                  InfoRow(Icons.storefront_outlined, '${l.sender}: ${d.senderName}'),
+                  if (d.deliveryEta != null && d.status != LoadStatus.delivered && d.status != LoadStatus.cancelled)
+                    InfoRow(Icons.schedule, l.expectedDelivery(Fmt.dateTime(d.deliveryEta!))),
+                ]),
+              ),
               if (d.driver != null) DriverBlock(driver: d.driver!),
               if (d.status == LoadStatus.arrivedDestination)
                 OtpCodeCard(loadId: d.id, title: l.deliveryOtpTitle, hint: l.shareAfterChecking),
@@ -144,15 +252,55 @@ class ReceiverLoadScreen extends ConsumerWidget {
                   ),
                 ),
               if (r.canSubmitReceipt) _ReceiptForm(loadId: d.id),
-              const Divider(),
-              Text(l.timeline, style: Theme.of(context).textTheme.titleMedium),
-              for (final t in d.timeline)
-                ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const Icon(Icons.circle, size: 10),
-                    title: StatusChipText(status: t.status), trailing: Text(Fmt.dateTime(t.at))),
+              SectionTitle(l.timeline),
+              AppCard(
+                child: Column(children: [
+                  for (var i = 0; i < d.timeline.length; i++)
+                    _TimelineStep(entry: d.timeline[i], first: i == 0, last: i == d.timeline.length - 1),
+                ]),
+              ),
             ]),
           );
         },
       ),
+    );
+  }
+}
+
+/// One step of the delivery timeline; the latest step is highlighted.
+class _TimelineStep extends StatelessWidget {
+  const _TimelineStep({required this.entry, required this.first, required this.last});
+
+  final TimelineEntry entry;
+  final bool first;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final line = theme.colorScheme.outlineVariant;
+    Widget bar(bool hidden) => Expanded(child: Container(width: 2, color: hidden ? Colors.transparent : line));
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(
+          width: 24,
+          child: Column(children: [
+            bar(first),
+            Icon(last ? Icons.radio_button_checked : Icons.check_circle, size: 18, color: theme.colorScheme.primary),
+            bar(last),
+          ]),
+        ),
+        const SizedBox(width: Gap.md),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              StatusChipText(status: entry.status),
+              Text(Fmt.dateTime(entry.at), style: theme.textTheme.bodySmall),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -172,6 +320,8 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   String _condition = 'FULL';
   final _remarks = TextEditingController();
   bool _busy = false;
+  bool _note = false;
+  bool _remarksMissing = false;
   String? _error;
 
   @override
@@ -188,9 +338,12 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
   Future<void> _submit() async {
     final l = AppLocalizations.of(context);
     if (_condition == 'SHORTAGE_DAMAGE' && _remarks.text.trim().isEmpty) {
-      setState(() => _error = l.remarksRequired);
+      setState(() => _remarksMissing = true);
       return;
     }
+    final ok = await showConfirmSheet(context,
+        title: l.confirmReceiptTitle, message: l.confirmReceiptBody, confirmLabel: l.submitAction);
+    if (!ok || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -213,39 +366,92 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
     }
   }
 
+  Widget _thumbnail(AppLocalizations l, int i) {
+    return Stack(children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.memory(
+          Uint8List.fromList(_photos[i].bytes),
+          width: 96,
+          height: 96,
+          fit: BoxFit.cover,
+          semanticLabel: _photos[i].name,
+          errorBuilder: (_, _, _) => const SizedBox.square(dimension: 96, child: Icon(Icons.image_outlined)),
+        ),
+      ),
+      Positioned(
+        right: 0,
+        top: 0,
+        child: IconButton.filledTonal(
+          tooltip: l.removePhoto,
+          iconSize: 16,
+          icon: const Icon(Icons.close),
+          onPressed: _busy ? null : () => setState(() => _photos.removeAt(i)),
+        ),
+      ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(l.receiptTitle, style: Theme.of(context).textTheme.titleMedium),
-          Text(l.receiptPhotos),
-          Wrap(spacing: 8, children: [
-            for (var i = 0; i < _photos.length; i++)
-              InputChip(label: Text(_photos[i].name), onDeleted: _busy ? null : () => setState(() => _photos.removeAt(i))),
+    final theme = Theme.of(context);
+    final damaged = _condition == 'SHORTAGE_DAMAGE';
+    return AppCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(l.receiptTitle, style: theme.textTheme.titleLarge),
+        const SizedBox(height: Gap.sm),
+        Text('${l.receiptPhotos} *'),
+        Text(l.photoCount(_photos.length), style: theme.textTheme.bodySmall),
+        if (_photos.isNotEmpty) ...[
+          const SizedBox(height: Gap.sm),
+          Wrap(spacing: Gap.sm, runSpacing: Gap.sm, children: [for (var i = 0; i < _photos.length; i++) _thumbnail(l, i)]),
+        ],
+        const SizedBox(height: Gap.sm),
+        if (_photos.length < 5)
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => _add(PickSource.camera), icon: const Icon(Icons.photo_camera), label: Text(l.camera))),
+            const SizedBox(width: Gap.sm),
+            Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => _add(PickSource.gallery), icon: const Icon(Icons.photo), label: Text(l.gallery))),
           ]),
-          if (_photos.length < 5)
-            Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => _add(PickSource.camera), icon: const Icon(Icons.photo_camera), label: Text(l.camera))),
-              const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: _busy ? null : () => _add(PickSource.gallery), icon: const Icon(Icons.photo), label: Text(l.gallery))),
-            ]),
-          const SizedBox(height: 8),
-          SegmentedButton<String>(
-            segments: [
-              ButtonSegment(value: 'FULL', label: Text(l.conditionFull)),
-              ButtonSegment(value: 'SHORTAGE_DAMAGE', label: Text(l.conditionDamage)),
-            ],
-            selected: {_condition},
-            onSelectionChanged: (s) => setState(() => _condition = s.first),
-          ),
-          TextField(key: const Key('receipt-remarks'), controller: _remarks, maxLength: 500, decoration: InputDecoration(labelText: l.remarksLabel)),
-          if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          PrimaryButton(label: l.submitAction, loading: _busy, onPressed: _photos.isEmpty ? null : _submit),
-        ]),
-      ),
+        const SizedBox(height: Gap.md),
+        SegmentedButton<String>(
+          segments: [
+            ButtonSegment(value: 'FULL', label: Text(l.conditionFull)),
+            ButtonSegment(value: 'SHORTAGE_DAMAGE', label: Text(l.conditionDamage)),
+          ],
+          selected: {_condition},
+          onSelectionChanged: _busy
+              ? null
+              : (s) => setState(() {
+                    _condition = s.first;
+                    _remarksMissing = false;
+                  }),
+        ),
+        const SizedBox(height: Gap.md),
+        // Remarks are required for shortage/damage and optional otherwise.
+        if (damaged || _note || _remarks.text.isNotEmpty)
+          TextField(
+            key: const Key('receipt-remarks'),
+            controller: _remarks,
+            maxLength: 500,
+            minLines: 2,
+            maxLines: 4,
+            onChanged: (_) {
+              if (_remarksMissing) setState(() => _remarksMissing = false);
+            },
+            decoration: InputDecoration(
+              labelText: damaged ? '${l.remarksLabel} *' : l.remarksLabel,
+              errorText: _remarksMissing ? l.remarksRequired : null,
+            ),
+          )
+        else
+          TextButton.icon(onPressed: () => setState(() => _note = true), icon: const Icon(Icons.edit_note), label: Text(l.addNote)),
+        if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+        if (_photos.isEmpty) Text(l.photoRequired, style: theme.textTheme.bodySmall),
+        const SizedBox(height: Gap.sm),
+        PrimaryButton(label: l.submitAction, loading: _busy, onPressed: _photos.isEmpty ? null : _submit),
+      ]),
     );
   }
 }

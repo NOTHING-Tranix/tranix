@@ -12,7 +12,9 @@
   "pickupWindowStart": "2026-11-21T03:30:00Z",
   "agreedAmountInr": 18500,
   "paymentStatus": "PENDING",
-  "postedForFarmerName": null
+  "postedForFarmerName": null,
+  "driverId": "00000000-0000-4000-8000-0000000000c1",
+  "truckId": "00000000-0000-4000-8000-0000000000b1"
  },
  {
   "id": "a1b2c3d4-0000-4000-8000-000000000124",

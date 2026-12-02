@@ -78,7 +78,7 @@ final recentTripsProvider = FutureProvider.autoDispose<List<(String, String)>>((
       final api = ref.watch(receiverApiProvider);
       return [for (final ongoing in [true, false]) for (final m in await api.loads(ongoing: ongoing)) ('${m['id']}', '${m['code']}')];
     case Role.organization:
-      return [for (final s in await ref.watch(orgApiProvider).trips()) (s.id, s.code)];
+      return [for (final t in await ref.watch(orgApiProvider).trips()) (t.load.id, t.load.code)];
     default:
       return const [];
   }

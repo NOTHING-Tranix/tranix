@@ -1942,4 +1942,146 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get welcomeReceiver3 => 'फ़ोटो के साथ माल की हालत बताएँ';
+
+  @override
+  String get searchLabel => 'खोजें';
+
+  @override
+  String get searchDrivers => 'नाम, मोबाइल या ट्रक';
+
+  @override
+  String get searchTrucks => 'ट्रक नंबर या ड्राइवर';
+
+  @override
+  String get searchTrips => 'कोड, माल या जगह';
+
+  @override
+  String get searchLoads => 'कोड, माल या जगह';
+
+  @override
+  String get noMatches => 'खोज या फ़िल्टर से कुछ नहीं मिला';
+
+  @override
+  String get clearFilters => 'खोज हटाएँ';
+
+  @override
+  String get filterInvited => 'आमंत्रित';
+
+  @override
+  String get docsVerified => 'दस्तावेज़ सत्यापित';
+
+  @override
+  String get docsExpiring => 'जल्द समाप्त';
+
+  @override
+  String get docsExpired => 'समाप्त';
+
+  @override
+  String get noDocuments => 'कोई दस्तावेज़ नहीं';
+
+  @override
+  String get viewTransactions => 'लेन-देन';
+
+  @override
+  String get pendingActions => 'ध्यान देने योग्य';
+
+  @override
+  String get noPendingActions => 'ध्यान देने के लिए कुछ नहीं';
+
+  @override
+  String get alertUnallocated => 'बिना ट्रक वाले ड्राइवर';
+
+  @override
+  String get operationsTitle => 'संचालन सारांश';
+
+  @override
+  String get totalLabel => 'कुल';
+
+  @override
+  String get recentTrips => 'हाल की यात्राएँ';
+
+  @override
+  String get viewAll => 'सभी देखें';
+
+  @override
+  String get filterActive => 'सक्रिय';
+
+  @override
+  String get paymentLabel => 'भुगतान';
+
+  @override
+  String get tripDetails => 'यात्रा विवरण';
+
+  @override
+  String get trackingTitle => 'ट्रैकिंग';
+
+  @override
+  String get assignedDriver => 'ड्राइवर';
+
+  @override
+  String get assignedTruck => 'ट्रक';
+
+  @override
+  String get pickupTimeLabel => 'पिकअप';
+
+  @override
+  String get amountLabel => 'राशि';
+
+  @override
+  String get navIncoming => 'आने वाले';
+
+  @override
+  String get incomingLoadsHint =>
+      'आपके पास आ रहा माल। ट्रैक करने और डिलीवरी की पुष्टि के लिए लोड खोलें।';
+
+  @override
+  String get filterAwaitingPickup => 'पिकअप से पहले';
+
+  @override
+  String get filterInTransit => 'रास्ते में';
+
+  @override
+  String get sortBy => 'क्रम';
+
+  @override
+  String get sortDefault => 'डिफ़ॉल्ट क्रम';
+
+  @override
+  String get sortEtaSoonest => 'पहले पहुँचने वाले';
+
+  @override
+  String get sortNewest => 'नया पिकअप';
+
+  @override
+  String get sortOldest => 'पुराना पिकअप';
+
+  @override
+  String get actionTrack => 'लोड ट्रैक करें';
+
+  @override
+  String get actionShowOtp => 'डिलीवरी OTP देखें';
+
+  @override
+  String get actionViewDetails => 'विवरण देखें';
+
+  @override
+  String photoCount(int count) {
+    return '5 में से $count फ़ोटो';
+  }
+
+  @override
+  String get photoRequired => 'जमा करने के लिए कम से कम एक फ़ोटो जोड़ें';
+
+  @override
+  String get removePhoto => 'फ़ोटो हटाएँ';
+
+  @override
+  String get addNote => 'नोट जोड़ें (वैकल्पिक)';
+
+  @override
+  String get confirmReceiptTitle => 'डिलीवरी रसीद जमा करें?';
+
+  @override
+  String get confirmReceiptBody =>
+      'इस लोड की रसीद केवल एक बार भेजी जा सकती है।';
 }

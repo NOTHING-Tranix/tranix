@@ -11,8 +11,8 @@ Users include truck drivers and farmers with mid-range Android phones, patchy ne
 - Explain *why* something is blocked ("Top up ₹50 to post", "Complete verification to accept trips") with a button to fix it.
 
 ## Theme (Material 3)
-- Seed colour: Tranix blue `#1F4E79`; secondary amber `#F2A900` for highlights (on-duty, pending actions).
-- Status colours: success `#2E7D32`, warning `#ED6C02`, error `#C62828`, info `#0277BD`, neutral grey.
+- Primary blue `#2563EB`, navy text `#172B4D`, page `#F8FAFC`, border `#E2E8F0` (tokens in `core/theme/app_theme.dart`); secondary amber `#F2A900` for highlights (on-duty, pending actions).
+- Status colours: success `#15803D`, warning `#B45309`, error `#DC2626`, info `#0369A1`, neutral grey, each with a soft background.
 - Typography: system font (Roboto/Noto Sans Tamil/Devanagari for scripts). Body 16 sp minimum for drivers' screens; numbers (amount, OTP) 20–28 sp bold.
 - Light theme at launch; keep tokens ready for dark mode.
 
@@ -24,8 +24,8 @@ Users include truck drivers and farmers with mid-range Android phones, patchy ne
 | Amount negotiation | warning |
 | Location reached · Picked up · Traveling · Arrived | info (filled) |
 | Delivered | success |
-| Cancelled | error |
-| Payment Pending / Paid / Confirmed / Disputed | grey / info / success / error |
+| Cancelled | grey |
+| Payment Pending / Paid / Confirmed / Disputed | warning / info / success / error |
 
 ## Shared widgets (`core/widgets`)
 `PrimaryButton`, `StatusChip`, `MoneyText`, `OtpInput` (6 boxes, autofill), `CompletionRing`, `TrustScoreBadge`, `EmptyState`, `ErrorState` (retry), `OfflineBanner`, `DocumentTile` (status + expiry), `TimelineList`, `MapPreview`, `ConfirmSheet`, `BlockingReasonCard`.

@@ -3681,6 +3681,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report the condition of the goods with photos'**
   String get welcomeReceiver3;
+
+  /// No description provided for @searchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchLabel;
+
+  /// No description provided for @searchDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, mobile or truck'**
+  String get searchDrivers;
+
+  /// No description provided for @searchTrucks.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck number or driver'**
+  String get searchTrucks;
+
+  /// No description provided for @searchTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Code, goods or place'**
+  String get searchTrips;
+
+  /// No description provided for @searchLoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Code, goods or place'**
+  String get searchLoads;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches your search or filters'**
+  String get noMatches;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearFilters;
+
+  /// No description provided for @filterInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get filterInvited;
+
+  /// No description provided for @docsVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents verified'**
+  String get docsVerified;
+
+  /// No description provided for @docsExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get docsExpiring;
+
+  /// No description provided for @docsExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get docsExpired;
+
+  /// No description provided for @noDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents'**
+  String get noDocuments;
+
+  /// No description provided for @viewTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get viewTransactions;
+
+  /// No description provided for @pendingActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get pendingActions;
+
+  /// No description provided for @noPendingActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs your attention'**
+  String get noPendingActions;
+
+  /// No description provided for @alertUnallocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers without a truck'**
+  String get alertUnallocated;
+
+  /// No description provided for @operationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations summary'**
+  String get operationsTitle;
+
+  /// No description provided for @totalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalLabel;
+
+  /// No description provided for @recentTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent trips'**
+  String get recentTrips;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @filterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get filterActive;
+
+  /// No description provided for @paymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentLabel;
+
+  /// No description provided for @tripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details'**
+  String get tripDetails;
+
+  /// No description provided for @trackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get trackingTitle;
+
+  /// No description provided for @assignedDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get assignedDriver;
+
+  /// No description provided for @assignedTruck.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck'**
+  String get assignedTruck;
+
+  /// No description provided for @pickupTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupTimeLabel;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountLabel;
+
+  /// No description provided for @navIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming'**
+  String get navIncoming;
+
+  /// No description provided for @incomingLoadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods on their way to you. Open a load to track it and confirm delivery.'**
+  String get incomingLoadsHint;
+
+  /// No description provided for @filterAwaitingPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Before pickup'**
+  String get filterAwaitingPickup;
+
+  /// No description provided for @filterInTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'In transit'**
+  String get filterInTransit;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default order'**
+  String get sortDefault;
+
+  /// No description provided for @sortEtaSoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving first'**
+  String get sortEtaSoonest;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest pickup'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest pickup'**
+  String get sortOldest;
+
+  /// No description provided for @actionTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track load'**
+  String get actionTrack;
+
+  /// No description provided for @actionShowOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show delivery OTP'**
+  String get actionShowOtp;
+
+  /// No description provided for @actionViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get actionViewDetails;
+
+  /// No description provided for @photoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 5 photos'**
+  String photoCount(int count);
+
+  /// No description provided for @photoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo to submit'**
+  String get photoRequired;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @addNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get addNote;
+
+  /// No description provided for @confirmReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit delivery receipt?'**
+  String get confirmReceiptTitle;
+
+  /// No description provided for @confirmReceiptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send the receipt only once for this load.'**
+  String get confirmReceiptBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1,17 +1,33 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Tokens from docs/ui-guidelines.md.
+/// Design tokens (docs/ui-guidelines.md). Widgets read these through the theme, never as literals.
 abstract final class TranixColors {
-  static const seed = Color(0xFF1F4E79);
+  static const seed = Color(0xFF2563EB);
+  static const navy = Color(0xFF172B4D);
+  static const lightBlue = Color(0xFFEFF6FF);
+  static const page = Color(0xFFF8FAFC);
+  static const surfaceAlt = Color(0xFFF1F5F9);
+  static const border = Color(0xFFE2E8F0);
+  static const textSecondary = Color(0xFF64748B);
+  static const textMuted = Color(0xFF94A3B8);
   static const amber = Color(0xFFF2A900);
-  static const success = Color(0xFF2E7D32);
-  static const warning = Color(0xFFED6C02);
-  static const error = Color(0xFFC62828);
-  static const info = Color(0xFF0277BD);
-  static const neutral = Color(0xFF616161);
+  static const success = Color(0xFF15803D);
+  static const warning = Color(0xFFB45309);
+  static const error = Color(0xFFDC2626);
+  static const info = Color(0xFF0369A1);
+  static const neutral = Color(0xFF475569);
 }
 
-/// Status colours as a theme extension so dark mode can supply its own later.
+/// 4 px spacing scale.
+abstract final class Gap {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+}
+
+/// Status colours (foreground + soft background) as a theme extension, one set per brightness.
 @immutable
 class StatusColors extends ThemeExtension<StatusColors> {
   const StatusColors({
@@ -20,6 +36,11 @@ class StatusColors extends ThemeExtension<StatusColors> {
     required this.error,
     required this.info,
     required this.neutral,
+    required this.successBg,
+    required this.warningBg,
+    required this.errorBg,
+    required this.infoBg,
+    required this.neutralBg,
   });
 
   static const light = StatusColors(
@@ -28,130 +49,156 @@ class StatusColors extends ThemeExtension<StatusColors> {
     error: TranixColors.error,
     info: TranixColors.info,
     neutral: TranixColors.neutral,
+    successBg: Color(0xFFDCFCE7),
+    warningBg: Color(0xFFFEF3C7),
+    errorBg: Color(0xFFFEE2E2),
+    infoBg: Color(0xFFE0F2FE),
+    neutralBg: TranixColors.surfaceAlt,
   );
 
-  final Color success;
-  final Color warning;
-  final Color error;
-  final Color info;
-  final Color neutral;
+  static const dark = StatusColors(
+    success: Color(0xFF4ADE80),
+    warning: Color(0xFFFBBF24),
+    error: Color(0xFFF87171),
+    info: Color(0xFF38BDF8),
+    neutral: Color(0xFFCBD5E1),
+    successBg: Color(0xFF052E16),
+    warningBg: Color(0xFF451A03),
+    errorBg: Color(0xFF450A0A),
+    infoBg: Color(0xFF082F49),
+    neutralBg: Color(0xFF334155),
+  );
 
-  @override
-  StatusColors copyWith({Color? success, Color? warning, Color? error, Color? info, Color? neutral}) {
-    return StatusColors(
-      success: success ?? this.success,
-      warning: warning ?? this.warning,
-      error: error ?? this.error,
-      info: info ?? this.info,
-      neutral: neutral ?? this.neutral,
-    );
+  final Color success, warning, error, info, neutral;
+  final Color successBg, warningBg, errorBg, infoBg, neutralBg;
+
+  Color backgroundOf(Color color) {
+    if (color == success) return successBg;
+    if (color == warning) return warningBg;
+    if (color == error) return errorBg;
+    if (color == info) return infoBg;
+    return neutralBg;
   }
 
   @override
-  StatusColors lerp(ThemeExtension<StatusColors>? other, double t) {
-    if (other is! StatusColors) return this;
-    return StatusColors(
-      success: Color.lerp(success, other.success, t)!,
-      warning: Color.lerp(warning, other.warning, t)!,
-      error: Color.lerp(error, other.error, t)!,
-      info: Color.lerp(info, other.info, t)!,
-      neutral: Color.lerp(neutral, other.neutral, t)!,
-    );
-  }
+  StatusColors copyWith() => this;
+
+  @override
+  StatusColors lerp(ThemeExtension<StatusColors>? other, double t) => other is StatusColors && t >= 0.5 ? other : this;
 }
 
 abstract final class AppTheme {
-  /// Light theme at launch (ui-guidelines). Body text ≥ 16 sp; buttons ≥ 48 dp tall.
-  /// One look everywhere: soft grey page, white rounded cards with a thin outline, filled rounded inputs,
-  /// bold titles and a clear bottom navigation (item 14).
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: TranixColors.seed,
-      primary: TranixColors.seed,
+  /// Light is the app default. Body text ≥ 16 sp; buttons ≥ 48 dp tall (ui-guidelines).
+  static ThemeData light() => _build(Brightness.light);
+
+  /// Prepared for later; not offered in the app yet.
+  static ThemeData dark() => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final page = isDark ? const Color(0xFF0F172A) : TranixColors.page;
+    final card = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final alt = isDark ? const Color(0xFF334155) : TranixColors.surfaceAlt;
+    final border = isDark ? const Color(0xFF334155) : TranixColors.border;
+    final text = isDark ? const Color(0xFFF1F5F9) : TranixColors.navy;
+    final secondaryText = isDark ? const Color(0xFF94A3B8) : TranixColors.textSecondary;
+    final status = isDark ? StatusColors.dark : StatusColors.light;
+    final scheme = ColorScheme.fromSeed(seedColor: TranixColors.seed, brightness: brightness).copyWith(
+      primary: isDark ? const Color(0xFF60A5FA) : TranixColors.seed,
+      onPrimary: isDark ? const Color(0xFF0F172A) : Colors.white,
+      primaryContainer: isDark ? const Color(0xFF1E3A8A) : TranixColors.lightBlue,
+      onPrimaryContainer: isDark ? const Color(0xFFDBEAFE) : TranixColors.navy,
       secondary: TranixColors.amber,
-      error: TranixColors.error,
-      surface: Colors.white,
+      secondaryContainer: status.warningBg,
+      onSecondaryContainer: status.warning,
+      error: status.error,
+      errorContainer: status.errorBg,
+      onErrorContainer: status.error,
+      surface: card,
+      onSurface: text,
+      onSurfaceVariant: secondaryText,
+      surfaceContainerHighest: alt,
+      outline: TranixColors.textMuted,
+      outlineVariant: border,
     );
-    const page = Color(0xFFF4F6FA);
-    const radius = 16.0;
-    final outline = scheme.outlineVariant.withValues(alpha: 0.6);
+    const radius = 14.0;
+    const controlRadius = 12.0;
     final base = ThemeData(colorScheme: scheme, useMaterial3: true, scaffoldBackgroundColor: page);
     final t = base.textTheme;
+    TextStyle? style(TextStyle? s, double size, FontWeight weight, [double height = 1.35]) =>
+        s?.copyWith(fontSize: size, fontWeight: weight, height: height, color: text);
+    OutlineInputBorder input(Color color, [double width = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(controlRadius),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(controlRadius));
+    const buttonText = TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
     return base.copyWith(
-      extensions: const [StatusColors.light],
+      extensions: [status],
       textTheme: t.copyWith(
-        headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
-        titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
-        titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        titleSmall: t.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-        bodyLarge: t.bodyLarge?.copyWith(fontSize: 16, height: 1.4),
-        bodyMedium: t.bodyMedium?.copyWith(fontSize: 16, height: 1.4),
-        bodySmall: t.bodySmall?.copyWith(fontSize: 13, height: 1.35, color: scheme.onSurfaceVariant),
-        labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        headlineSmall: style(t.headlineSmall, 24, FontWeight.w600),
+        titleLarge: style(t.titleLarge, 18, FontWeight.w600),
+        titleMedium: style(t.titleMedium, 16, FontWeight.w500),
+        titleSmall: style(t.titleSmall, 14, FontWeight.w600),
+        bodyLarge: style(t.bodyLarge, 16, FontWeight.w400, 1.4),
+        bodyMedium: style(t.bodyMedium, 16, FontWeight.w400, 1.4),
+        bodySmall: style(t.bodySmall, 13, FontWeight.w400)?.copyWith(color: secondaryText),
+        labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: page,
-        foregroundColor: scheme.onSurface,
+        foregroundColor: text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: false,
-        titleTextStyle: t.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: scheme.onSurface),
+        titleTextStyle: style(t.titleLarge, 22, FontWeight.w600),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: card,
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 6),
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: BorderSide(color: outline)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: BorderSide(color: border)),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: scheme.primary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
+        style: FilledButton.styleFrom(minimumSize: const Size(64, 48), shape: buttonShape, textStyle: buttonText),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          side: BorderSide(color: scheme.outline),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          shape: buttonShape,
+          side: BorderSide(color: scheme.primary),
+          textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(textStyle: const TextStyle(fontWeight: FontWeight.w600)),
+        style: TextButton.styleFrom(minimumSize: const Size(48, 44), shape: buttonShape, textStyle: buttonText),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: card,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.primary, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.error),
-        ),
+        hintStyle: const TextStyle(color: TranixColors.textMuted),
+        border: input(border),
+        enabledBorder: input(border),
+        disabledBorder: input(alt),
+        focusedBorder: input(scheme.primary, 2),
+        errorBorder: input(scheme.error),
+        focusedErrorBorder: input(scheme.error, 2),
       ),
       chipTheme: base.chipTheme.copyWith(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        side: BorderSide(color: scheme.outlineVariant),
+        side: BorderSide(color: border),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
-        backgroundColor: Colors.white,
+        backgroundColor: card,
         surfaceTintColor: Colors.transparent,
         elevation: 3,
         indicatorColor: scheme.primaryContainer,
@@ -166,22 +213,22 @@ abstract final class AppTheme {
       tabBarTheme: TabBarThemeData(
         labelStyle: const TextStyle(fontWeight: FontWeight.w700),
         unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
-        dividerColor: outline,
+        dividerColor: border,
       ),
-      dividerTheme: DividerThemeData(color: outline, space: 24),
+      dividerTheme: DividerThemeData(color: border, space: 24),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Colors.white,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: card,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: card,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: scheme.primary,

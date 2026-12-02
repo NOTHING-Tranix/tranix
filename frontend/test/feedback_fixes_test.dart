@@ -106,6 +106,8 @@ void main() {
     unawaited(c.read(routerProvider).push(Routes.verification));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.byKey(const Key('review-submit')), 200);
+    await tester.ensureVisible(find.byKey(const Key('review-submit')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('review-submit')));
     await tester.pumpAndSettle();
     expect(find.text('Check your details'), findsOneWidget);

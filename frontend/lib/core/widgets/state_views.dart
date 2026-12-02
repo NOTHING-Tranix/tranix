@@ -17,6 +17,40 @@ class LoadingView extends StatelessWidget {
   }
 }
 
+/// Placeholder cards while a list loads. Static, so it never blocks tests or drains the battery.
+class LoadingSkeleton extends StatelessWidget {
+  const LoadingSkeleton({super.key, this.count = 3});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
+    Widget bar(double width) => Container(
+          width: width,
+          height: 12,
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
+        );
+    return Semantics(
+      label: AppLocalizations.of(context).stateLoading,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < count; i++)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [bar(120), bar(200), bar(80)]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Empty state with optional action.
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, this.message, this.icon = Icons.inbox_outlined, this.action});

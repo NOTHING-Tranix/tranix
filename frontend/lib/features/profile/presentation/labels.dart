@@ -58,7 +58,7 @@ Widget documentChip(BuildContext context, DocumentStatus s) {
   return switch (s) {
     DocumentStatus.approved => StatusChip(label: l.docApproved, color: c.success),
     DocumentStatus.rejected => StatusChip(label: l.docRejected, color: c.error),
-    DocumentStatus.pending => StatusChip(label: l.docPending, color: c.info),
+    DocumentStatus.pending => StatusChip(label: l.docPending, color: c.warning),
     DocumentStatus.unknown => StatusChip(label: l.statusUnknown, color: c.neutral),
   };
 }

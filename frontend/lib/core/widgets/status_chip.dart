@@ -22,7 +22,7 @@ class StatusChip extends StatelessWidget {
       LoadStatus.arrivedDestination =>
         StatusChip(label: l.loadStatusArrivedDestination, color: c.info, filled: true),
       LoadStatus.delivered => StatusChip(label: l.loadStatusDelivered, color: c.success),
-      LoadStatus.cancelled => StatusChip(label: l.loadStatusCancelled, color: c.error),
+      LoadStatus.cancelled => StatusChip(label: l.loadStatusCancelled, color: c.neutral),
       LoadStatus.unknown => StatusChip(label: l.statusUnknown, color: c.neutral),
     };
   }
@@ -31,7 +31,7 @@ class StatusChip extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = context.statusColors;
     return switch (status) {
-      PaymentStatus.pending => StatusChip(label: l.paymentStatusPending, color: c.neutral),
+      PaymentStatus.pending => StatusChip(label: l.paymentStatusPending, color: c.warning),
       PaymentStatus.paid => StatusChip(label: l.paymentStatusPaid, color: c.info),
       PaymentStatus.confirmed => StatusChip(label: l.paymentStatusConfirmed, color: c.success),
       PaymentStatus.disputed => StatusChip(label: l.paymentStatusDisputed, color: c.error),
@@ -50,16 +50,15 @@ class StatusChip extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 132),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: filled ? color : color.withValues(alpha: 0.12),
+        color: filled ? color : context.statusColors.backgroundOf(color),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color),
       ),
       child: Text(
         label,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: filled ? Colors.white : color),
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: filled ? Theme.of(context).colorScheme.surface : color, fontSize: 13),
       ),
     );
   }

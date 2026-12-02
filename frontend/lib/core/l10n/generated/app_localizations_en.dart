@@ -1943,4 +1943,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get welcomeReceiver3 =>
       'Report the condition of the goods with photos';
+
+  @override
+  String get searchLabel => 'Search';
+
+  @override
+  String get searchDrivers => 'Name, mobile or truck';
+
+  @override
+  String get searchTrucks => 'Truck number or driver';
+
+  @override
+  String get searchTrips => 'Code, goods or place';
+
+  @override
+  String get searchLoads => 'Code, goods or place';
+
+  @override
+  String get noMatches => 'Nothing matches your search or filters';
+
+  @override
+  String get clearFilters => 'Clear search';
+
+  @override
+  String get filterInvited => 'Invited';
+
+  @override
+  String get docsVerified => 'Documents verified';
+
+  @override
+  String get docsExpiring => 'Expiring soon';
+
+  @override
+  String get docsExpired => 'Expired';
+
+  @override
+  String get noDocuments => 'No documents';
+
+  @override
+  String get viewTransactions => 'Transactions';
+
+  @override
+  String get pendingActions => 'Needs your attention';
+
+  @override
+  String get noPendingActions => 'Nothing needs your attention';
+
+  @override
+  String get alertUnallocated => 'Drivers without a truck';
+
+  @override
+  String get operationsTitle => 'Operations summary';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get recentTrips => 'Recent trips';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get filterActive => 'Active';
+
+  @override
+  String get paymentLabel => 'Payment';
+
+  @override
+  String get tripDetails => 'Trip details';
+
+  @override
+  String get trackingTitle => 'Tracking';
+
+  @override
+  String get assignedDriver => 'Driver';
+
+  @override
+  String get assignedTruck => 'Truck';
+
+  @override
+  String get pickupTimeLabel => 'Pickup';
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get navIncoming => 'Incoming';
+
+  @override
+  String get incomingLoadsHint =>
+      'Goods on their way to you. Open a load to track it and confirm delivery.';
+
+  @override
+  String get filterAwaitingPickup => 'Before pickup';
+
+  @override
+  String get filterInTransit => 'In transit';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortDefault => 'Default order';
+
+  @override
+  String get sortEtaSoonest => 'Arriving first';
+
+  @override
+  String get sortNewest => 'Newest pickup';
+
+  @override
+  String get sortOldest => 'Oldest pickup';
+
+  @override
+  String get actionTrack => 'Track load';
+
+  @override
+  String get actionShowOtp => 'Show delivery OTP';
+
+  @override
+  String get actionViewDetails => 'View details';
+
+  @override
+  String photoCount(int count) {
+    return '$count of 5 photos';
+  }
+
+  @override
+  String get photoRequired => 'Add at least one photo to submit';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get addNote => 'Add a note (optional)';
+
+  @override
+  String get confirmReceiptTitle => 'Submit delivery receipt?';
+
+  @override
+  String get confirmReceiptBody =>
+      'You can send the receipt only once for this load.';
 }

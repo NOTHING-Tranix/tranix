@@ -1967,4 +1967,146 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get welcomeReceiver3 =>
       'சரக்கின் நிலையைப் புகைப்படங்களுடன் தெரிவியுங்கள்';
+
+  @override
+  String get searchLabel => 'தேடல்';
+
+  @override
+  String get searchDrivers => 'பெயர், மொபைல் அல்லது லாரி';
+
+  @override
+  String get searchTrucks => 'லாரி எண் அல்லது ஓட்டுநர்';
+
+  @override
+  String get searchTrips => 'குறியீடு, சரக்கு அல்லது இடம்';
+
+  @override
+  String get searchLoads => 'குறியீடு, சரக்கு அல்லது இடம்';
+
+  @override
+  String get noMatches => 'தேடல் அல்லது வடிகட்டிக்கு எதுவும் பொருந்தவில்லை';
+
+  @override
+  String get clearFilters => 'தேடலை அழி';
+
+  @override
+  String get filterInvited => 'அழைக்கப்பட்டவர்';
+
+  @override
+  String get docsVerified => 'ஆவணங்கள் சரிபார்க்கப்பட்டன';
+
+  @override
+  String get docsExpiring => 'விரைவில் காலாவதி';
+
+  @override
+  String get docsExpired => 'காலாவதியானது';
+
+  @override
+  String get noDocuments => 'ஆவணங்கள் இல்லை';
+
+  @override
+  String get viewTransactions => 'பரிவர்த்தனைகள்';
+
+  @override
+  String get pendingActions => 'உங்கள் கவனம் தேவை';
+
+  @override
+  String get noPendingActions => 'கவனிக்க வேண்டியது எதுவும் இல்லை';
+
+  @override
+  String get alertUnallocated => 'லாரி இல்லாத ஓட்டுநர்கள்';
+
+  @override
+  String get operationsTitle => 'செயல்பாட்டுச் சுருக்கம்';
+
+  @override
+  String get totalLabel => 'மொத்தம்';
+
+  @override
+  String get recentTrips => 'சமீபத்திய பயணங்கள்';
+
+  @override
+  String get viewAll => 'அனைத்தையும் காண்க';
+
+  @override
+  String get filterActive => 'நடப்பில்';
+
+  @override
+  String get paymentLabel => 'கட்டணம்';
+
+  @override
+  String get tripDetails => 'பயண விவரங்கள்';
+
+  @override
+  String get trackingTitle => 'கண்காணிப்பு';
+
+  @override
+  String get assignedDriver => 'ஓட்டுநர்';
+
+  @override
+  String get assignedTruck => 'லாரி';
+
+  @override
+  String get pickupTimeLabel => 'ஏற்றும் நேரம்';
+
+  @override
+  String get amountLabel => 'தொகை';
+
+  @override
+  String get navIncoming => 'வருபவை';
+
+  @override
+  String get incomingLoadsHint =>
+      'உங்களுக்கு வரும் சரக்குகள். கண்காணிக்கவும் டெலிவரியை உறுதிசெய்யவும் ஒரு சரக்கைத் திறக்கவும்.';
+
+  @override
+  String get filterAwaitingPickup => 'ஏற்றுவதற்கு முன்';
+
+  @override
+  String get filterInTransit => 'வழியில்';
+
+  @override
+  String get sortBy => 'வரிசைப்படுத்து';
+
+  @override
+  String get sortDefault => 'இயல்பு வரிசை';
+
+  @override
+  String get sortEtaSoonest => 'முதலில் வருவது';
+
+  @override
+  String get sortNewest => 'புதிய ஏற்றம்';
+
+  @override
+  String get sortOldest => 'பழைய ஏற்றம்';
+
+  @override
+  String get actionTrack => 'சரக்கைக் கண்காணி';
+
+  @override
+  String get actionShowOtp => 'டெலிவரி OTP காட்டு';
+
+  @override
+  String get actionViewDetails => 'விவரங்களைக் காண்க';
+
+  @override
+  String photoCount(int count) {
+    return '5 இல் $count படங்கள்';
+  }
+
+  @override
+  String get photoRequired => 'சமர்ப்பிக்க குறைந்தது ஒரு படம் சேர்க்கவும்';
+
+  @override
+  String get removePhoto => 'படத்தை நீக்கு';
+
+  @override
+  String get addNote => 'குறிப்பு சேர் (விருப்பம்)';
+
+  @override
+  String get confirmReceiptTitle => 'டெலிவரி ரசீதைச் சமர்ப்பிக்கவா?';
+
+  @override
+  String get confirmReceiptBody =>
+      'இந்தச் சரக்குக்கு ரசீதை ஒருமுறை மட்டுமே அனுப்ப முடியும்.';
 }

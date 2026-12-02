@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/errors/error_messages.dart';
@@ -20,11 +21,22 @@ import '../../core/utils/validators.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/labels.dart';
 import '../../shared/models/models.dart';
-import '../driver/driver_feature.dart' show truckStatusLabel;
-import '../profile/presentation/labels.dart' show docTypeLabel, documentChip;
+import '../driver/driver_feature.dart' show truckStatusChip;
+import '../profile/presentation/labels.dart' show docTypeLabel, documentChip, verificationLabel;
 import '../notifications/notifications_feature.dart';
 import '../shared_shell/tab_screens.dart';
-import '../shipper/presentation/shipper_screens.dart' show LoadCard;
+
+/// `GET /org/trips` row: LoadSummary plus the assigned driver and truck ids.
+class OrgTrip {
+  OrgTrip(this.load, this.driverId, this.truckId);
+
+  factory OrgTrip.fromJson(Map<String, dynamic> j) =>
+      OrgTrip(LoadSummary.fromJson(j), j['driverId'] as String?, j['truckId'] as String?);
+
+  final LoadSummary load;
+  final String? driverId;
+  final String? truckId;
+}
 
 /// Contract §9 — Organization.
 class OrgApi {
@@ -70,9 +82,9 @@ class OrgApi {
 
   Map<String, dynamic> _tripQuery(String? by, String? id) => {'by': ?by, 'id': ?id};
 
-  Future<List<LoadSummary>> trips({String? by, String? id}) async => [
+  Future<List<OrgTrip>> trips({String? by, String? id}) async => [
         for (final e in (await guardApi(() => _dio.get<List<dynamic>>('/org/trips', queryParameters: _tripQuery(by, id)))).data!)
-          LoadSummary.fromJson(e as Map<String, dynamic>),
+          OrgTrip.fromJson(e as Map<String, dynamic>),
       ];
 
   Future<Uint8List> exportCsv({String? by, String? id}) async => Uint8List.fromList((await guardApi(() => _dio.get<List<int>>(
@@ -87,7 +99,7 @@ final orgDashboardProvider = FutureProvider.autoDispose<Map<String, dynamic>>((r
 final orgTrucksProvider = FutureProvider.autoDispose<List<Truck>>((ref) => ref.watchApi(orgApiProvider).trucks());
 final orgDriversProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.watchApi(orgApiProvider).drivers());
 final orgAllocationsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => ref.watchApi(orgApiProvider).allocations());
-final orgTripsProvider = FutureProvider.autoDispose.family<List<LoadSummary>, (String?, String?)>(
+final orgTripsProvider = FutureProvider.autoDispose.family<List<OrgTrip>, (String?, String?)>(
     (ref, k) => ref.watchApi(orgApiProvider).trips(by: k.$1, id: k.$2));
 
 void _refreshFleet(WidgetRef ref) {
@@ -128,40 +140,79 @@ class OrgDashboardScreen extends ConsumerWidget {
           final trucks = (d['trucks'] as Map?) ?? const {};
           final drivers = (d['drivers'] as Map?) ?? const {};
           int n(Object? v) => (v as num?)?.toInt() ?? 0;
-          Widget stat(String label, Object? value, IconData icon) => Card(
-                child: ListTile(leading: Icon(icon), title: Text(label), trailing: Text('${n(value)}', style: Theme.of(context).textTheme.titleLarge)),
-              );
+          void toTrucks() => context.go('${Routes.org}/trucks');
+          void toDrivers() => context.go('${Routes.org}/drivers');
+          void toTrips() => context.go('${Routes.org}/trips');
+          Widget stat(String label, Object? value, IconData icon, VoidCallback? onTap) =>
+              StatTile(label: label, value: n(value), icon: icon, onTap: onTap);
+          final alerts = [
+            (l.truckDocumentsPending, n(trucks['documentsPending']), Icons.description_outlined, toTrucks),
+            (l.docsExpiringSoon, n(trucks['documentsExpiring']), Icons.event_busy_outlined, toTrucks),
+            (l.alertUnallocated, n(drivers['unallocated']), Icons.person_off_outlined, toDrivers),
+          ].where((a) => a.$2 > 0).toList();
+          final recent = ref.watch(orgTripsProvider((null, null)));
           return AppRefreshIndicator(
-            onRefresh: () async => ref.invalidate(orgDashboardProvider),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            onRefresh: () async {
+              ref.invalidate(orgDashboardProvider);
+              ref.invalidate(orgTripsProvider((null, null)));
+            },
+            child: ListView(padding: pagePadding(context), children: [
               const ModuleWelcomeBanner(),
-              const HomeNotificationCards(),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.account_balance_wallet_outlined),
-                  title: Text(l.walletBalance),
-                  subtitle: MoneyText(n(d['walletBalanceInr']), large: true),
-                  trailing: TileAction(child: FilledButton.tonal(onPressed: () => context.push(Routes.wallet), child: Text(l.topUp))),
-                ),
+              AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.walletBalance, style: Theme.of(context).textTheme.bodySmall),
+                  MoneyText(n(d['walletBalanceInr']), large: true),
+                  const SizedBox(height: Gap.sm),
+                  Wrap(spacing: Gap.sm, runSpacing: Gap.sm, children: [
+                    FilledButton.icon(onPressed: () => context.push(Routes.wallet), icon: const Icon(Icons.add), label: Text(l.topUp)),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(Routes.wallet),
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      label: Text(l.viewTransactions),
+                    ),
+                  ]),
+                ]),
               ),
-              stat(l.activeTrips, d['activeTrips'], Icons.route),
-              stat(l.shippersPreferYou, d['preferredByShippersCount'], Icons.favorite),
-              Text(l.navTrucks, style: Theme.of(context).textTheme.titleMedium),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                Chip(label: Text('${n(trucks['total'])} ${l.navTrucks}')),
-                Chip(label: Text('${n(trucks['onTrip'])} ${l.truckOnTrip}')),
-                Chip(label: Text('${n(trucks['idle'])} ${l.idleLabel}')),
-                Chip(label: Text('${n(trucks['documentsPending'])} ${l.truckDocumentsPending}')),
-                Chip(label: Text('${n(trucks['documentsExpiring'])} ${l.docsExpiringSoon}')),
+              SectionTitle(l.operationsTitle),
+              StatGrid(children: [
+                stat(l.activeTrips, d['activeTrips'], Icons.route_outlined, toTrips),
+                stat(l.shippersPreferYou, d['preferredByShippersCount'], Icons.favorite_border, null),
               ]),
-              const SizedBox(height: 12),
-              Text(l.navDrivers, style: Theme.of(context).textTheme.titleMedium),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                Chip(label: Text('${n(drivers['total'])} ${l.navDrivers}')),
-                Chip(label: Text('${n(drivers['onDuty'])} ${l.onDuty}')),
-                Chip(label: Text('${n(drivers['onTrip'])} ${l.truckOnTrip}')),
-                Chip(label: Text('${n(drivers['unallocated'])} ${l.notAllocated}')),
+              SectionTitle(l.pendingActions),
+              if (alerts.isEmpty) AppCard(child: InfoRow(Icons.check_circle_outline, l.noPendingActions)),
+              for (final (label, count, icon, open) in alerts)
+                Card(
+                  color: context.statusColors.warningBg,
+                  child: ListTile(
+                    leading: Icon(icon, color: context.statusColors.warning),
+                    title: Text(label),
+                    trailing: Text('$count', style: Theme.of(context).textTheme.titleLarge),
+                    onTap: open,
+                  ),
+                ),
+              SectionTitle(l.navTrucks),
+              StatGrid(children: [
+                stat(l.totalLabel, trucks['total'], Icons.local_shipping_outlined, toTrucks),
+                stat(l.truckOnTrip, trucks['onTrip'], Icons.route_outlined, toTrucks),
+                stat(l.idleLabel, trucks['idle'], Icons.pause_circle_outline, toTrucks),
+                stat(l.truckDocumentsPending, trucks['documentsPending'], Icons.description_outlined, toTrucks),
               ]),
+              SectionTitle(l.navDrivers),
+              StatGrid(children: [
+                stat(l.totalLabel, drivers['total'], Icons.badge_outlined, toDrivers),
+                stat(l.onDuty, drivers['onDuty'], Icons.check_circle_outline, toDrivers),
+                stat(l.truckOnTrip, drivers['onTrip'], Icons.route_outlined, toDrivers),
+                stat(l.notAllocated, drivers['unallocated'], Icons.link_off, toDrivers),
+              ]),
+              const HomeNotificationCards(),
+              SectionTitle(l.recentTrips, trailing: TextButton(onPressed: toTrips, child: Text(l.viewAll))),
+              ...recent.when(
+                loading: () => [const LoadingSkeleton(count: 2)],
+                error: (e, _) => [ErrorState(error: e, onRetry: () => ref.invalidate(orgTripsProvider((null, null))))],
+                data: (list) => list.isEmpty
+                    ? [EmptyState(icon: Icons.route, message: l.noTrips)]
+                    : [for (final t in list.take(3)) _TripCard(trip: t)],
+              ),
             ]),
           );
         },
@@ -172,12 +223,61 @@ class OrgDashboardScreen extends ConsumerWidget {
 
 // ---------------------------------------------------------------- OR-02 trucks (A-802)
 
-class OrgTrucksScreen extends ConsumerWidget {
+/// Same 30-day window the server uses for `documentsExpiring`.
+bool _expiresWithin(Document d, int days) {
+  final on = DateTime.tryParse(d.expiresOn ?? '');
+  if (on == null) return false;
+  final now = DateTime.now();
+  return on.isBefore(DateTime(now.year, now.month, now.day + days));
+}
+
+Widget _truckDocsChip(BuildContext context, Truck t) {
+  final l = AppLocalizations.of(context);
+  final c = context.statusColors;
+  final docs = t.documents;
+  if (docs.isEmpty) return StatusChip(label: l.noDocuments, color: c.neutral);
+  if (docs.any((d) => d.status == DocumentStatus.rejected)) return documentChip(context, DocumentStatus.rejected);
+  if (docs.any((d) => _expiresWithin(d, 0))) return StatusChip(label: l.docsExpired, color: c.error);
+  if (docs.any((d) => _expiresWithin(d, 30))) return StatusChip(label: l.docsExpiring, color: c.warning);
+  if (docs.every((d) => d.status == DocumentStatus.approved)) return StatusChip(label: l.docsVerified, color: c.success);
+  return documentChip(context, DocumentStatus.pending);
+}
+
+enum _TruckFilter { all, available, allocated, onTrip, documentsPending, expiring, inactive }
+
+class OrgTrucksScreen extends ConsumerStatefulWidget {
   const OrgTrucksScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrgTrucksScreen> createState() => _OrgTrucksScreenState();
+}
+
+class _OrgTrucksScreenState extends ConsumerState<OrgTrucksScreen> {
+  _TruckFilter _filter = _TruckFilter.all;
+  String _query = '';
+
+  bool _matches(Truck t, _TruckFilter f) => switch (f) {
+        _TruckFilter.all => true,
+        _TruckFilter.available => t.status == TruckStatus.available,
+        _TruckFilter.allocated => t.status == TruckStatus.allocated,
+        _TruckFilter.onTrip => t.status == TruckStatus.onTrip,
+        _TruckFilter.documentsPending => t.status == TruckStatus.documentsPending,
+        _TruckFilter.expiring => t.documents.any((d) => _expiresWithin(d, 30)),
+        _TruckFilter.inactive => t.status == TruckStatus.inactive,
+      };
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final labels = {
+      _TruckFilter.all: l.allItems,
+      _TruckFilter.available: l.truckAvailable,
+      _TruckFilter.allocated: l.truckAllocated,
+      _TruckFilter.onTrip: l.truckOnTrip,
+      _TruckFilter.documentsPending: l.truckDocumentsPending,
+      _TruckFilter.expiring: l.docsExpiring,
+      _TruckFilter.inactive: l.truckInactive,
+    };
     return Scaffold(
       appBar: _bar(l.navTrucks),
       floatingActionButton: FloatingActionButton.extended(
@@ -188,27 +288,36 @@ class OrgTrucksScreen extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(orgTrucksProvider),
         onRetry: () => ref.invalidate(orgTrucksProvider),
-        data: (list) => list.isEmpty
-            ? EmptyState(icon: Icons.local_shipping_outlined, message: l.noTrucksYet)
-            : AppRefreshIndicator(
-                onRefresh: () async => ref.invalidate(orgTrucksProvider),
-                child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
-                  for (final t in list)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.local_shipping_outlined),
-                        title: Text(t.number),
-                        subtitle: Text([
-                          vehicleLabel(l, t.vehicleType),
-                          Fmt.tonnes(t.capacityTonnes),
-                          (t.allocatedDriver?['name'] as String?) ?? l.notAllocated,
-                        ].join(' · ')),
-                        trailing: TileAction(maxWidth: 120, child: Text(truckStatusLabel(l, t.status))),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrgTruckScreen(truckId: t.id))),
-                      ),
-                    ),
-                ]),
+        data: (list) {
+          if (list.isEmpty) return EmptyState(icon: Icons.local_shipping_outlined, message: l.noTrucksYet);
+          final shown = list
+              .where((t) =>
+                  _matches(t, _filter) && '${t.number} ${t.allocatedDriver?['name'] ?? ''}'.toLowerCase().contains(_query))
+              .toList();
+          return AppRefreshIndicator(
+            onRefresh: () async => ref.invalidate(orgTrucksProvider),
+            child: ListView(padding: pagePadding(context, bottom: 88), children: [
+              SearchField(hint: l.searchTrucks, onChanged: (v) => setState(() => _query = v)),
+              FilterTabs<_TruckFilter>(
+                options: [for (final f in _TruckFilter.values) (f, labels[f]!, list.where((t) => _matches(t, f)).length)],
+                selected: _filter,
+                onSelected: (f) => setState(() => _filter = f),
               ),
+              if (shown.isEmpty) EmptyState(icon: Icons.search_off, message: l.noMatches),
+              for (final t in shown)
+                AppCard(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrgTruckScreen(truckId: t.id))),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    CardHeader(t.number, badge: truckStatusChip(context, t.status)),
+                    InfoRow(Icons.local_shipping_outlined, '${vehicleLabel(l, t.vehicleType)} · ${Fmt.tonnes(t.capacityTonnes)}'),
+                    InfoRow(Icons.person_outline, (t.allocatedDriver?['name'] as String?) ?? l.notAllocated),
+                    const SizedBox(height: Gap.sm),
+                    _truckDocsChip(context, t),
+                  ]),
+                ),
+            ]),
+          );
+        },
       ),
     );
   }
@@ -323,23 +432,30 @@ class OrgTruckScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(t?.number ?? '')),
       body: t == null
           ? AsyncView(value: trucks, onRetry: () => ref.invalidate(orgTrucksProvider), data: (_) => EmptyState(message: l.noTrucksYet))
-          : ListView(padding: const EdgeInsets.all(16), children: [
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${vehicleLabel(l, t.vehicleType)} · ${Fmt.tonnes(t.capacityTonnes)}'),
-                subtitle: Text((t.allocatedDriver?['name'] as String?) ?? l.notAllocated),
-                trailing: TileAction(maxWidth: 120, child: Text(truckStatusLabel(l, t.status))),
+          : ListView(padding: pagePadding(context), children: [
+              AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  CardHeader(t.number, badge: truckStatusChip(context, t.status)),
+                  InfoRow(Icons.local_shipping_outlined, '${vehicleLabel(l, t.vehicleType)} · ${Fmt.tonnes(t.capacityTonnes)}'),
+                  InfoRow(Icons.person_outline, (t.allocatedDriver?['name'] as String?) ?? l.notAllocated),
+                ]),
               ),
-              _TruckLocation(truckId: t.id),
-              const Divider(),
-              Text(l.documents, style: Theme.of(context).textTheme.titleMedium),
+              SectionTitle(l.trackingTitle),
+              Card(child: Padding(padding: const EdgeInsets.symmetric(horizontal: Gap.lg), child: _TruckLocation(truckId: t.id))),
+              SectionTitle(l.documents, trailing: _truckDocsChip(context, t)),
               for (final d in t.documents)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.description_outlined),
-                  title: Text(docTypeLabel(l, d.type)),
-                  subtitle: d.expiresOn == null ? null : Text(d.expiresOn!),
-                  trailing: documentChip(context, d.status),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(docTypeLabel(l, d.type)),
+                    subtitle: d.expiresOn == null
+                        ? null
+                        : Text([
+                            Fmt.validity(d.expiresOn!),
+                            if (_expiresWithin(d, 0)) l.docsExpired else if (_expiresWithin(d, 30)) l.docsExpiring,
+                          ].join(' · ')),
+                    trailing: documentChip(context, d.status),
+                  ),
                 ),
               TextButton.icon(
                 onPressed: () async {
@@ -352,7 +468,9 @@ class OrgTruckScreen extends ConsumerWidget {
               const Divider(),
               // "Edit", not "Save" (audit OR4).
               OutlinedButton.icon(onPressed: () => showTruckForm(context, ref, t), icon: const Icon(Icons.edit), label: Text(l.editLoad)),
+              const SizedBox(height: Gap.sm),
               OutlinedButton.icon(
+                style: destructiveStyle(context),
                 // Not while the truck is on a trip; ask first otherwise (audit OR1).
                 onPressed: t.status == TruckStatus.onTrip ? null : () async {
                   final ok = await showConfirmSheet(context, title: l.areYouSure, message: t.number, confirmLabel: l.deactivateTruck);
@@ -371,9 +489,12 @@ class OrgTruckScreen extends ConsumerWidget {
 }
 
 class _TruckLocation extends ConsumerWidget {
-  const _TruckLocation({required this.truckId});
+  const _TruckLocation({required this.truckId, this.loadCode});
 
   final String truckId;
+
+  /// When set, a position is shown only if the truck is on this load.
+  final String? loadCode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -382,7 +503,7 @@ class _TruckLocation extends ConsumerWidget {
       future: ref.read(orgApiProvider).truckLocation(truckId),
       builder: (context, snap) {
         final m = snap.data;
-        if (m == null || m['lat'] == null) {
+        if (m == null || m['lat'] == null || (loadCode != null && m['loadCode'] != loadCode)) {
           return ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.location_off_outlined), title: Text(l.noLiveLocation));
         }
         final at = DateTime.tryParse('${m['at']}');
@@ -399,11 +520,77 @@ class _TruckLocation extends ConsumerWidget {
 
 // ---------------------------------------------------------------- OR-03/OR-04 drivers + allocation (A-803, A-804)
 
-class OrgDriversScreen extends ConsumerWidget {
+enum _DriverFilter { all, available, onTrip, unallocated, offDuty, paused, invited }
+
+/// One workflow state per driver, from what the server sends. `all` is never returned.
+_DriverFilter _driverState(Map<String, dynamic> d, Map<String, dynamic>? allocation) {
+  if (d['allocationStatus'] == 'INVITED') return _DriverFilter.invited;
+  if (d['onTrip'] == true) return _DriverFilter.onTrip;
+  if (allocation?['status'] == 'PAUSED') return _DriverFilter.paused;
+  if (d['allocationStatus'] == 'UNALLOCATED') return _DriverFilter.unallocated;
+  return d['onDuty'] == true ? _DriverFilter.available : _DriverFilter.offDuty;
+}
+
+String _driverStateLabel(AppLocalizations l, _DriverFilter f) => switch (f) {
+      _DriverFilter.all => l.allItems,
+      _DriverFilter.available => l.truckAvailable,
+      _DriverFilter.onTrip => l.truckOnTrip,
+      _DriverFilter.unallocated => l.notAllocated,
+      _DriverFilter.offDuty => l.offDuty,
+      _DriverFilter.paused => l.pausedLabel,
+      _DriverFilter.invited => l.filterInvited,
+    };
+
+Widget _driverStateChip(BuildContext context, _DriverFilter f) {
+  final c = context.statusColors;
+  final color = switch (f) {
+    _DriverFilter.available => c.success,
+    _DriverFilter.onTrip => c.info,
+    _DriverFilter.paused || _DriverFilter.invited => c.warning,
+    _ => c.neutral,
+  };
+  return StatusChip(label: _driverStateLabel(AppLocalizations.of(context), f), color: color);
+}
+
+/// Verification badge and Trust Score, each clearly named.
+Widget _driverTrust(BuildContext context, Map<String, dynamic> d) {
+  final l = AppLocalizations.of(context);
+  final c = context.statusColors;
+  final status = VerificationStatus.values.where((v) => wireName(v) == d['verificationStatus']).firstOrNull;
+  final score = d['trustScore'];
+  return Wrap(spacing: Gap.sm, runSpacing: Gap.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [
+    if (status != null)
+      StatusChip(
+        label: verificationLabel(l, status),
+        color: switch (status) {
+          VerificationStatus.verified => c.success,
+          VerificationStatus.underReview => c.warning,
+          VerificationStatus.notVerified => c.error,
+          _ => c.neutral,
+        },
+      ),
+    // No made-up 70 when the server sends no score (audit OR5).
+    if (score is num)
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(child: Text('${l.trustScore} ', style: Theme.of(context).textTheme.bodySmall)),
+        TrustScoreBadge(score: score.toDouble()),
+      ]),
+  ]);
+}
+
+class OrgDriversScreen extends ConsumerStatefulWidget {
   const OrgDriversScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrgDriversScreen> createState() => _OrgDriversScreenState();
+}
+
+class _OrgDriversScreenState extends ConsumerState<OrgDriversScreen> {
+  _DriverFilter _filter = _DriverFilter.all;
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final allocations = ref.watch(orgAllocationsProvider).value ?? const [];
     return Scaffold(
@@ -416,37 +603,47 @@ class OrgDriversScreen extends ConsumerWidget {
       body: AsyncView(
         value: ref.watch(orgDriversProvider),
         onRetry: () => ref.invalidate(orgDriversProvider),
-        data: (list) => list.isEmpty
-            ? EmptyState(icon: Icons.people_outline, message: l.noDriversYet)
-            : AppRefreshIndicator(
-                onRefresh: () async => _refreshFleet(ref),
-                child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
-                  for (final d in list)
-                    if (d['allocationStatus'] == 'INVITED')
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.hourglass_empty),
-                          title: Text('${d['name']}'),
-                          subtitle: Text(l.invitedLabel),
-                        ),
-                      )
-                    else
-                      Card(
-                        child: ListTile(
-                          leading: Icon(d['onTrip'] == true ? Icons.route : (d['onDuty'] == true ? Icons.circle : Icons.circle_outlined),
-                              color: d['onDuty'] == true ? context.statusColors.success : null),
-                          title: Text('${d['name']}'),
-                          subtitle: Text([
-                            (d['truckNumber'] as String?) ?? l.notAllocated,
-                            if (_allocationOf(allocations, d['id'])?['status'] == 'PAUSED') l.pausedLabel,
-                          ].join(' · ')),
-                          // No made-up 70 when the server sends no score (audit OR5).
-                          trailing: d['trustScore'] is num ? TrustScoreBadge(score: (d['trustScore'] as num).toDouble()) : null,
-                          onTap: () => _driverSheet(context, ref, d, _allocationOf(allocations, d['id'])),
-                        ),
-                      ),
-                ]),
+        data: (list) {
+          if (list.isEmpty) return EmptyState(icon: Icons.people_outline, message: l.noDriversYet);
+          final states = [for (final d in list) (d, _driverState(d, _allocationOf(allocations, d['id'])))];
+          final shown = states
+              .where((e) =>
+                  (_filter == _DriverFilter.all || e.$2 == _filter) &&
+                  '${e.$1['name']} ${e.$1['mobile'] ?? ''} ${e.$1['truckNumber'] ?? ''}'.toLowerCase().contains(_query))
+              .toList();
+          return AppRefreshIndicator(
+            onRefresh: () async => _refreshFleet(ref),
+            child: ListView(padding: pagePadding(context, bottom: 88), children: [
+              SearchField(hint: l.searchDrivers, onChanged: (v) => setState(() => _query = v)),
+              FilterTabs<_DriverFilter>(
+                options: [
+                  for (final f in _DriverFilter.values)
+                    (f, _driverStateLabel(l, f), f == _DriverFilter.all ? states.length : states.where((e) => e.$2 == f).length),
+                ],
+                selected: _filter,
+                onSelected: (f) => setState(() => _filter = f),
               ),
+              if (shown.isEmpty) EmptyState(icon: Icons.search_off, message: l.noMatches),
+              for (final (d, state) in shown)
+                AppCard(
+                  onTap: state == _DriverFilter.invited
+                      ? null
+                      : () => _driverSheet(context, ref, d, _allocationOf(allocations, d['id'])),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    CardHeader('${d['name']}', badge: _driverStateChip(context, state)),
+                    if (d['mobile'] != null) InfoRow(Icons.phone_outlined, '+91 ${d['mobile']}'),
+                    if (state == _DriverFilter.invited)
+                      InfoRow(Icons.hourglass_empty, l.invitedLabel)
+                    else ...[
+                      InfoRow(Icons.local_shipping_outlined, (d['truckNumber'] as String?) ?? l.notAllocated),
+                      const SizedBox(height: Gap.sm),
+                      _driverTrust(context, d),
+                    ],
+                  ]),
+                ),
+            ]),
+          );
+        },
       ),
     );
   }
@@ -503,12 +700,20 @@ class OrgDriversScreen extends ConsumerWidget {
       showDragHandle: true,
       isScrollControlled: true,
       builder: (c) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${d['name']}', style: Theme.of(c).textTheme.titleLarge),
-            Text('+91 ${d['mobile']}'),
-            const SizedBox(height: 8),
+            CardHeader('${d['name']}', badge: _driverStateChip(c, _driverState(d, allocation))),
+            Row(children: [
+              Expanded(child: Text('+91 ${d['mobile']}')),
+              TextButton.icon(
+                onPressed: () => launchUrl(Uri(scheme: 'tel', path: '${d['mobile']}')),
+                icon: const Icon(Icons.call),
+                label: Text(l.callAction),
+              ),
+            ]),
+            _driverTrust(c, d),
+            const SizedBox(height: Gap.md),
             Text(l.performanceTitle, style: Theme.of(c).textTheme.titleMedium),
             FutureBuilder<Map<String, dynamic>>(
               future: api.performance('${d['id']}'),
@@ -548,7 +753,9 @@ class OrgDriversScreen extends ConsumerWidget {
                 },
                 child: Text(allocation['status'] == 'PAUSED' ? l.resumeAction : l.pauseAction),
               ),
+              const SizedBox(height: Gap.sm),
               OutlinedButton(
+                style: destructiveStyle(c),
                 onPressed: d['onTrip'] == true ? null : () async {
                   Navigator.pop(c);
                   final ok = await showConfirmSheet(context,
@@ -590,6 +797,108 @@ class OrgDriversScreen extends ConsumerWidget {
 
 // ---------------------------------------------------------------- OR-05 trips (A-805)
 
+enum _TripFilter { all, active, delivered, cancelled }
+
+bool _isActive(LoadStatus s) => s != LoadStatus.delivered && s != LoadStatus.cancelled;
+
+bool _tripMatches(LoadStatus s, _TripFilter f) => switch (f) {
+      _TripFilter.all => true,
+      _TripFilter.active => _isActive(s),
+      _TripFilter.delivered => s == LoadStatus.delivered,
+      _TripFilter.cancelled => s == LoadStatus.cancelled,
+    };
+
+String? _driverName(WidgetRef ref, String? id) => id == null
+    ? null
+    : ref.watch(orgDriversProvider).value?.where((d) => d['id'] == id).firstOrNull?['name'] as String?;
+
+String? _truckNumber(WidgetRef ref, String? id) =>
+    ref.watch(orgTrucksProvider).value?.where((t) => t.id == id).firstOrNull?.number;
+
+class _TripCard extends ConsumerWidget {
+  const _TripCard({required this.trip});
+
+  final OrgTrip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final load = trip.load;
+    final driver = _driverName(ref, trip.driverId);
+    final truck = _truckNumber(ref, trip.truckId);
+    return AppCard(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _OrgTripScreen(trip: trip))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CardHeader(load.code, badge: StatusChip.load(context, load.status)),
+        InfoRow(Icons.inventory_2_outlined, '${load.goodsType} · ${load.quantity} ${unitLabel(l, load.quantityUnit)}'),
+        InfoRow(Icons.route_outlined, '${load.pickupArea} → ${load.dropArea}'),
+        if (driver != null) InfoRow(Icons.person_outline, driver),
+        if (truck != null) InfoRow(Icons.local_shipping_outlined, truck),
+        InfoRow(Icons.schedule, Fmt.dateTime(load.pickupWindowStart)),
+        const SizedBox(height: Gap.sm),
+        Row(children: [
+          Expanded(
+            child: load.paymentStatus == null
+                ? const SizedBox.shrink()
+                : Align(alignment: Alignment.centerLeft, child: StatusChip.payment(context, load.paymentStatus!)),
+          ),
+          MoneyText(load.agreedAmountInr),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// Trip details from the list row; the live position comes from the truck-location endpoint.
+class _OrgTripScreen extends ConsumerWidget {
+  const _OrgTripScreen({required this.trip});
+
+  final OrgTrip trip;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final load = trip.load;
+    Widget field(String label, String value) => ListTile(
+          dense: true,
+          title: Text(label, style: Theme.of(context).textTheme.bodySmall),
+          subtitle: Text(value, style: Theme.of(context).textTheme.bodyLarge),
+        );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.tripDetails)),
+      body: ListView(padding: pagePadding(context), children: [
+        AppCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            CardHeader(load.code, badge: StatusChip.load(context, load.status)),
+            InfoRow(Icons.inventory_2_outlined, '${load.goodsType}${load.description == null ? '' : ' · ${load.description}'}'),
+            InfoRow(Icons.scale_outlined, '${load.quantity} ${unitLabel(l, load.quantityUnit)}'),
+            InfoRow(Icons.route_outlined, '${load.pickupArea} → ${load.dropArea}'),
+          ]),
+        ),
+        Card(
+          child: Column(children: [
+            field(l.assignedDriver, _driverName(ref, trip.driverId) ?? l.notAllocated),
+            field(l.assignedTruck, _truckNumber(ref, trip.truckId) ?? l.notAllocated),
+            field(l.pickupTimeLabel, Fmt.dateTime(load.pickupWindowStart)),
+            field(l.amountLabel, Fmt.money(load.agreedAmountInr)),
+            if (load.paymentStatus != null)
+              ListTile(title: Text(l.paymentLabel), trailing: StatusChip.payment(context, load.paymentStatus!)),
+          ]),
+        ),
+        if (trip.truckId != null && _isActive(load.status)) ...[
+          SectionTitle(l.trackingTitle),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.lg),
+              child: _TruckLocation(truckId: trip.truckId!, loadCode: load.code),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
 class OrgTripsScreen extends ConsumerStatefulWidget {
   const OrgTripsScreen({super.key});
 
@@ -598,6 +907,9 @@ class OrgTripsScreen extends ConsumerStatefulWidget {
 }
 
 class _OrgTripsScreenState extends ConsumerState<OrgTripsScreen> {
+  _TripFilter _filter = _TripFilter.all;
+  PaymentStatus? _payment;
+  String _query = '';
   String _by = 'DRIVER';
   String? _id;
 
@@ -622,16 +934,23 @@ class _OrgTripsScreenState extends ConsumerState<OrgTripsScreen> {
     final options = _by == 'DRIVER'
         ? [for (final d in drivers) DropdownMenuItem<String?>(value: '${d['id']}', child: Text('${d['name']}'))]
         : [for (final t in trucks) DropdownMenuItem<String?>(value: t.id, child: Text(t.number))];
+    final labels = {
+      _TripFilter.all: l.allItems,
+      _TripFilter.active: l.filterActive,
+      _TripFilter.delivered: l.loadStatusDelivered,
+      _TripFilter.cancelled: l.loadStatusCancelled,
+    };
+    final trips = ref.watch(orgTripsProvider(key));
     return Scaffold(
       appBar: AppBar(title: Text(l.navTrips), actions: [
         IconButton(tooltip: l.exportCsv, icon: const Icon(Icons.download), onPressed: _export),
         const NotificationBell(),
         const ProfileAvatarButton(),
       ]),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: SegmentedButton<String>(
+      body: AppRefreshIndicator(
+        onRefresh: () async => ref.invalidate(orgTripsProvider(key)),
+        child: ListView(padding: pagePadding(context), children: [
+          SegmentedButton<String>(
             segments: [ButtonSegment(value: 'DRIVER', label: Text(l.byDriver)), ButtonSegment(value: 'TRUCK', label: Text(l.byTruck))],
             selected: {_by},
             onSelectionChanged: (s) => setState(() {
@@ -639,30 +958,55 @@ class _OrgTripsScreenState extends ConsumerState<OrgTripsScreen> {
               _id = null;
             }),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: DropdownButtonFormField<String?>(
+          const SizedBox(height: Gap.md),
+          DropdownButtonFormField<String?>(
             key: ValueKey('trip-filter-$_by'),
             initialValue: _id,
+            isExpanded: true,
             decoration: InputDecoration(labelText: _by == 'DRIVER' ? l.chooseDriver : l.chooseTruck),
             items: [DropdownMenuItem<String?>(value: null, child: Text(l.allItems)), ...options],
             onChanged: (v) => setState(() => _id = v),
           ),
-        ),
-        Expanded(
-          child: AsyncView(
-            value: ref.watch(orgTripsProvider(key)),
-            onRetry: () => ref.invalidate(orgTripsProvider(key)),
-            data: (list) => list.isEmpty
-                ? EmptyState(icon: Icons.route, message: l.noTrips)
-                : AppRefreshIndicator(
-                    onRefresh: () async => ref.invalidate(orgTripsProvider(key)),
-                    child: ListView(padding: const EdgeInsets.all(16), children: [for (final t in list) LoadCard(load: t, openDetail: false)]),
-                  ),
+          const SizedBox(height: Gap.md),
+          DropdownButtonFormField<PaymentStatus?>(
+            initialValue: _payment,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.paymentLabel),
+            items: [
+              DropdownMenuItem<PaymentStatus?>(value: null, child: Text(l.allItems)),
+              for (final p in PaymentStatus.values.where((p) => p != PaymentStatus.unknown))
+                DropdownMenuItem<PaymentStatus?>(value: p, child: Text(StatusChip.payment(context, p).label)),
+            ],
+            onChanged: (v) => setState(() => _payment = v),
           ),
-        ),
-      ]),
+          const SizedBox(height: Gap.md),
+          SearchField(hint: l.searchTrips, onChanged: (v) => setState(() => _query = v)),
+          ...trips.when(
+            loading: () => [const LoadingSkeleton()],
+            error: (e, _) => [ErrorState(error: e, onRetry: () => ref.invalidate(orgTripsProvider(key)))],
+            data: (list) {
+              if (list.isEmpty) return [EmptyState(icon: Icons.route, message: l.noTrips)];
+              final shown = list.where((t) {
+                final x = t.load;
+                return _tripMatches(x.status, _filter) &&
+                    (_payment == null || x.paymentStatus == _payment) &&
+                    '${x.code} ${x.goodsType} ${x.pickupArea} ${x.dropArea}'.toLowerCase().contains(_query);
+              }).toList();
+              return [
+                FilterTabs<_TripFilter>(
+                  options: [
+                    for (final f in _TripFilter.values) (f, labels[f]!, list.where((t) => _tripMatches(t.load.status, f)).length),
+                  ],
+                  selected: _filter,
+                  onSelected: (f) => setState(() => _filter = f),
+                ),
+                if (shown.isEmpty) EmptyState(icon: Icons.search_off, message: l.noMatches),
+                for (final t in shown) _TripCard(trip: t),
+              ];
+            },
+          ),
+        ]),
+      ),
     );
   }
 }

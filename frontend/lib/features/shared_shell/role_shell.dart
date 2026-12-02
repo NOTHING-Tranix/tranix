@@ -112,7 +112,7 @@ String tabLabel(AppLocalizations l, TabLabel label) => switch (label) {
       TabLabel.trucks => l.navTrucks,
       TabLabel.drivers => l.navDrivers,
       TabLabel.trips => l.navTrips,
-      TabLabel.loads => l.navLoads,
+      TabLabel.loads => l.navIncoming,
       TabLabel.notifications => l.navNotifications,
     };
 
