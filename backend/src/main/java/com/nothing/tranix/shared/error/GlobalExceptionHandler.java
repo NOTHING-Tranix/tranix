@@ -108,7 +108,7 @@ public class GlobalExceptionHandler {
     /** B-1615: the caller does not accept what this API returns (e.g. a CSV/PDF download asked for as JSON). */
     @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
     ResponseEntity<Problems.Problem> notAcceptable(HttpMediaTypeNotAcceptableException ex) {
-        return respond(new Problems.Problem("about:blank", "Not acceptable", 406, ErrorCode.VALIDATION_FAILED.name(),
+        return respond(new Problems.Problem(Problems.typeOf(ErrorCode.VALIDATION_FAILED.name()), "Not acceptable", 406, ErrorCode.VALIDATION_FAILED.name(),
                 "This API returns a file - send Accept: */* (or the file type)", List.of()));
     }
 

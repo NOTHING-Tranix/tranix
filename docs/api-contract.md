@@ -16,9 +16,11 @@
 - Errors: RFC 7807 Problem JSON with a stable `code`:
 
 ```json
-{ "type": "about:blank", "title": "Insufficient wallet balance", "status": 409,
+{ "type": "https://tranix.in/errors/insufficient-balance", "title": "Insufficient wallet balance", "status": 409,
   "code": "INSUFFICIENT_BALANCE", "detail": "Posting needs ₹50", "fields": [] }
 ```
+
+`type` is a stable link per code (D-39): `https://tranix.in/errors/` + the code in lower case with `-` (e.g. `OTP_INVALID` → `…/errors/otp-invalid`); errors without a code use `…/errors/internal-error`. Apps keep reading `code`.
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
@@ -29,6 +31,7 @@
 | `NOT_FOUND` | 404 | |
 | `OTP_INVALID` / `OTP_EXPIRED` / `OTP_LOCKED` | 400/400/429 | |
 | `MOBILE_IN_USE` | 409 | Sign-up with an existing number |
+| `MOBILE_NOT_REGISTERED` | 404 | Sign-in OTP asked for a number with no account (D-38) |
 | `INSUFFICIENT_BALANCE` | 409 | Wallet below the required charge |
 | `LOAD_TAKEN` | 409 | Another driver accepted first |
 | `INVALID_STATE` | 409 | Action not allowed in current status |
@@ -76,10 +79,10 @@ Language: en | ta | hi
 
 | Method & path | Body → Response | Notes |
 | --- | --- | --- |
-| `POST /auth/otp/send` | `{mobile, purpose: SIGN_UP\|SIGN_IN}` → `204` | Always 204 for SIGN_IN (no account enumeration). 30 s resend cooldown |
+| `POST /auth/otp/send` | `{mobile, purpose: SIGN_UP\|SIGN_IN}` → `204` | SIGN_IN for a number with no account → `404 MOBILE_NOT_REGISTERED` "This number is not registered. Sign up first." (D-38). 30 s resend cooldown |
 | `POST /auth/sign-up` | `{mobile, otp, name, role, consent: true, language, deviceId?}` → `AuthTokens` | Role ≠ ADMIN. `MOBILE_IN_USE`. Resend cooldown → `429 RATE_LIMITED` |
-| `POST /auth/sign-in` | `{mobile, otp, deviceId}` → `AuthTokens` | |
-| `POST /auth/refresh` | `{refreshToken}` → `AuthTokens` | Rotates refresh token |
+| `POST /auth/sign-in` | `{mobile, otp, deviceId}` → `AuthTokens` | Unknown number → `404 MOBILE_NOT_REGISTERED` |
+| `POST /auth/refresh` | `{refreshToken}` → `AuthTokens` | Rotates refresh token. The same refresh token sent again within 60 s of its rotation (two requests refreshing at once) also gets new tokens (D-40); reused later → the whole session is ended (`401 UNAUTHENTICATED` "This refresh token was already used. Sign in again.") |
 | `POST /auth/sign-out` | `{refreshToken}` → `204` | |
 
 `AuthTokens = { accessToken, refreshToken, expiresIn, user: Me }`

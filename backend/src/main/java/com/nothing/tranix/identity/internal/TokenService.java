@@ -57,14 +57,22 @@ class TokenService {
         Instant now = Instant.now(clock);
         RefreshToken token = refreshTokens.findByTokenHash(sha256(rawRefreshToken))
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED, "Sign in again"));
-        if (token.isRevoked()) {
-            refreshTokens.revokeFamily(token.getFamilyId(), now);
-            throw new ApiException(ErrorCode.UNAUTHENTICATED, "Sign in again");
-        }
         if (!now.isBefore(token.getExpiresAt())) {
             throw new ApiException(ErrorCode.UNAUTHENTICATED, "Sign in again");
         }
-        token.revoke(now);
+        if (token.isRevoked()) {
+            // D-40: two requests refreshing at the same moment — the slower one arrives just after the rotation.
+            // Within the grace window, and while the session is still alive, it gets its own new tokens.
+            boolean justRotated = token.getRotatedAt() != null
+                    && now.isBefore(token.getRotatedAt().plus(props.refreshReuseGrace()))
+                    && refreshTokens.existsByFamilyIdAndRevokedAtIsNullAndExpiresAtAfter(token.getFamilyId(), now);
+            if (justRotated) {
+                return token;
+            }
+            refreshTokens.revokeFamily(token.getFamilyId(), now); // reuse of an old token: end the whole session
+            throw new ApiException(ErrorCode.UNAUTHENTICATED, "This refresh token was already used. Sign in again.");
+        }
+        token.rotate(now);
         return token;
     }
 

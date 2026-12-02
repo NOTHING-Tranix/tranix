@@ -37,7 +37,7 @@ class ProblemHandlingIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"mobile\":\"12345\",\"name\":\"\",\"at\":{\"lat\":95,\"lng\":78}}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.type").value("https://tranix.in/errors/validation-failed"))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.fields.length()").value(3))
                 .andExpect(jsonPath("$.fields[?(@.field=='mobile')]").exists())

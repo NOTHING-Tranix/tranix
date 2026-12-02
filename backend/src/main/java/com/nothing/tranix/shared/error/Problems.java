@@ -7,11 +7,19 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 /** Builds problem bodies in the exact shape of docs/api-contract.md §1. */
 public final class Problems {
 
+    /** D-39: base of the problem {@code type}; the error code is appended (OTP_INVALID → otp-invalid). */
+    public static final String TYPE_BASE = "https://tranix.in/errors/";
+
     private Problems() {
     }
 
+    /** {@code type} link for an error code; {@code internal-error} when there is no code. */
+    public static String typeOf(String code) {
+        return TYPE_BASE + (code == null || code.isBlank() ? "internal-error" : code.toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
+    }
+
     public static Problem of(ErrorCode code, String detail, List<ApiException.FieldError> fields) {
-        return new Problem("about:blank", code.title(), code.status().value(), code.name(), detail,
+        return new Problem(typeOf(code.name()), code.title(), code.status().value(), code.name(), detail,
                 fields == null ? List.of() : List.copyOf(fields));
     }
 
@@ -21,7 +29,7 @@ public final class Problems {
 
     /** Error without a contract code (the app shows a generic message). */
     public static Problem internal(int status) {
-        return new Problem("about:blank", "Something went wrong", status, null, null, List.of());
+        return new Problem(typeOf(null), "Something went wrong", status, null, null, List.of());
     }
 
     /**

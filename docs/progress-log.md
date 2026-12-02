@@ -13,6 +13,10 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
+## 2026-12-02 — Error type links, sign-in for unknown numbers, refresh grace (B-1624–B-1626)
+- Done: problem `type` = `https://tranix.in/errors/<code>` (D-39); sign-in OTP for a number without an account → 404 MOBILE_NOT_REGISTERED (D-38); refresh token sent twice at once no longer logs the user out — 60 s grace after rotation, V18 `rotated_at` (D-40). Full suite 115/115.
+- Contract changes: error `type`, new code MOBILE_NOT_REGISTERED, `/auth/otp/send` + `/auth/sign-in` + `/auth/refresh` notes. Frontend task A-1203 added (show the not-registered message).
+
 ## 2026-12-01 — AWS: latest code, real push, SMS and maps
 - Done: backend-server updated to main (B-1620–B-1623) and rebuilt; real push (Firebase) and Twilio SMS on (trial: every SMS redirected to 6381385481), free maps (OSRM/Nominatim). All three tested. Setup in `docs/aws-server.md` §4a.
 - Notes: still dev profile on a public IP (OTP 123456). No Elastic IP. tranix-backend-new is empty. Consider rotating the Twilio auth token (it was visible on screen during setup).
