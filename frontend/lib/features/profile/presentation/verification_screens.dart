@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/errors/error_messages.dart';
@@ -402,6 +403,8 @@ class _DocumentTile extends StatelessWidget {
               ],
             ),
           ),
+          if (doc.viewUrl != null)
+            IconButton(tooltip: l.previewAction, onPressed: () => _openFile(doc.viewUrl!), icon: const Icon(Icons.visibility_outlined)),
           if (doc.status == DocumentStatus.rejected)
             TextButton(onPressed: onEdit, child: Text(l.uploadAgain))
           else
@@ -429,18 +432,28 @@ class DocThumb extends StatelessWidget {
       child: Icon(Icons.description_outlined, color: scheme.onPrimaryContainer),
     );
     if (url == null) return fallback;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Image.network(
-        url!,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback,
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).previewAction,
+      child: InkWell(
+        onTap: () => _openFile(url!),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.network(
+            url!,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => fallback,
+          ),
+        ),
       ),
     );
   }
 }
+
+/// Opens a signed file link in the browser (new tab on the web). The link lasts five minutes.
+Future<void> _openFile(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Review & submit

@@ -50,6 +50,15 @@ void main() {
     expect(find.widgetWithText(NavigationDestination, 'Profile'), findsNothing);
   });
 
+  testWidgets('organisation pages open after visiting both tabs with a floating button', (tester) async {
+    await open(tester, 'Organization');
+    await tap(tester, find.text('Trucks').last);
+    await tap(tester, find.text('Drivers').last);
+    await tap(tester, find.byTooltip('Notifications'));
+    expect(tester.takeException(), isNull);
+    expect(find.byTooltip('Mark all read'), findsOneWidget);
+  });
+
   testWidgets('load history lists finished loads and filters them', (tester) async {
     await open(tester, 'Load Provider');
     await tap(tester, find.text('Load History').last);

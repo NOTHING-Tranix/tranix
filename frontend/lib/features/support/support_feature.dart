@@ -102,6 +102,7 @@ class SupportScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.support)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-support',
         onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewTicketScreen())),
         icon: const Icon(Icons.add_comment_outlined),
         label: Text(l.newTicket),

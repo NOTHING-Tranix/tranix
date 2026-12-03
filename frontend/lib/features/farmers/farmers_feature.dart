@@ -107,6 +107,7 @@ class _FarmersScreenState extends ConsumerState<FarmersScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.navFarmers), actions: const [NotificationBell(), ProfileAvatarButton()]),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-farmers',
         onPressed: () => showFarmerForm(context, ref, null),
         icon: const Icon(Icons.person_add_alt),
         label: Text(l.addFarmer),

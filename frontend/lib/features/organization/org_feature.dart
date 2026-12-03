@@ -305,6 +305,7 @@ class _OrgTrucksScreenState extends ConsumerState<OrgTrucksScreen> {
     return Scaffold(
       appBar: _bar(l.navTrucks),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-trucks',
         onPressed: () => showTruckForm(context, ref, null),
         icon: const Icon(Icons.add),
         label: Text(l.addOrgTruck),
@@ -628,6 +629,7 @@ class _OrgDriversScreenState extends ConsumerState<OrgDriversScreen> {
     return Scaffold(
       appBar: _bar(l.navDrivers),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-drivers',
         onPressed: () => _invite(context, ref),
         icon: const Icon(Icons.person_add_alt),
         label: Text(l.addInviteDriver),
