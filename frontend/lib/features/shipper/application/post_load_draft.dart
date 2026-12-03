@@ -154,6 +154,8 @@ class LoadDraft {
       payer: d.freightPaidBy,
       amount: '${d.postedAmountInr}',
       audience: d.audience,
+      wishlistEntryIds: d.wishlistEntryIds,
+      postedForFarmerId: d.postedForFarmerId,
     );
   }
 }

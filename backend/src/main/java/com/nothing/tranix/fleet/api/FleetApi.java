@@ -39,6 +39,9 @@ public interface FleetApi {
 
     Optional<TruckView> truck(UUID truckId);
 
+    /** An active truck by its registration number (spaces/dashes ignored), for the wish-list search (D-42). */
+    Optional<TruckView> activeTruckByNumber(String number);
+
     void updateLocation(UUID driverId, GeoPoint point, Instant at);
 
     void tripEnded(UUID driverId, Instant at);

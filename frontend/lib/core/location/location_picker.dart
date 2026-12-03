@@ -114,10 +114,13 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
     try {
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+      // Permanently denied: open the app's settings so the user can allow it (audit SC5).
+      if (permission == LocationPermission.deniedForever) await Geolocator.openAppSettings();
       if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
         throw Exception('permission');
       }
-      final p = await Geolocator.getCurrentPosition();
+      // Don't spin forever without a fix (audit SC5).
+      final p = await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 15));
       _moveTo(GeoPoint(lat: p.latitude, lng: p.longitude));
     } catch (_) {
       if (mounted) setState(() => _error = AppLocalizations.of(context).errorGeneric);

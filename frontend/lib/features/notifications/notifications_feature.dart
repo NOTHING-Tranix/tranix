@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
+import '../../core/router/deep_link.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/models/models.dart';
 import '../profile/application/profile_providers.dart';
@@ -37,11 +40,11 @@ class NotificationsApi {
 final notificationsApiProvider = Provider<NotificationsApi>((ref) => NotificationsApi(ref.watch(dioProvider)));
 
 final notificationSummaryProvider = FutureProvider.autoDispose<NotificationSummary>(
-  (ref) => ref.watch(notificationsApiProvider).summary(),
+  (ref) => ref.watchApi(notificationsApiProvider).summary(),
 );
 
 final notificationsProvider = FutureProvider.autoDispose.family<Paged<AppNotification>, NotificationTab>(
-  (ref, tab) => ref.watch(notificationsApiProvider).list(tab),
+  (ref, tab) => ref.watchApi(notificationsApiProvider).list(tab),
 );
 
 const _tabs = [NotificationTab.trips, NotificationTab.wallet, NotificationTab.tranix, NotificationTab.account];
@@ -76,8 +79,7 @@ class NotificationsScreen extends ConsumerWidget {
               },
             ),
           ],
-          bottom: TabBar(
-            isScrollable: true,
+          bottom: HeaderTabBar(
             tabs: [
               for (final t in _tabs)
                 Tab(
@@ -112,7 +114,7 @@ class _NotificationList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       onRefresh: () async => _refreshAll(ref),
       child: AsyncView(
         value: ref.watch(notificationsProvider(tab)),
@@ -132,10 +134,13 @@ class _NotificationList extends ConsumerWidget {
                     isThreeLine: true,
                     onTap: () async {
                       if (!n.read) {
-                        await ref.read(notificationsApiProvider).read(n.id);
-                        _refreshAll(ref);
+                        // Open the link even if marking as read fails (e.g. offline) (audit SP3).
+                        try {
+                          await ref.read(notificationsApiProvider).read(n.id);
+                          _refreshAll(ref);
+                        } catch (_) {}
                       }
-                      if (n.route != null && context.mounted) await context.push(n.route!);
+                      if (n.route != null && context.mounted) openDeepLink(GoRouter.of(context), n.route!);
                     },
                   );
                 },
@@ -168,21 +173,18 @@ class HomeNotificationCards extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final s = ref.watch(notificationSummaryProvider).value;
-    if (s == null) return const SizedBox.shrink();
-    Widget card(String label, AppNotification n) => Card(
-          child: ListTile(
-            title: Text(label, style: Theme.of(context).textTheme.labelMedium),
-            subtitle: Text('${n.title}\n${n.body}'),
-            isThreeLine: true,
-            onTap: n.route == null ? null : () => context.push(n.route!),
-          ),
-        );
-    return Column(
-      children: [
-        if (s.latestTripUpdate != null) card(l.latestTripUpdate, s.latestTripUpdate!),
-        if (s.latestTranixMessage != null) card(l.latestTranixMessage, s.latestTranixMessage!),
-      ],
+    final n = ref.watch(notificationSummaryProvider).value?.latestTripUpdate;
+    if (n == null) return const SizedBox.shrink();
+    final open = n.route == null ? null : () => openDeepLink(GoRouter.of(context), n.route!);
+    return AppCard(
+      onTap: open,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.latestTripUpdate, style: Theme.of(context).textTheme.bodySmall),
+        Text(n.title, style: Theme.of(context).textTheme.titleMedium),
+        Text(n.body),
+        InfoRow(Icons.schedule, Fmt.dateTime(n.createdAt)),
+        if (open != null) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: open, child: Text(l.viewTrip))),
+      ]),
     );
   }
 }

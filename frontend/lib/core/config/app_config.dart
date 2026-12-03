@@ -20,10 +20,16 @@ class AppConfig {
         defaultValue: 'http://10.0.2.2:8080/api/v1',
       ),
       useMock: const bool.fromEnvironment('USE_MOCK'),
-      env: AppEnv.parse(
-        const String.fromEnvironment('ENV', defaultValue: 'dev'),
-      ),
-    );
+      env: AppEnv.parse(const String.fromEnvironment('ENV', defaultValue: 'dev')),
+    )..checkSecure();
+  }
+
+  /// A prod build must talk https: a missing --dart-define would otherwise ship the cleartext dev default
+  /// (audit SC2). Fails at start-up rather than sending tokens in the clear.
+  void checkSecure() {
+    if (isProd && !useMock && !apiBaseUrl.startsWith('https://')) {
+      throw StateError('ENV=prod needs an https API_BASE_URL (got $apiBaseUrl)');
+    }
   }
 
   final String apiBaseUrl;

@@ -68,4 +68,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Wish list'), findsOneWidget);
   });
+
+  testWidgets('D-38: sign-in with an unregistered number asks to register before any OTP', (tester) async {
+    await openApp(tester);
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('mobile')), '9000000000');
+    await tester.tap(find.text('Send OTP'));
+    await tester.pumpAndSettle();
+    expect(find.text('This number is not registered. Sign up first.'), findsOneWidget);
+    expect(find.byKey(const Key('otp')), findsNothing);
+    await tester.tap(find.byKey(const Key('account-hint-action')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('name')), findsOneWidget);
+    expect(find.text('9000000000'), findsOneWidget);
+  });
 }

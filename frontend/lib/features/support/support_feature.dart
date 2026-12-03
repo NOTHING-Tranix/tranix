@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,8 +61,8 @@ class SupportApi {
 }
 
 final supportApiProvider = Provider<SupportApi>((ref) => SupportApi(ref.watch(dioProvider)));
-final ticketsProvider = FutureProvider.autoDispose<List<Ticket>>((ref) => ref.watch(supportApiProvider).list());
-final ticketProvider = FutureProvider.autoDispose.family<Ticket, String>((ref, id) => ref.watch(supportApiProvider).get(id));
+final ticketsProvider = FutureProvider.autoDispose<List<Ticket>>((ref) => ref.watchApi(supportApiProvider).list());
+final ticketProvider = FutureProvider.autoDispose.family<Ticket, String>((ref, id) => ref.watchApi(supportApiProvider).get(id));
 
 /// The user's recent trips for the ticket form, per role: (loadId, code).
 final recentTripsProvider = FutureProvider.autoDispose<List<(String, String)>>((ref) async {
@@ -77,7 +78,7 @@ final recentTripsProvider = FutureProvider.autoDispose<List<(String, String)>>((
       final api = ref.watch(receiverApiProvider);
       return [for (final ongoing in [true, false]) for (final m in await api.loads(ongoing: ongoing)) ('${m['id']}', '${m['code']}')];
     case Role.organization:
-      return [for (final s in await ref.watch(orgApiProvider).trips()) (s.id, s.code)];
+      return [for (final t in await ref.watch(orgApiProvider).trips()) (t.load.id, t.load.code)];
     default:
       return const [];
   }
@@ -101,6 +102,7 @@ class SupportScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.support)),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab-support',
         onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewTicketScreen())),
         icon: const Icon(Icons.add_comment_outlined),
         label: Text(l.newTicket),
@@ -110,7 +112,7 @@ class SupportScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(ticketsProvider),
         data: (list) => list.isEmpty
             ? EmptyState(icon: Icons.support_agent, message: l.noTickets)
-            : RefreshIndicator(
+            : AppRefreshIndicator(
                 onRefresh: () async => ref.invalidate(ticketsProvider),
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
                   for (final t in list)
@@ -147,6 +149,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
   final _other = TextEditingController();
   final _description = TextEditingController();
   final _photos = <PickedUpload>[];
+  final _uploaded = <PickedUpload, String>{};
   bool _busy = false;
   String? _error;
 
@@ -172,7 +175,11 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
     final l = AppLocalizations.of(context);
     try {
       final api = ref.read(supportApiProvider);
-      final ids = <String>[for (final p in _photos) await uploadFile(api.dio, p)];
+      // Snapshot + reuse ids from an earlier partial attempt (audit SP2).
+      final ids = <String>[];
+      for (final p in List.of(_photos)) {
+        ids.add(_uploaded[p] ??= await uploadFile(api.dio, p));
+      }
       final t = await api.create({
         'type': _type,
         if (_type == 'OTHERS') 'otherText': _other.text.trim(),
@@ -204,14 +211,15 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
           DropdownButtonFormField<String>(
             key: const Key('t-type'),
             initialValue: _type,
-            decoration: InputDecoration(labelText: l.ticketType),
+            decoration: InputDecoration(labelText: '${l.ticketType} *'),
             items: [
               for (final t in const ['COMPLAINT', 'FEEDBACK', 'WALLET', 'PAYMENT_DISPUTE', 'OTHERS'])
                 DropdownMenuItem(value: t, child: Text(ticketTypeLabel(l, t))),
             ],
             onChanged: (v) => setState(() => _type = v ?? _type),
           ),
-          if (_type == 'OTHERS')
+          const SizedBox(height: Gap.lg),
+          if (_type == 'OTHERS') ...[
             TextFormField(
               key: const Key('t-other'),
               controller: _other,
@@ -219,10 +227,12 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
               decoration: InputDecoration(labelText: l.otherTopic),
               validator: (v) => v == null || v.trim().isEmpty ? l.fieldRequired : null,
             ),
+            const SizedBox(height: Gap.lg),
+          ],
           DropdownButtonFormField<String?>(
             key: ValueKey('t-trip-${trips.length}'),
             initialValue: _validLoadId(trips),
-            decoration: InputDecoration(labelText: _tripRequired ? l.tripRequired : l.tripOptional),
+            decoration: InputDecoration(labelText: _tripRequired ? '${l.tripRequired} *' : l.tripOptional),
             items: [
               const DropdownMenuItem<String?>(value: null, child: Text('—')),
               for (final (id, code) in trips) DropdownMenuItem<String?>(value: id, child: Text(code)),
@@ -230,19 +240,21 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
             onChanged: (v) => setState(() => _loadId = v),
             validator: (v) => _tripRequired && v == null ? l.fieldRequired : null,
           ),
+          const SizedBox(height: Gap.lg),
           TextFormField(
             key: const Key('t-description'),
             controller: _description,
             minLines: 3,
             maxLines: 6,
             maxLength: 1000,
-            decoration: InputDecoration(labelText: l.descriptionLabel),
+            decoration: InputDecoration(labelText: '${l.descriptionLabel} *'),
             validator: (v) => v == null || v.trim().isEmpty ? l.fieldRequired : null,
           ),
           Text(l.photosUpTo3),
           Wrap(spacing: 8, children: [
-            for (var i = 0; i < _photos.length; i++) InputChip(label: Text(_photos[i].name), onDeleted: () => setState(() => _photos.removeAt(i))),
-            if (_photos.length < 3)
+            for (var i = 0; i < _photos.length; i++)
+              InputChip(label: Text(_photos[i].name), onDeleted: _busy ? null : () => setState(() => _photos.removeAt(i))),
+            if (_photos.length < 3 && !_busy)
               ActionChip(
                 avatar: const Icon(Icons.add_a_photo_outlined),
                 label: Text(l.addPhoto),

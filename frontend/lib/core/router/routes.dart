@@ -15,6 +15,7 @@ abstract final class Routes {
   static const profileDocument = '/profile/document';
   static const profileMobile = '/profile/mobile';
   static const verification = '/verification';
+  static const verificationReview = '/verification/review';
   static const wallet = '/wallet';
   static const trustScore = '/trust-score';
   static const wishlist = '/wishlist';
@@ -50,6 +51,20 @@ abstract final class Routes {
 
   static bool isInShell(String location, String shell) =>
       location == shell || location.startsWith('$shell/');
+
+  static final _loadDetailPath = RegExp(r'^/loads/[^/]+$');
+
+  /// Standalone (non-shell) pages that belong to some roles only (audit SC1); any other page is open to all
+  /// signed-in roles. The server still enforces access — this keeps users out of screens that can't work for them.
+  static bool allows(Role role, String location) {
+    final shipperSide = role == Role.loadProvider || role == Role.farmerNetwork;
+    if (location == wallet) return role != Role.receiver; // receivers have no wallet (D-25)
+    if (location == postLoad || location == postLoadReview || location == wishlist || _loadDetailPath.hasMatch(location)) {
+      return shipperSide;
+    }
+    if (location == driverTruckForm || location == driverLocker) return role == Role.driver;
+    return true;
+  }
 }
 
 /// One bottom-navigation tab of a role shell.
@@ -62,23 +77,24 @@ class ShellTab {
   final TabLabel label;
 }
 
-enum TabLabel { home, tracking, history, wishlist, profile, farmers, suggestions, currentTrip, dashboard, trucks, drivers, trips, loads, notifications }
+enum TabLabel { home, tracking, history, wishlist, profile, farmers, suggestions, currentTrip, dashboard, trucks, drivers, trips, loads, notifications, loadHistory }
 
 /// Bottom navigation per role (docs/screens.md headings).
 abstract final class RoleTabs {
   static const lp = [
     ShellTab(Routes.lp, TabLabel.home),
     ShellTab('${Routes.lp}/tracking', TabLabel.tracking),
-    ShellTab('${Routes.lp}/history', TabLabel.history),
+    ShellTab('${Routes.lp}/history', TabLabel.loadHistory),
     ShellTab('${Routes.lp}/wishlist', TabLabel.wishlist),
     ShellTab('${Routes.lp}/profile', TabLabel.profile),
   ];
+  /// Wish list replaces the Profile tab (UI report); Profile opens from the avatar in the app bar.
   static const fn = [
     ShellTab(Routes.fn, TabLabel.home),
     ShellTab('${Routes.fn}/farmers', TabLabel.farmers),
     ShellTab('${Routes.fn}/tracking', TabLabel.tracking),
-    ShellTab('${Routes.fn}/history', TabLabel.history),
-    ShellTab('${Routes.fn}/profile', TabLabel.profile),
+    ShellTab('${Routes.fn}/history', TabLabel.loadHistory),
+    ShellTab('${Routes.fn}/wishlist', TabLabel.wishlist),
   ];
   static const driver = [
     ShellTab(Routes.driver, TabLabel.home),
@@ -96,7 +112,7 @@ abstract final class RoleTabs {
   ];
   static const receiver = [
     ShellTab(Routes.receiver, TabLabel.loads),
-    ShellTab('${Routes.receiver}/history', TabLabel.history),
+    ShellTab('${Routes.receiver}/history', TabLabel.loadHistory),
     ShellTab('${Routes.receiver}/notifications', TabLabel.notifications),
     ShellTab('${Routes.receiver}/profile', TabLabel.profile),
   ];

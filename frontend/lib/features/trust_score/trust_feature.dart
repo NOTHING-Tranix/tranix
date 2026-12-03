@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
+import '../../core/refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/errors/error_messages.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
@@ -42,8 +44,8 @@ class TrustApi {
 }
 
 final trustApiProvider = Provider<TrustApi>((ref) => TrustApi(ref.watch(dioProvider)));
-final trustScoreProvider = FutureProvider.autoDispose<TrustScore>((ref) => ref.watch(trustApiProvider).score());
-final trustEventsProvider = FutureProvider.autoDispose<Paged<TrustEvent>>((ref) => ref.watch(trustApiProvider).events());
+final trustScoreProvider = FutureProvider.autoDispose<TrustScore>((ref) => ref.watchApi(trustApiProvider).score());
+final trustEventsProvider = FutureProvider.autoDispose<Paged<TrustEvent>>((ref) => ref.watchApi(trustApiProvider).events());
 
 String trustEventLabel(AppLocalizations l, String event) => switch (event) {
   'ON_TIME' => l.evOnTime,
@@ -69,7 +71,7 @@ class TrustScoreScreen extends ConsumerWidget {
     final c = context.statusColors;
     return Scaffold(
       appBar: AppBar(title: Text(l.trustScore)),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async {
           ref.invalidate(trustScoreProvider);
           ref.invalidate(trustEventsProvider);
@@ -203,6 +205,7 @@ class _RatingDialog extends ConsumerStatefulWidget {
 
 class _RatingDialogState extends ConsumerState<_RatingDialog> {
   int _stars = 0;
+  String? _error;
   final _selected = <String>{};
   final _comment = TextEditingController();
 
@@ -223,6 +226,7 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.pending.loadCode != null) Text(widget.pending.loadCode!),
+            if (_error != null) Text(_error!, key: const Key('rating-error'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -246,6 +250,7 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
                   ),
               ],
             ),
+            const SizedBox(height: Gap.lg),
             TextField(
               controller: _comment,
               inputFormatters: Inputs.text(FieldLimits.note),
@@ -269,9 +274,13 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
           onPressed: _stars == 0
               ? null
               : () async {
+                  // Keep the dialog open and say why when saving fails, instead of losing the rating (audit SP1).
                   try {
                     await api.rate(widget.pending, _stars, _selected.toList(), _comment.text.trim().isEmpty ? null : _comment.text.trim());
-                  } catch (_) {}
+                  } catch (e) {
+                    if (mounted) setState(() => _error = errorMessage(AppLocalizations.of(context), e));
+                    return;
+                  }
                   if (context.mounted) Navigator.pop(context);
                 },
           child: Text(l.submitAction),

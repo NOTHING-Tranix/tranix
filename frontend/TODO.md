@@ -128,4 +128,16 @@ Markers: `[ ]` todo · `[~]` doing · `[x]` done · `[!]` blocked · `[-]` dropp
 ## Phase 12 — Test fixes (2026-11-27)
 - [ ] **A-1201** Profile menu: show the Wallet item only when `Me.walletBalanceInr` is not null (Receivers and Organization drivers have no wallet — B-1608).
 - [x] **A-1202** Driver location while on duty (D-37): `DutyLocationService` sends `PUT /driver/duty` about every 1 km (≥ 2 min apart); starts on duty, stops off duty / on a trip / on sign-out; explainer text covers duty; confirm sheet scrolls for long messages. (2026-11-30)
-- [ ] **A-1203** Show the new error `MOBILE_NOT_REGISTERED` (sign-in with a number that has no account, D-38) as "This number is not registered. Sign up first." with a Sign up button; the auth interceptor can rely on refresh being safe to call twice (D-40).
+- [x] **A-1203** Show the new error `MOBILE_NOT_REGISTERED` (sign-in with a number that has no account, D-38) as "This number is not registered. Sign up first." with a Sign up button; the auth interceptor can rely on refresh being safe to call twice (D-40).
+
+## Phase 13 — User feedback round (2026-12-01)
+- [x] **A-1301** Account check before the OTP: register-first / sign-in-instead card (D-38, D-41). (2026-12-01)
+- [x] **A-1302** Verification page: editable steps, 100% per finished step, ID proof limited to PAN/Voter ID/DL, Review & submit page; Submit removed from Profile. (2026-12-01)
+- [x] **A-1303** Document page: view → Edit → remove/add files (Google-Forms style), requirement card, 1–3 files, 10 MB. (2026-12-01)
+- [x] **A-1304** Required fields marked `*` with a legend on every form. (2026-12-01)
+- [x] **A-1305** Document/licence validity as MM/YYYY. (2026-12-01)
+- [x] **A-1306** Receivers: no wallet entry or route (also closes A-1201 for receivers). (2026-12-01)
+- [x] **A-1307** Live refresh (resume, tab switch, push, pull-to-refresh), double back to exit, back from Verification returns to the previous page. (2026-12-01)
+- [x] **A-1308** Push: tab routes opened with go (blank page fix), closed-app taps, data-only messages; set up once per sign-in. (2026-12-01)
+- [x] **A-1309** Wallet: one top-up link at a time, link reuse, single return-from-browser poll, refresh throttle. (2026-12-01)
+- [x] **A-1310** Wish list "Add truck / driver" (worked with before + find by truck number/mobile, D-42); welcome banner per role; theme refresh. (2026-12-01)

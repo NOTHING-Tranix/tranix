@@ -295,6 +295,10 @@ _LoadDetail _$LoadDetailFromJson(Map<String, dynamic> json) => _LoadDetail(
   openedToEveryoneAt: json['openedToEveryoneAt'] == null
       ? null
       : DateTime.parse(json['openedToEveryoneAt'] as String),
+  postedForFarmerId: json['postedForFarmerId'] as String?,
+  wishlistEntryIds: (json['wishlistEntryIds'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
 );
 
 Map<String, dynamic> _$LoadDetailToJson(_LoadDetail instance) =>
@@ -336,6 +340,8 @@ Map<String, dynamic> _$LoadDetailToJson(_LoadDetail instance) =>
       'audience': _$LoadAudienceEnumMap[instance.audience]!,
       'wishlistUntil': ?instance.wishlistUntil?.toIso8601String(),
       'openedToEveryoneAt': ?instance.openedToEveryoneAt?.toIso8601String(),
+      'postedForFarmerId': ?instance.postedForFarmerId,
+      'wishlistEntryIds': ?instance.wishlistEntryIds,
     };
 
 const _$FreightPayerEnumMap = {

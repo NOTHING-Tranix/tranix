@@ -23,7 +23,7 @@ void main() {
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await tester.pumpWidget(
-            ProviderScope(overrides: await mockAppOverrides(initialPrefs: {'tranix.language': entry.key}), child: const TranixApp()));
+            ProviderScope(overrides: await mockAppOverrides(showWelcome: true, initialPrefs: {'tranix.language': entry.key}), child: const TranixApp()));
         await tester.pumpAndSettle();
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
         await tester.pumpAndSettle();

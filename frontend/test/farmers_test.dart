@@ -41,6 +41,8 @@ void main() {
     expect(tester.widget<TextFormField>(find.byKey(const Key('f-aadhaar'))).controller!.text, '1234'); // max 4 digits
     await tester.tap(find.byKey(const Key('f-consent')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('f-name')), findsNothing); // saved → sheet closed

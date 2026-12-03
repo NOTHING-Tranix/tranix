@@ -66,6 +66,11 @@ class WishlistController {
         return wishlist.orgSearch(CurrentUser.id(), q);
     }
 
+    @GetMapping("/truck-search")
+    List<Map<String, Object>> truckSearch(@RequestParam(required = false) String q) {
+        return wishlist.truckSearch(CurrentUser.id(), q);
+    }
+
     @GetMapping("/candidates")
     List<Map<String, Object>> candidates() {
         return wishlist.candidates(CurrentUser.id());

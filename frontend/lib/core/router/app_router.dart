@@ -7,6 +7,7 @@ import '../../features/auth/presentation/auth_screens.dart';
 import '../../features/auth/presentation/placeholder_auth_screens.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/profile/presentation/profile_screens.dart';
+import '../../features/profile/presentation/verification_screens.dart';
 import '../../features/driver/driver_feature.dart';
 import '../../features/notifications/notifications_feature.dart';
 import '../../features/wallet/wallet_feature.dart';
@@ -43,6 +44,7 @@ String? redirectFor(SessionState session, String location) {
       for (final shell in RoleTabs.byShell.keys) {
         if (Routes.isInShell(location, shell) && shell != home) return home;
       }
+      if (!Routes.allows(me.role, location)) return home;
       return null;
   }
 }
@@ -54,7 +56,13 @@ class _SessionListenable extends ChangeNotifier {
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _SessionListenable();
-  ref.listen(sessionProvider, (_, _) => refresh.notify());
+  // Re-run redirects only when the sign-in state or role changes. A profile refresh (new `Me`) must not, or the
+  // router rebuilds its pages and back from a pushed page (e.g. Verification) lands on home.
+  ref.listen(sessionProvider, (prev, next) {
+    final prevRole = prev is SignedIn ? prev.me.role : null;
+    final nextRole = next is SignedIn ? next.me.role : null;
+    if (prev.runtimeType != next.runtimeType || prevRole != nextRole) refresh.notify();
+  });
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -64,9 +72,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
-      GoRoute(path: Routes.signUp, builder: (_, _) => const SignUpScreen()),
-      GoRoute(path: Routes.signUpOtp, builder: (_, _) => const OtpScreen()),
-      GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(path: Routes.signUp, builder: (_, s) => SignUpScreen(initialMobile: s.extra as String?)),
+      GoRoute(path: Routes.signUpOtp, builder: (_, _) => const OtpScreen(signUp: true)),
+      GoRoute(path: Routes.signIn, builder: (_, s) => SignInScreen(initialMobile: s.extra as String?)),
       GoRoute(path: Routes.signInOtp, builder: (_, _) => const OtpScreen()),
       GoRoute(path: Routes.unsupported, builder: (_, _) => const UnsupportedRoleScreen()),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
@@ -77,12 +85,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => DocumentFormScreen(
           type: documentTypeFromWire(s.uri.queryParameters['type']),
           replaceId: s.uri.queryParameters['replace'],
+          kind: docKindFromWire(s.uri.queryParameters['kind']),
           truck: s.uri.queryParameters['truck'] == '1',
           orgTruckId: s.uri.queryParameters['orgTruck'],
         ),
       ),
       GoRoute(path: Routes.profileMobile, builder: (_, _) => const ChangeMobileScreen()),
       GoRoute(path: Routes.verification, builder: (_, _) => const VerificationScreen()),
+      GoRoute(path: Routes.verificationReview, builder: (_, _) => const VerificationReviewScreen()),
       GoRoute(path: Routes.wallet, builder: (_, _) => const WalletScreen()),
       GoRoute(path: Routes.trustScore, builder: (_, _) => const TrustScoreScreen()),
       GoRoute(path: Routes.wishlist, builder: (_, _) => const WishlistScreen()),

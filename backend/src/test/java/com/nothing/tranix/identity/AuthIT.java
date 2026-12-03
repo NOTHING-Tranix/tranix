@@ -95,6 +95,12 @@ class AuthIT {
                 .andExpect(jsonPath("$.type").value("https://tranix.in/errors/mobile-not-registered"))
                 .andExpect(jsonPath("$.detail").value("This number is not registered. Sign up first."));
         assertThat(sms.sent()).hasSize(before);
+        // D-41: a registered number is refused for sign-up, also without an SMS
+        TestApi.Session existing = api.signUp("RECEIVER");
+        int afterSignUp = sms.sent().size();
+        api.send("/api/v1/auth/otp/send", Map.of("mobile", existing.mobile(), "purpose", "SIGN_UP"), null)
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("MOBILE_IN_USE"));
+        assertThat(sms.sent()).hasSize(afterSignUp);
         api.send("/api/v1/auth/sign-in", Map.of("mobile", m, "otp", "123456"), null)
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("MOBILE_NOT_REGISTERED"));
     }

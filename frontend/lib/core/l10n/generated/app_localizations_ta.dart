@@ -130,7 +130,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get loadStatusAccepted => 'ஏற்கப்பட்டது';
 
   @override
-  String get loadStatusAmountNegotiation => 'தொகை கோரிக்கை';
+  String get loadStatusAmountNegotiation => 'கட்டணப் பேச்சு நிலுவையில்';
 
   @override
   String get loadStatusWaitingForPickup => 'ஏற்றக் காத்திருக்கிறது';
@@ -142,7 +142,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get loadStatusPickedUp => 'ஏற்றப்பட்டது';
 
   @override
-  String get loadStatusTraveling => 'பயணத்தில்';
+  String get loadStatusTraveling => 'வழியில்';
 
   @override
   String get loadStatusArrivedDestination => 'சேருமிடத்தை அடைந்தது';
@@ -154,16 +154,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get loadStatusCancelled => 'ரத்து செய்யப்பட்டது';
 
   @override
-  String get paymentStatusPending => 'கட்டணம் நிலுவையில்';
+  String get paymentStatusPending => 'பணம் நிலுவையில்';
 
   @override
-  String get paymentStatusPaid => 'செலுத்தப்பட்டது';
+  String get paymentStatusPaid => 'செலுத்தியதாகக் குறிக்கப்பட்டது';
 
   @override
-  String get paymentStatusConfirmed => 'கட்டணம் உறுதிசெய்யப்பட்டது';
+  String get paymentStatusConfirmed => 'பணம் பெறப்பட்டது';
 
   @override
-  String get paymentStatusDisputed => 'சர்ச்சையில்';
+  String get paymentStatusDisputed => 'பணத் தகராறு';
 
   @override
   String get statusUnknown => 'தெரியவில்லை';
@@ -654,13 +654,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get noNotifications => 'அறிவிப்புகள் இல்லை';
 
   @override
-  String get latestTranixMessage => 'டிரானிக்ஸிடமிருந்து';
+  String get latestTranixMessage => 'Tranix அறிவிப்புகள்';
 
   @override
-  String get latestTripUpdate => 'சமீபத்திய பயணப் புதுப்பிப்பு';
+  String get latestTripUpdate => 'சமீபத்திய தகவல்கள்';
 
   @override
-  String get postLoad => 'சரக்கைப் பதிவு செய்';
+  String get postLoad => 'சரக்கு பதிவிடு';
 
   @override
   String get pickupSection => 'ஏற்றும் இடம்';
@@ -913,7 +913,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get offDuty => 'பணியில் இல்லை';
 
   @override
-  String get goOnDutyHint => 'பயணப் பரிந்துரைகள் பெற பணியில் இருங்கள்';
+  String get goOnDutyHint =>
+      'இப்போது புதிய பயணப் பரிந்துரைகள் வராது. பொருத்தமான பயணங்களுக்கு பணியைத் தொடங்குங்கள்.';
 
   @override
   String get myTruck => 'என் லாரி';
@@ -982,16 +983,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get invitations => 'நிறுவன அழைப்புகள்';
 
   @override
-  String get sortNearest => 'அருகில்';
+  String get sortNearest => 'அருகிலுள்ள ஏற்றம்';
 
   @override
-  String get sortAmount => 'தொகை';
+  String get sortAmount => 'அதிக கட்டணம்';
 
   @override
-  String get sortEarliest => 'முதலில்';
+  String get sortEarliest => 'முதலில் ஏற்றம்';
 
   @override
-  String get acceptTrip => 'ஏற்கவும்';
+  String get acceptTrip => 'பயணத்தை ஏற்று';
 
   @override
   String get acceptConfirmTitle => 'இந்தப் பயணத்தை ஏற்கவா?';
@@ -1029,7 +1030,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get noSuggestions =>
-      'இப்போது பயணங்கள் இல்லை. சில நிமிடங்களில் புதியவை வரும்.';
+      'இப்போது பயணங்கள் இல்லை. பொருத்தமான சரக்குகள் வரும்போது இங்கே தோன்றும்.';
 
   @override
   String get driverSection => 'ஓட்டுநர்';
@@ -1056,7 +1057,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navigate => 'வழிகாட்டு';
 
   @override
-  String get requestAmount => 'புதிய தொகை கேள்';
+  String get requestAmount => 'கட்டண மாற்றம் கோரு';
 
   @override
   String amountUsed(int used, int limit) {
@@ -1237,7 +1238,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get referenceOptional => 'குறிப்பு எண் (விருப்பம்)';
 
   @override
-  String get confirmReceived => 'பெற்றேன் என உறுதிசெய்';
+  String get confirmReceived => 'பணம் பெற்றதை உறுதிசெய்';
 
   @override
   String get disputePayment => 'சர்ச்சை';
@@ -1259,13 +1260,13 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get agreedTotal => 'ஒப்புக்கொண்டது';
+  String get agreedTotal => 'ஒப்புக்கொண்ட மொத்தத் தொகை';
 
   @override
-  String get receivedTotal => 'பெற்றது';
+  String get receivedTotal => 'பெற்ற தொகை';
 
   @override
-  String get pendingTotal => 'நிலுவை';
+  String get pendingTotal => 'நிலுவைத் தொகை';
 
   @override
   String rateTitle(String name) {
@@ -1322,13 +1323,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get evDriverCancelled => 'ஓட்டுநர் ரத்து செய்தார்';
 
   @override
-  String get myList => 'என் பட்டியல்';
+  String get myList => 'சேமித்த லாரிகள்';
 
   @override
-  String get fromMyTrips => 'என் பயணங்களிலிருந்து';
+  String get fromMyTrips => 'முந்தைய பயணங்கள்';
 
   @override
-  String get findOrganization => 'நிறுவனத்தைத் தேடு';
+  String get findOrganization => 'போக்குவரத்தாளர் தேடு';
 
   @override
   String get searchOrgHint => 'நிறுவனப் பெயர் அல்லது குறியீடு';
@@ -1426,7 +1427,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get searchFarmers => 'பெயர், மொபைல் அல்லது ஊர் மூலம் தேடு';
 
   @override
-  String get postForFarmer => 'விவசாயிக்காகப் பதிவு செய்';
+  String get postForFarmer => 'விவசாயிக்கான கோரிக்கை உருவாக்கு';
 
   @override
   String get chooseFarmer => 'விவசாயியைத் தேர்வு செய்';
@@ -1459,7 +1460,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notAllocated => 'ஒதுக்கப்படவில்லை';
 
   @override
-  String get addOrgTruck => 'லாரியைச் சேர்';
+  String get addOrgTruck => 'லாரி பதிவு செய்';
 
   @override
   String get inviteDriver => 'ஓட்டுநரை அழை';
@@ -1546,10 +1547,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get noIncomingLoads => 'உங்களுக்கு வரும் சரக்குகள் இல்லை.';
 
   @override
-  String get receiptTitle => 'பெற்றதற்கான ரசீது';
+  String get receiptTitle => 'டெலிவரியை உறுதிசெய்';
 
   @override
-  String get receiptPhotos => 'ரசீது படங்கள் (1 முதல் 5)';
+  String get receiptPhotos =>
+      'பெற்ற சரக்கு அல்லது ரசீதின் 1–5 படங்களைப் பதிவேற்றவும்.';
 
   @override
   String get conditionFull => 'முழுமையாகப் பெற்றேன்';
@@ -1564,7 +1566,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get remarksRequired => 'குறைவு அல்லது சேதத்தை விவரிக்கவும்';
 
   @override
-  String get receiptSent => 'ரசீது அனுப்பப்பட்டது';
+  String get receiptSent =>
+      'டெலிவரி உறுதிப்படுத்தல் வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது.';
 
   @override
   String expectedDelivery(String time) {
@@ -1668,4 +1671,980 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get serverAddressHint =>
       'உங்களுக்குக் கொடுத்த முகவரியை ஒட்டவும், எ.கா. abc.ngrok-free.dev. இயல்புநிலைக்கு காலியாக விடவும்.';
+
+  @override
+  String get windowInPast => 'ஏற்றும் நேரம் ஏற்கனவே கடந்துவிட்டது';
+
+  @override
+  String get windowEndBeforeStart =>
+      'முடிவு நேரம் தொடக்க நேரத்திற்குப் பின் இருக்க வேண்டும்';
+
+  @override
+  String get areYouSure => 'உறுதியாக உள்ளீர்களா?';
+
+  @override
+  String get replaceDraftBody =>
+      'நீங்கள் நிரப்பிக்கொண்டிருந்த லோடு இதனால் மாற்றப்படும்.';
+
+  @override
+  String get loadMore => 'மேலும் காட்டு';
+
+  @override
+  String get landAcresInvalid => 'நிலத்தை ஏக்கரில் உள்ளிடவும், எ.கா. 2.5';
+
+  @override
+  String get changeNumber => 'எண்ணை மாற்று';
+
+  @override
+  String get notAllowedOnTrip => 'பயணத்தின் போது இது முடியாது';
+
+  @override
+  String get errorAccountNotFound =>
+      'இந்த எண் பதிவு செய்யப்படவில்லை. முதலில் பதிவு செய்யுங்கள்.';
+
+  @override
+  String get registerFirstHint =>
+      'OTP பெற்று டிரானிக்ஸைப் பயன்படுத்த முதலில் பதிவு செய்யவும்.';
+
+  @override
+  String get registerNow => 'இப்போது பதிவு செய்யவும்';
+
+  @override
+  String get alreadyRegisteredHint => 'இந்த எண்ணுடன் உள்நுழையவும்.';
+
+  @override
+  String get pickMonthYear => 'MM/YYYY தேர்வு செய்யவும்';
+
+  @override
+  String get validityMonthHint => 'ஆவணத்தில் உள்ள மாதம் மற்றும் ஆண்டு';
+
+  @override
+  String get pressBackAgainToExit => 'வெளியேற மீண்டும் பின் அழுத்தவும்';
+
+  @override
+  String get actionEdit => 'திருத்து';
+
+  @override
+  String get actionStart => 'தொடங்கு';
+
+  @override
+  String get actionRemove => 'நீக்கு';
+
+  @override
+  String get actionView => 'பார்';
+
+  @override
+  String get requiredTag => 'கட்டாயம்';
+
+  @override
+  String get optionalTag => 'விருப்பம்';
+
+  @override
+  String get requiredLegend => '* குறியிட்டவை கட்டாயம்';
+
+  @override
+  String get stepDone => 'முடிந்தது · 100%';
+
+  @override
+  String get stepNotDone => 'முடியவில்லை · 0%';
+
+  @override
+  String get verifyStepsTitle => 'சரிபார்ப்புக்கான படிகள்';
+
+  @override
+  String overallProgress(int percent) {
+    return 'சுயவிவரம் $percent% முடிந்தது';
+  }
+
+  @override
+  String stepsLeft(int count) {
+    return 'இன்னும் $count கட்டாய படி(கள்)';
+  }
+
+  @override
+  String get stepBasicsTitle => 'பெயர் மற்றும் முகவரி';
+
+  @override
+  String get stepBasicsHint => 'உங்கள் முழுப் பெயர் மற்றும் PIN உடன் முகவரி.';
+
+  @override
+  String get stepPhotoHint =>
+      'உங்கள் முகத்தின் 1 தெளிவான புகைப்படம் · JPG அல்லது PNG.';
+
+  @override
+  String get stepIdHint =>
+      'ஏதேனும் ஒன்று: PAN, வாக்காளர் அட்டை அல்லது ஓட்டுநர் உரிமம் · 1–3 கோப்புகள் (முன், பின்).';
+
+  @override
+  String get stepRoleHint => 'உங்கள் கணக்கு விவரங்கள். * குறியிட்டவை கட்டாயம்.';
+
+  @override
+  String get stepLicenceHint =>
+      'ஓட்டுநர் உரிமம், முன் மற்றும் பின் · 1–3 கோப்புகள் · உரிம எண் மற்றும் செல்லுபடி மாதம்.';
+
+  @override
+  String get stepCertHint => 'பதிவுச் சான்றிதழ் · 1–3 கோப்புகள்.';
+
+  @override
+  String get fileRules => 'JPG, PNG அல்லது PDF · ஒவ்வொன்றும் அதிகபட்சம் 10 MB';
+
+  @override
+  String get optionalDocsTitle => 'மற்ற ஆவணங்கள்';
+
+  @override
+  String get optionalDocsHint =>
+      'சரிபார்ப்புக்குத் தேவையில்லை. GST சான்றிதழ் இருந்தால் சேர்க்கலாம்.';
+
+  @override
+  String get reviewAndSubmit => 'சரிபார்த்து சமர்ப்பி';
+
+  @override
+  String get completeStepsToSubmit =>
+      'சரிபார்த்து சமர்ப்பிக்க எல்லா கட்டாய படிகளையும் முடிக்கவும்.';
+
+  @override
+  String get verifyReviewTitle => 'உங்கள் விவரங்களைச் சரிபார்க்கவும்';
+
+  @override
+  String get reviewIntro =>
+      'எங்கள் குழு இந்த விவரங்களை உங்கள் ஆவணங்களுடன் சரிபார்க்கும். எல்லாம் சரியா என்று பார்த்து சமர்ப்பிக்கவும்.';
+
+  @override
+  String get confirmDetailsCorrect =>
+      'இந்த விவரங்களும் ஆவணங்களும் சரியானவை என உறுதிப்படுத்துகிறேன்';
+
+  @override
+  String get submittedForVerification =>
+      'சரிபார்ப்புக்குச் சமர்ப்பிக்கப்பட்டது';
+
+  @override
+  String get whatToUpload => 'என்ன பதிவேற்ற வேண்டும்';
+
+  @override
+  String filesCount(int count, int max) {
+    return '$max இல் $count கோப்புகள்';
+  }
+
+  @override
+  String maxFilesReached(int max) {
+    return 'அதிகபட்சம் $max கோப்பு(கள்) இணைக்கலாம்';
+  }
+
+  @override
+  String get addFile => 'கோப்பைச் சேர்';
+
+  @override
+  String get uploadedDocument => 'பதிவேற்றிய ஆவணம்';
+
+  @override
+  String get editToChange => 'இந்த ஆவணத்தை மாற்ற திருத்து என்பதைத் தட்டவும்.';
+
+  @override
+  String get replaceFilesHint =>
+      'பழைய கோப்பை நீக்கி புதியதைச் சேர்த்து சேமிக்கவும்.';
+
+  @override
+  String get savedFile => 'சேமித்த கோப்பு';
+
+  @override
+  String get noValue => 'கொடுக்கப்படவில்லை';
+
+  @override
+  String get addTruckDriver => 'லாரி / ஓட்டுநர் சேர்';
+
+  @override
+  String get workedWithBefore => 'முன்பு வேலை செய்தவர்கள்';
+
+  @override
+  String get findKnownDriver => 'தெரிந்த ஓட்டுநரைத் தேடு';
+
+  @override
+  String get findKnownDriverHint =>
+      'முழு லாரி எண் (எ.கா. TN57AB1234) அல்லது ஓட்டுநரின் 10 இலக்க மொபைல் எண்ணை உள்ளிடவும். சரிபார்க்கப்பட்ட ஓட்டுநர்கள் மட்டும் காட்டப்படுவர்.';
+
+  @override
+  String get truckOrMobile => 'லாரி எண் அல்லது ஓட்டுநர் மொபைல்';
+
+  @override
+  String get noKnownDriverFound =>
+      'சரிபார்க்கப்பட்ட ஓட்டுநர் இல்லை. எண்ணைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get addAction => 'சேர்';
+
+  @override
+  String welcomeLpTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeLpBody =>
+      'டிரானிக்ஸ் உங்கள் சரக்குக்குச் சரிபார்க்கப்பட்ட லாரிகளைக் கண்டறிந்து, டெலிவரி வரை ஒவ்வொரு பயணத்தையும் பின்தொடர உதவுகிறது.';
+
+  @override
+  String get welcomeLp1 =>
+      'சரக்கைப் பதிவிட்டு அருகிலுள்ள சரிபார்க்கப்பட்ட ஓட்டுநர்களுடன் இணையுங்கள்';
+
+  @override
+  String get welcomeLp2 =>
+      'லாரியை நேரலையில் கண்காணித்து பெறுநருடன் டெலிவரி OTP பகிருங்கள்';
+
+  @override
+  String get welcomeLp3 =>
+      'விருப்பமான லாரிகளை விருப்பப் பட்டியலில் வைத்திருங்கள்';
+
+  @override
+  String welcomeFnTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeFnBody =>
+      'உங்கள் விவசாயிகளின் விளைபொருட்களைச் சரிபார்க்கப்பட்ட லாரிகளில் அனுப்பி, ஒவ்வொரு விவசாயிக்கும் தகவல் தெரிவியுங்கள்.';
+
+  @override
+  String get welcomeFn1 =>
+      'உங்கள் விவசாயிகளை ஒருமுறை சேர்த்து அவர்களுக்காகச் சரக்கைப் பதிவிடுங்கள்';
+
+  @override
+  String get welcomeFn2 =>
+      'விவசாயிகளுக்கு பிக்அப் OTP மற்றும் கண்காணிப்பு இணைப்பு SMS-ல் வரும்';
+
+  @override
+  String get welcomeFn3 => 'டெலிவரி வரை ஒவ்வொரு பயணத்தையும் கண்காணியுங்கள்';
+
+  @override
+  String welcomeDriverTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeDriverBody =>
+      'உங்கள் அருகிலுள்ள சரக்குகளைக் கண்டறிந்து, உங்கள் லாரிக்கு ஏற்றதை ஏற்று, ஒவ்வொரு பயணத்துக்கும் பணம் பெறுங்கள்.';
+
+  @override
+  String get welcomeDriver1 => 'பயண பரிந்துரைகளைப் பெற பணியில் இருங்கள்';
+
+  @override
+  String get welcomeDriver2 =>
+      'பிக்அப் மற்றும் டெலிவரியில் OTP பயன்படுத்துங்கள்';
+
+  @override
+  String get welcomeDriver3 =>
+      'உங்கள் உரிமம் மற்றும் லாரி ஆவணங்களைச் செல்லுபடியாக வைத்திருங்கள்';
+
+  @override
+  String welcomeOrgTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeOrgBody =>
+      'உங்கள் வாகனங்கள், ஓட்டுநர் ஒதுக்கீடு, போக்குவரத்தை ஒரே இடத்தில் நிர்வகிக்கவும்.';
+
+  @override
+  String get welcomeOrg1 => 'லாரிகளைச் சேர்த்து ஓட்டுநர்களை அழையுங்கள்';
+
+  @override
+  String get welcomeOrg2 => 'ஒவ்வொரு ஓட்டுநருக்கும் ஒரு லாரியை ஒதுக்குங்கள்';
+
+  @override
+  String get welcomeOrg3 =>
+      'பயணங்களையும் வருமானத்தையும் ஒரே இடத்தில் பாருங்கள்';
+
+  @override
+  String welcomeReceiverTitle(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get welcomeReceiverBody =>
+      'உங்களுக்கு வரும் சரக்குகளைப் பாருங்கள், எப்போது வரும் என்று அறிந்து டெலிவரியை உறுதிப்படுத்துங்கள்.';
+
+  @override
+  String get welcomeReceiver1 => 'வரும் சரக்குகளை நேரலையில் கண்காணியுங்கள்';
+
+  @override
+  String get welcomeReceiver2 =>
+      'சரக்கு உங்களிடம் வந்ததும் மட்டும் டெலிவரி OTP கொடுங்கள்';
+
+  @override
+  String get welcomeReceiver3 =>
+      'சரக்கின் நிலையைப் புகைப்படங்களுடன் தெரிவியுங்கள்';
+
+  @override
+  String get searchLabel => 'தேடல்';
+
+  @override
+  String get searchDrivers => 'பெயர், மொபைல் அல்லது லாரி';
+
+  @override
+  String get searchTrucks => 'லாரி எண் அல்லது ஓட்டுநர்';
+
+  @override
+  String get searchTrips => 'குறியீடு, சரக்கு அல்லது இடம்';
+
+  @override
+  String get searchLoads => 'சரக்கு எண், பொருள் அல்லது இடம்';
+
+  @override
+  String get noMatches => 'தேடல் அல்லது வடிகட்டிக்கு எதுவும் பொருந்தவில்லை';
+
+  @override
+  String get clearFilters => 'தேடலை அழி';
+
+  @override
+  String get filterInvited => 'அழைக்கப்பட்டவர்';
+
+  @override
+  String get docsVerified => 'ஆவணங்கள் சரிபார்க்கப்பட்டன';
+
+  @override
+  String get docsExpiring => 'விரைவில் காலாவதி';
+
+  @override
+  String get docsExpired => 'காலாவதியானது';
+
+  @override
+  String get noDocuments => 'ஆவணங்கள் இல்லை';
+
+  @override
+  String get viewTransactions => 'பரிவர்த்தனைகள்';
+
+  @override
+  String get pendingActions => 'உங்கள் கவனம் தேவை';
+
+  @override
+  String get noPendingActions => 'கவனிக்க வேண்டியது எதுவும் இல்லை';
+
+  @override
+  String get alertUnallocated => 'லாரி இல்லாத ஓட்டுநர்கள்';
+
+  @override
+  String get operationsTitle => 'செயல்பாட்டுச் சுருக்கம்';
+
+  @override
+  String get totalLabel => 'மொத்தம்';
+
+  @override
+  String get recentTrips => 'சமீபத்திய பயணங்கள்';
+
+  @override
+  String get viewAll => 'அனைத்தையும் காண்க';
+
+  @override
+  String get filterActive => 'நடப்பில்';
+
+  @override
+  String get paymentLabel => 'கட்டணம்';
+
+  @override
+  String get tripDetails => 'பயண விவரங்கள்';
+
+  @override
+  String get trackingTitle => 'கண்காணிப்பு';
+
+  @override
+  String get assignedDriver => 'ஓட்டுநர்';
+
+  @override
+  String get assignedTruck => 'லாரி';
+
+  @override
+  String get pickupTimeLabel => 'ஏற்றும் நேரம்';
+
+  @override
+  String get amountLabel => 'தொகை';
+
+  @override
+  String get navIncoming => 'வரும் சரக்குகள்';
+
+  @override
+  String get incomingLoadsHint =>
+      'உங்களுக்கு வரும் சரக்குகளைப் பார்த்து, கண்காணித்து, பெற்றதை உறுதிசெய்யவும்.';
+
+  @override
+  String get filterAwaitingPickup => 'ஏற்றுவதற்கு முன்';
+
+  @override
+  String get filterInTransit => 'வழியில்';
+
+  @override
+  String get sortBy => 'வரிசைப்படுத்து';
+
+  @override
+  String get sortDefault => 'இயல்பு வரிசை';
+
+  @override
+  String get sortEtaSoonest => 'முதலில் வருவது';
+
+  @override
+  String get sortNewest => 'ஏற்றும் தேதி (புதியது)';
+
+  @override
+  String get sortOldest => 'பழைய ஏற்றம்';
+
+  @override
+  String get actionTrack => 'சரக்கைக் கண்காணி';
+
+  @override
+  String get actionShowOtp => 'டெலிவரி OTP காட்டு';
+
+  @override
+  String get actionViewDetails => 'சரக்கு விவரங்கள்';
+
+  @override
+  String photoCount(int count) {
+    return '5 இல் $count படங்கள்';
+  }
+
+  @override
+  String get photoRequired => 'சமர்ப்பிக்க குறைந்தது ஒரு படம் சேர்க்கவும்';
+
+  @override
+  String get removePhoto => 'படத்தை நீக்கு';
+
+  @override
+  String get addNote => 'குறிப்பு சேர் (விருப்பம்)';
+
+  @override
+  String get confirmReceiptTitle => 'டெலிவரியை உறுதிசெய்யவா?';
+
+  @override
+  String get confirmReceiptBody =>
+      'பெற்ற சரக்கும் படங்களும் சரியா எனப் பாருங்கள். சமர்ப்பித்ததும் இந்தச் சரக்கில் பதிவாகும்.';
+
+  @override
+  String get postNewLoad => 'புதிய சரக்கு பதிவிடு';
+
+  @override
+  String get postTransportRequest => 'போக்குவரத்து கோரிக்கை பதிவிடு';
+
+  @override
+  String get myLoads => 'என் சரக்குகள்';
+
+  @override
+  String get myActiveRequests => 'என் நடப்புக் கோரிக்கைகள்';
+
+  @override
+  String get tabOngoingTrips => 'நடப்புப் பயணங்கள்';
+
+  @override
+  String get tabActiveLoads => 'செயலில் உள்ள சரக்குகள்';
+
+  @override
+  String get tabRecentActivity => 'சமீபத்திய செயல்பாடு';
+
+  @override
+  String get emptyOngoing =>
+      'நடப்புப் பயணம் இல்லை. ஓட்டுநர் ஏற்றதும் சரக்கு இங்கே தோன்றும்.';
+
+  @override
+  String get emptyActive =>
+      'ஓட்டுநருக்காகக் காத்திருக்கும் சரக்கு இல்லை. ஒன்றைப் பதிவிடுங்கள்.';
+
+  @override
+  String get emptyActivity => 'சமீபத்திய பயணத் தகவல் இல்லை.';
+
+  @override
+  String get navLoadHistory => 'சரக்கு வரலாறு';
+
+  @override
+  String get viewLoadDetails => 'சரக்கு விவரங்கள்';
+
+  @override
+  String get paymentPaidDriver => 'செலுத்தியதாகக் குறிப்பு, உறுதிசெய்யவும்';
+
+  @override
+  String get pickupDetailsTitle => 'ஏற்றும் விவரங்கள்';
+
+  @override
+  String get senderInfoTitle => 'அனுப்புநர் தகவல்';
+
+  @override
+  String get goodsDetailsTitle => 'சரக்கு விவரங்கள்';
+
+  @override
+  String get dropDetailsTitle => 'இறக்கும் விவரங்கள்';
+
+  @override
+  String get receiverInfoTitle => 'பெறுநர் தகவல்';
+
+  @override
+  String get paymentDetailsTitle => 'பணம் செலுத்தும் விவரங்கள்';
+
+  @override
+  String get offerPrefsTitle => 'யாருக்கு வழங்குவது';
+
+  @override
+  String get stepDetails => 'விவரங்கள்';
+
+  @override
+  String get stepReview => 'சரிபார்';
+
+  @override
+  String get stepPosted => 'பதிவானது';
+
+  @override
+  String get histAll => 'அனைத்தும்';
+
+  @override
+  String get histCompleted => 'முடிந்தவை';
+
+  @override
+  String get histCancelled => 'ரத்தானவை';
+
+  @override
+  String get searchByLoadId => 'சரக்கு எண் மூலம் தேடு';
+
+  @override
+  String get dateRange => 'தேதி வரம்பு';
+
+  @override
+  String get clearDates => 'தேதிகளை அழி';
+
+  @override
+  String get partialResults =>
+      'ஏற்றப்பட்ட பதிவுகள் மட்டும். பழையவற்றுக்கு மேலும் ஏற்றவும்.';
+
+  @override
+  String get emptyHistory =>
+      'முடிந்த சரக்குகள் இல்லை. டெலிவரி ஆனவையும் ரத்தானவையும் இங்கே தோன்றும்.';
+
+  @override
+  String get searchWishlist => 'லாரி, ஓட்டுநர் அல்லது போக்குவரத்தாளர்';
+
+  @override
+  String get filterTrucks => 'லாரிகள்';
+
+  @override
+  String get filterTransporters => 'போக்குவரத்தாளர்கள்';
+
+  @override
+  String savedCount(int count) {
+    return '$count சேமிப்பு';
+  }
+
+  @override
+  String get grpPersonal => 'தனிப்பட்ட தகவல்';
+
+  @override
+  String get grpVehicle => 'வாகனம் மற்றும் ஆவணங்கள்';
+
+  @override
+  String get grpDocuments => 'ஆவணங்கள்';
+
+  @override
+  String get grpAccount => 'கணக்கு மற்றும் பாதுகாப்பு';
+
+  @override
+  String get grpPrefs => 'விருப்பங்கள்';
+
+  @override
+  String get menuPersonal => 'தனிப்பட்ட விவரங்கள்';
+
+  @override
+  String get menuPersonalDesc =>
+      'பெயர், மின்னஞ்சல், முகவரியைப் பார்த்து மாற்றலாம்.';
+
+  @override
+  String get menuAccount => 'கணக்குத் தகவல்';
+
+  @override
+  String get menuAccountDesc => 'உங்கள் கணக்கு வகை விவரங்களை நிர்வகிக்கவும்.';
+
+  @override
+  String get menuDocs => 'தனிப்பட்ட ஆவணங்கள்';
+
+  @override
+  String get menuDocsDesc => 'அடையாள ஆவணங்களைப் பதிவேற்றி நிர்வகிக்கவும்.';
+
+  @override
+  String get menuVerify => 'அடையாளச் சரிபார்ப்பு';
+
+  @override
+  String get menuVehicle => 'என் வாகனம்';
+
+  @override
+  String get menuVehicleDesc => 'லாரி விவரங்கள், வாகன ஆவணங்கள்.';
+
+  @override
+  String get menuSaved => 'சேமித்த ஆவணங்கள்';
+
+  @override
+  String get menuSavedDesc => 'சேமித்த போக்குவரத்து ஆவணங்கள்.';
+
+  @override
+  String get menuWallet => 'என் பணப்பை';
+
+  @override
+  String get menuWalletDesc => 'இருப்பு, பரிவர்த்தனை வரலாறு.';
+
+  @override
+  String get menuNotifications => 'அறிவிப்புகள்';
+
+  @override
+  String get menuNotificationsDesc => 'பயணம், பணப்பை, கணக்கு அறிவிப்புகள்.';
+
+  @override
+  String get menuMobile => 'கைபேசி எண்ணை மாற்று';
+
+  @override
+  String get menuMobileDesc => 'OTP மூலம் உள்நுழைவு எண்ணை மாற்றலாம்.';
+
+  @override
+  String get menuLanguage => 'செயலி மொழி';
+
+  @override
+  String get menuLanguageDesc => 'ஆங்கிலம், தமிழ் அல்லது இந்தி.';
+
+  @override
+  String get signOutTitle => 'Tranix-இல் இருந்து வெளியேறவா?';
+
+  @override
+  String get signOutBody => 'மீண்டும் நுழைய கைபேசி எண்ணும் OTP-யும் தேவை.';
+
+  @override
+  String profileComplete(int percent) {
+    return 'சுயவிவர நிறைவு: $percent%';
+  }
+
+  @override
+  String get profileAllDone => 'தேவையான அனைத்து விவரங்களும் நிரப்பப்பட்டன.';
+
+  @override
+  String get profileMissing => 'விடுபட்டதைக் காண சரிபார்ப்பைத் திறக்கவும்.';
+
+  @override
+  String trustScoreOf(int score) {
+    return 'நம்பிக்கை மதிப்பெண்: $score/100';
+  }
+
+  @override
+  String get trustExplain =>
+      'நம்பிக்கை மதிப்பெண் 70-இல் தொடங்கி Tranix-இல் நம்பகத்தன்மையைக் காட்டுகிறது. நேரத்தில் முடிந்த பயணங்கள், தாமதம், ரத்து, மதிப்பீடுகள், ஏற்கப்பட்ட புகார்கள், பண உறுதிப்படுத்தல்கள் மற்றும் தகராறுகள், Tranix திருத்தங்களால் இது மாறும்.';
+
+  @override
+  String get onDutyHint => 'பயணப் பரிந்துரைகளைப் பெறத் தயாராக உள்ளீர்கள்.';
+
+  @override
+  String get bannerOnDuty =>
+      'நீங்கள் பணியில் உள்ளீர்கள். உங்கள் வாகனத்துக்குப் பொருத்தமான பயணங்களைப் பாருங்கள்.';
+
+  @override
+  String get declineAction => 'நிராகரி';
+
+  @override
+  String invitedOn(String date) {
+    return 'அழைத்த தேதி $date';
+  }
+
+  @override
+  String get viewSuggestions => 'பரிந்துரைகளைப் பார்';
+
+  @override
+  String get transactionHistory => 'பரிவர்த்தனை வரலாறு';
+
+  @override
+  String get renewUpload => 'புதுப்பி / பதிவேற்று';
+
+  @override
+  String get viewTrip => 'பயணத்தைப் பார்';
+
+  @override
+  String get pickupLabel => 'ஏற்றும் இடம்';
+
+  @override
+  String get dropLabel => 'டெலிவரி இடம்';
+
+  @override
+  String get goodsLabel => 'சரக்கு';
+
+  @override
+  String get quantityLabel => 'அளவு';
+
+  @override
+  String get weightLabel => 'மொத்த எடை';
+
+  @override
+  String get agreedPayment => 'ஒப்புக்கொண்ட பயணக் கட்டணம்';
+
+  @override
+  String get shipperTrust => 'அனுப்புநர் நம்பிக்கை மதிப்பெண்';
+
+  @override
+  String get preferredExplain =>
+      'இந்த அனுப்புநர் உங்களை விருப்பப் பட்டியலில் சேர்த்துள்ளார்.';
+
+  @override
+  String get tripProgress => 'பயண முன்னேற்றம்';
+
+  @override
+  String get stageAccepted => 'பயணம் ஏற்கப்பட்டது';
+
+  @override
+  String get stageAtPickup => 'ஏற்றும் இடம் அடைந்தது';
+
+  @override
+  String get stageLoaded => 'ஏற்றுதல் முடிந்தது';
+
+  @override
+  String get stageTransit => 'வழியில்';
+
+  @override
+  String get stageAtDrop => 'சேருமிடம் அடைந்தது';
+
+  @override
+  String get stageDone => 'டெலிவரி முடிந்தது';
+
+  @override
+  String get startNavigation => 'வழிகாட்டலைத் தொடங்கு';
+
+  @override
+  String get confirmLoading => 'ஏற்றுதல் முடிந்ததை உறுதிசெய்';
+
+  @override
+  String get confirmDeliveryDone => 'டெலிவரி முடிந்ததை உறுதிசெய்';
+
+  @override
+  String get viewTripSummary => 'பயணச் சுருக்கம் பார்';
+
+  @override
+  String get tripDone => 'டெலிவரி முடிந்தது. பயணம் வரலாற்றில் உள்ளது.';
+
+  @override
+  String get roadHelp => 'அருகிலுள்ள உதவி, சாலைத் தகவல்';
+
+  @override
+  String get totalTrips => 'மொத்தப் பயணங்கள்';
+
+  @override
+  String get searchTripId => 'பயண எண் மூலம் தேடு';
+
+  @override
+  String get tripStatusLabel => 'பயண நிலை';
+
+  @override
+  String get chooseMonth => 'மாதத்தைத் தேர்வுசெய்';
+
+  @override
+  String get vehicleRegNumber => 'வாகனப் பதிவு எண்';
+
+  @override
+  String get bodyType => 'பாடி வகை';
+
+  @override
+  String get loadCapacity => 'சுமைத் திறன் (டன்)';
+
+  @override
+  String get saveVehicle => 'வாகன விவரங்களைச் சேமி';
+
+  @override
+  String get truckDocsWhyTitle => 'லாரி ஆவணங்கள் ஏன் தேவை?';
+
+  @override
+  String get truckDocsWhy =>
+      'சரக்குகளுக்குத் தகுதி பெற வாகனப் பதிவு, காப்பீட்டு ஆவணங்களைப் புதுப்பித்து வையுங்கள்.';
+
+  @override
+  String validUntil(String date) {
+    return '$date வரை செல்லும்';
+  }
+
+  @override
+  String get docMeaningApproved => 'ஆவணம் சரிபார்க்கப்பட்டது';
+
+  @override
+  String get docMeaningPending => 'சரிபார்ப்பு நடக்கிறது';
+
+  @override
+  String get docMeaningRejected => 'திருத்திய ஆவணத்தைப் பதிவேற்றவும்';
+
+  @override
+  String get docMeaningExpiring => 'விரைவில் புதுப்பிக்க வேண்டும்';
+
+  @override
+  String get docMeaningExpired => 'செல்லுபடியாகும் ஆவணத்தைப் பதிவேற்றவும்';
+
+  @override
+  String get previewAction => 'முன்னோட்டம்';
+
+  @override
+  String get replaceAction => 'மாற்று';
+
+  @override
+  String get orgOverview => 'நிறுவன மேலோட்டம்';
+
+  @override
+  String get orgPurpose =>
+      'உங்கள் வாகனங்கள், ஓட்டுநர் ஒதுக்கீடு, போக்குவரத்தை ஒரே இடத்தில் நிர்வகிக்கவும்.';
+
+  @override
+  String get whatCanYouDo => 'இங்கே என்ன செய்யலாம்?';
+
+  @override
+  String get availableTrucks => 'கிடைக்கும் லாரிகள்';
+
+  @override
+  String get availableDrivers => 'கிடைக்கும் ஓட்டுநர்கள்';
+
+  @override
+  String get pendingCount => 'நிலுவைப் பணிகள்';
+
+  @override
+  String get totalTrucks => 'மொத்த லாரிகள்';
+
+  @override
+  String get totalDrivers => 'மொத்த ஓட்டுநர்கள்';
+
+  @override
+  String get alertVerification => 'சரிபார்ப்பு நிலுவை ஓட்டுநர்கள்';
+
+  @override
+  String get filterPendingVerification => 'சரிபார்ப்பு நிலுவை';
+
+  @override
+  String get addInviteDriver => 'ஓட்டுநர் சேர் / அழை';
+
+  @override
+  String get addInviteHint =>
+      'ஏற்கனவே உள்ள ஓட்டுநரைச் சேர்க்கவும் அல்லது புதியவரை அழைக்கவும்.';
+
+  @override
+  String get invitedSection => 'அழைக்கப்பட்டவர்கள், இன்னும் சேரவில்லை';
+
+  @override
+  String get viewTripHistory => 'பயண வரலாறு';
+
+  @override
+  String get viewDriverDetails => 'ஓட்டுநர் விவரங்கள்';
+
+  @override
+  String get registerTruckHint =>
+      'நிறுவன வாகனத்தைப் பதிவுசெய்து, போக்குவரத்துக்குத் தேவையான ஆவணங்களைப் பதிவேற்றவும்.';
+
+  @override
+  String get vehicleInfo => 'வாகனத் தகவல்';
+
+  @override
+  String get viewTripsBy => 'பயணங்களைக் காணும் முறை';
+
+  @override
+  String get allTrips => 'அனைத்துப் பயணங்கள்';
+
+  @override
+  String get filterAccepted => 'ஏற்கப்பட்டவை';
+
+  @override
+  String get tripInfo => 'பயணத் தகவல்';
+
+  @override
+  String get pickupDelivery => 'ஏற்றம் மற்றும் டெலிவரி';
+
+  @override
+  String get loadInfo => 'சரக்குத் தகவல்';
+
+  @override
+  String get paymentInfo => 'பணத் தகவல்';
+
+  @override
+  String get contactInfo => 'தொடர்புத் தகவல்';
+
+  @override
+  String get receiptSubmitted => 'டெலிவரி உறுதிப்படுத்தல்';
+
+  @override
+  String get receiptExplain =>
+      'பெற்ற சரக்கைச் சரிபார்த்து, படங்களுடன் டெலிவரியை உறுதிசெய்யவும்.';
+
+  @override
+  String get proofTitle => 'டெலிவரி சான்று';
+
+  @override
+  String get takePhoto => 'படம் எடு';
+
+  @override
+  String get chooseGallery => 'தொகுப்பிலிருந்து தேர்வு';
+
+  @override
+  String get conditionQuestion => 'பெற்ற சரக்கின் நிலை என்ன?';
+
+  @override
+  String get conditionFullDesc =>
+      'எதிர்பார்த்த அளவிலும் நிலையிலும் அனைத்தும் கிடைத்தது.';
+
+  @override
+  String get conditionDamageDesc => 'சில சரக்குகள் குறைவு அல்லது சேதம்.';
+
+  @override
+  String get issueType => 'பிரச்சினை வகை';
+
+  @override
+  String get issueShortage => 'பற்றாக்குறை';
+
+  @override
+  String get issueDamaged => 'சேதமான சரக்கு';
+
+  @override
+  String get issueBoth => 'இரண்டும்';
+
+  @override
+  String get expectedQty => 'எதிர்பார்த்த அளவு';
+
+  @override
+  String get receivedQty => 'பெற்ற அளவு';
+
+  @override
+  String get damagedQty => 'சேதமான அளவு';
+
+  @override
+  String get issueDescription => 'பிரச்சினையின் விளக்கம்';
+
+  @override
+  String get extraRemarks => 'கூடுதல் குறிப்புகள் (விருப்பம்)';
+
+  @override
+  String get extraRemarksHint => 'டெலிவரி பற்றிய கூடுதல் விவரங்கள்...';
+
+  @override
+  String get confirmDeliveryAction => 'டெலிவரியை உறுதிசெய்';
+
+  @override
+  String get filterNegotiation => 'கட்டணப் பேச்சு';
+
+  @override
+  String get sortDelivery => 'டெலிவரி தேதி';
+
+  @override
+  String get sortSoonest => 'அருகிலுள்ள ஏற்றத் தேதி';
+
+  @override
+  String get assignedDriverTitle => 'ஒதுக்கப்பட்ட ஓட்டுநர்';
+
+  @override
+  String get callDriver => 'ஓட்டுநரை அழை';
+
+  @override
+  String deliveredAt(String date) {
+    return 'டெலிவரி: $date';
+  }
+
+  @override
+  String createdOn(String date) {
+    return 'உருவாக்கியது: $date';
+  }
+
+  @override
+  String get freightPaidByLine => 'கட்டணம் செலுத்துபவர்';
+
+  @override
+  String get rateHistory => 'கட்டணப் பேச்சு வரலாறு';
+
+  @override
+  String accountKind(String role) {
+    return '$role கணக்கு';
+  }
+
+  @override
+  String get routeMapAction => 'வரைபடத்தில் காண்க';
 }

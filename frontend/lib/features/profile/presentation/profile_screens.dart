@@ -6,23 +6,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../core/errors/error_messages.dart';
-import '../../../core/files/file_picking.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/providers.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/settings_provider.dart';
 import '../../../core/utils/field_limits.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../support/support_feature.dart' show requestAccountDeletion;
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../shared/models/models.dart';
 import '../../auth/presentation/auth_screens.dart' show MobileField;
 import '../../shared_shell/tab_screens.dart' show roleLabel;
 import '../application/profile_providers.dart';
 import '../data/profile_api.dart';
-import '../../../core/theme/app_theme.dart';
 import 'labels.dart';
 
 void _toast(BuildContext context, String text) =>
@@ -38,67 +36,110 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final me = ref.watch(meProvider);
-    final verification = ref.watch(verificationProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.navProfile)),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => refreshProfile(ref),
         child: AsyncView(
           value: me,
           onRetry: () => refreshProfile(ref),
-          data: (m) => ListView(
-            padding: const EdgeInsets.all(16),
+          data: (m) {
+            final licence = m.role == Role.driver
+                ? ref.watch(verificationProvider).value?.documents.where((d) => d.type == DocumentType.drivingLicence).firstOrNull
+                : null;
+            return ListView(
+            padding: pagePadding(context),
             children: [
-              Row(
-                children: [
-                  CompletionRing(percent: m.profileCompletion),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+              AppCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    _PhotoAvatar(url: m.photoUrl),
+                    const SizedBox(width: Gap.lg),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(m.name, style: Theme.of(context).textTheme.titleLarge),
-                        Text('${roleLabel(l, m.role)} · +91 ${m.mobile}'),
-                        const SizedBox(height: 6),
-                        Wrap(spacing: 8, children: [verificationChip(context, m.verificationStatus), InkWell(key: const Key('trust-badge'), onTap: () => context.push(Routes.trustScore), child: TrustScoreBadge(score: m.trustScore))]),
-                      ],
+                        Text(l.accountKind(roleLabel(l, m.role))),
+                        Text('+91 ${m.mobile}', style: Theme.of(context).textTheme.bodySmall),
+                        const SizedBox(height: Gap.xs),
+                        verificationChip(context, m.verificationStatus),
+                      ]),
                     ),
-                  ),
-                  _PhotoAvatar(url: m.photoUrl),
-                ],
+                  ]),
+                  // Receivers have no Trust Score (D-29).
+                  if (m.role != Role.receiver)
+                    TrustScoreLine(key: const Key('trust-badge'), score: m.trustScore, onTap: () => context.push(Routes.trustScore)),
+                  const SizedBox(height: Gap.sm),
+                  Text(l.profileComplete(m.profileCompletion), style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: Gap.xs),
+                  LinearProgressIndicator(value: m.profileCompletion / 100, minHeight: 8, borderRadius: BorderRadius.circular(8)),
+                  Text(m.profileCompletion >= 100 ? l.profileAllDone : l.profileMissing, style: Theme.of(context).textTheme.bodySmall),
+                ]),
               ),
-              const SizedBox(height: 16),
-              _tile(context, Icons.person_outline, l.basicDetails, () => context.push(Routes.profileEdit)),
-              _tile(context, Icons.badge_outlined, l.roleDetails, () => context.push(Routes.profileRole)),
-              _tile(context, Icons.description_outlined, l.documents, () => context.push(Routes.verification)),
-              _tile(context, Icons.verified_outlined, l.verificationTitle, () => context.push(Routes.verification),
-                  trailing: verificationChip(context, m.verificationStatus)),
-              if (m.role == Role.driver) ...[
-                _tile(context, Icons.local_shipping_outlined, l.myTruck, () => context.push(Routes.driverTruckForm)),
-                _tile(context, Icons.folder_shared_outlined, l.locker, () => context.push(Routes.driverLocker)),
-              ],
-              _tile(context, Icons.account_balance_wallet_outlined, l.wallet, () => context.push(Routes.wallet)),
-              _tile(context, Icons.notifications_none, l.navNotifications, () => context.push(Routes.notifications)),
-              _tile(context, Icons.phone_android, l.changeMobile, () => context.push(Routes.profileMobile)),
-              _tile(context, Icons.translate, l.language, () => _pickLanguage(context, ref)),
-              _tile(context, Icons.logout, l.actionSignOut, () => ref.read(sessionProvider.notifier).signOut()),
-              const SizedBox(height: 16),
-              if (verification.value != null) _SubmitBox(me: m, info: verification.value!),
+              SectionTitle(l.grpPersonal),
+              _group([
+                _tile(Icons.person_outline, l.menuPersonal, null, () => context.push(Routes.profileEdit)),
+                _tile(Icons.phone_android, l.menuMobile, null, () => context.push(Routes.profileMobile)),
+              ]),
+              SectionTitle(m.role == Role.driver ? l.grpVehicle : l.grpDocuments),
+              _group([
+                if (m.role == Role.driver)
+                  _tile(Icons.local_shipping_outlined, l.menuVehicle, null, () => context.push(Routes.driverTruckForm)),
+                _tile(Icons.description_outlined, l.menuDocs, null, () => context.push(Routes.verification)),
+                if (m.role == Role.driver)
+                  _tile(Icons.folder_shared_outlined, l.menuSaved, null, () => context.push(Routes.driverLocker)),
+              ]),
+              SectionTitle(l.grpAccount),
+              _group([
+                _tile(Icons.badge_outlined, l.menuAccount, null, () => context.push(Routes.profileRole)),
+                // Verification (documents, review and submit) has its own page.
+                KeyedSubtree(
+                  key: const Key('verification-card'),
+                  child: _tile(
+                    Icons.verified_user_outlined,
+                    l.menuVerify,
+                    [
+                      '${verificationLabel(l, m.verificationStatus)} · ${l.overallProgress(m.profileCompletion)}',
+                      if (licence != null) '${l.docDrivingLicence}: ${documentState(context, licence).label}',
+                    ].join(String.fromCharCode(10)),
+                    () => context.push(Routes.verification),
+                  ),
+                ),
+              ]),
+              SectionTitle(l.grpPrefs),
+              _group([
+                _tile(Icons.translate, l.menuLanguage, null, () => _pickLanguage(context, ref)),
+                // Receivers have no wallet (D-25).
+                if (m.role != Role.receiver)
+                  _tile(Icons.account_balance_wallet_outlined, l.menuWallet, null, () => context.push(Routes.wallet)),
+                _tile(Icons.notifications_none, l.menuNotifications, null, () => context.push(Routes.notifications)),
+              ]),
+              const SizedBox(height: Gap.xl),
+              OutlinedButton.icon(
+                style: destructiveStyle(context),
+                onPressed: () async {
+                  final ok = await showConfirmSheet(context, title: l.signOutTitle, message: l.signOutBody, confirmLabel: l.actionSignOut);
+                  if (ok) await ref.read(sessionProvider.notifier).signOut();
+                },
+                icon: const Icon(Icons.logout),
+                label: Text(l.actionSignOut),
+              ),
             ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  static Widget _tile(BuildContext context, IconData icon, String title, VoidCallback onTap, {Widget? trailing}) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      trailing: trailing ?? const Icon(Icons.chevron_right),
-      onTap: onTap,
-    );
-  }
+  static Widget _group(List<Widget> tiles) => Card(clipBehavior: Clip.antiAlias, child: Column(children: tiles));
+
+  static Widget _tile(IconData icon, String title, String? description, VoidCallback onTap) => ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: description == null ? null : Text(description),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      );
 
   static Future<void> _pickLanguage(BuildContext context, WidgetRef ref) async {
     const names = {Language.en: 'English', Language.ta: 'தமிழ்', Language.hi: 'हिन्दी'};
@@ -145,45 +186,6 @@ class _PhotoAvatar extends ConsumerWidget {
           child: url == null ? const Icon(Icons.add_a_photo_outlined) : null,
         ),
       ),
-    );
-  }
-}
-
-class _SubmitBox extends ConsumerStatefulWidget {
-  const _SubmitBox({required this.me, required this.info});
-
-  final Me me;
-  final VerificationInfo info;
-
-  @override
-  ConsumerState<_SubmitBox> createState() => _SubmitBoxState();
-}
-
-class _SubmitBoxState extends ConsumerState<_SubmitBox> {
-  bool _busy = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final status = widget.info.status;
-    final canSubmit = widget.me.profileCompletion >= 100 &&
-        (status == VerificationStatus.notSubmitted || status == VerificationStatus.notVerified);
-    if (!canSubmit) return const SizedBox.shrink();
-    return PrimaryButton(
-      label: l.submitForVerification,
-      loading: _busy,
-      onPressed: () async {
-        setState(() => _busy = true);
-        try {
-          await ref.read(profileApiProvider).submit();
-          refreshProfile(ref);
-          if (context.mounted) unawaited(context.push(Routes.verification));
-        } catch (e) {
-          if (context.mounted) _toast(context, _err(context, e));
-        } finally {
-          if (mounted) setState(() => _busy = false);
-        }
-      },
     );
   }
 }
@@ -300,16 +302,20 @@ class _EditBasicsScreenState extends ConsumerState<EditBasicsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  field('name', l.nameLabel, validator: (v) => Validators.name(v) ? null : l.nameInvalid),
+                  _RequiredLegend(),
+                  field('name', '${l.nameLabel} *', validator: (v) => Validators.name(v) ? null : l.nameInvalid),
                   field('email', l.emailLabel, type: TextInputType.emailAddress,
-                      validator: (v) => v == null || v.isEmpty || v.contains('@') ? null : l.emailInvalid),
+                      // name@domain.tld, not just any text with "@" (audit PR8).
+                      validator: (v) => v == null || v.trim().isEmpty || RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
+                          ? null
+                          : l.emailInvalid),
                   Text(l.address, style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
-                  field('line', l.addressLine, validator: req),
-                  field('village', l.village, validator: req),
-                  field('district', l.district, validator: req),
-                  field('state', l.state, validator: req),
-                  field('pin', l.pinCode, type: TextInputType.number, max: 6,
+                  field('line', '${l.addressLine} *', validator: req),
+                  field('village', '${l.village} *', validator: req),
+                  field('district', '${l.district} *', validator: req),
+                  field('state', '${l.state} *', validator: req),
+                  field('pin', '${l.pinCode} *', type: TextInputType.number, max: 6,
                       validator: (v) => Validators.pin(v) ? null : l.pinInvalid),
                   if (_error != null && _error!.fields.isEmpty)
                     Text(_err(context, _error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -341,9 +347,18 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
 
   TextEditingController c(String k) => _c.putIfAbsent(k, TextEditingController.new);
 
+  /// Set when the saved role profile couldn't be loaded: the form must not open empty, or Save would overwrite
+  /// the saved profile with blanks (audit PR2).
+  AppException? _loadError;
+  bool _dateMissing = false;
+
   @override
   void initState() {
     super.initState();
+    _loadRoleProfile();
+  }
+
+  void _loadRoleProfile() {
     ref.read(profileApiProvider).roleProfile().then((data) {
       data.forEach((k, v) {
         if (v is String && !{'accountType', 'idType', 'licenceValidUntil'}.contains(k)) c(k).text = v;
@@ -353,9 +368,14 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
       _choice['idType'] = data['idType'] as String?;
       final d = data['licenceValidUntil'];
       if (d is String) _date = DateTime.tryParse(d);
-      if (mounted) setState(() => _loaded = true);
-    }).catchError((Object _) {
-      if (mounted) setState(() => _loaded = true);
+      if (mounted) {
+        setState(() {
+          _loadError = null;
+          _loaded = true;
+        });
+      }
+    }).catchError((Object e) {
+      if (mounted) setState(() => _loadError = e is AppException ? e : const AppException(kind: AppErrorKind.unknown));
     });
   }
 
@@ -392,7 +412,9 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
   }
 
   Future<void> _save(Role role) async {
-    if (!_form.currentState!.validate()) return;
+    // Licence validity is required for drivers (audit PR4).
+    setState(() => _dateMissing = role == Role.driver && _date == null);
+    if (!_form.currentState!.validate() || _dateMissing) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -436,7 +458,7 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
                     'vehicleClasses' => 50,
                     _ => FieldLimits.idNumber, // registration, id and licence numbers
                   }),
-            decoration: InputDecoration(labelText: label, counterText: '', errorText: _error?.fieldError(key)),
+            decoration: InputDecoration(labelText: required ? '$label *' : label, counterText: '', errorText: _error?.fieldError(key)),
             validator: validator ?? (required ? req : null),
           ),
         );
@@ -446,18 +468,24 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
           child: DropdownButtonFormField<String>(
             key: Key('rp-$key'),
             initialValue: _choice[key],
-            decoration: InputDecoration(labelText: label, errorText: _error?.fieldError(key)),
+            decoration: InputDecoration(labelText: '$label *', errorText: _error?.fieldError(key)),
             items: [for (final e in options.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
             onChanged: (v) => setState(() => _choice[key] = v),
             validator: (v) => v == null ? l.fieldRequired : null,
           ),
         );
 
+    // Optional GSTIN / PAN: empty, or the backend's pattern (audit PR3).
+    String? Function(String?) optionalId(String type) =>
+        (v) => v == null || v.trim().isEmpty || Validators.idNumber(type, v) ? null : l.idNumberInvalid;
+
     final fields = switch (role) {
       Role.loadProvider => [
           choice('accountType', l.accountType, {'INDIVIDUAL': l.individual, 'BUSINESS': l.business}),
-          text('businessName', _choice['accountType'] == 'BUSINESS' ? l.businessName : l.businessNameOptional),
-          text('gstin', l.gstinOptional, caps: true),
+          // Required when the account is a business, as its label says (audit PR11).
+          text('businessName', _choice['accountType'] == 'BUSINESS' ? l.businessName : l.businessNameOptional,
+              required: _choice['accountType'] == 'BUSINESS'),
+          text('gstin', l.gstinOptional, caps: true, validator: optionalId('GSTIN')),
         ],
       Role.farmerNetwork => [
           text('networkName', l.networkName, required: true),
@@ -471,33 +499,44 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
         ],
       Role.driver => [
           text('licenceNumber', l.licenceNumber, required: true, caps: true),
-          _DateField(
-            label: l.licenceValidUntil,
+          MonthYearField(
+            label: '${l.licenceValidUntil} *',
             value: _date,
-            errorText: _error?.fieldError('licenceValidUntil'),
-            onChanged: (d) => setState(() => _date = d),
+            errorText: _error?.fieldError('licenceValidUntil') ?? (_dateMissing ? l.fieldRequired : null),
+            onChanged: (d) => setState(() {
+              _date = d;
+              _dateMissing = false;
+            }),
           ),
           text('vehicleClasses', l.vehicleClasses, required: true, caps: true),
-          text('emergencyContact', l.emergencyContact, type: TextInputType.phone),
+          // Optional, but a real mobile number when given (audit PR4).
+          text('emergencyContact', l.emergencyContact, type: TextInputType.phone,
+              validator: (v) => v == null || v.trim().isEmpty || Validators.mobile(v) ? null : l.mobileInvalid),
         ],
       Role.organization => [
           text('orgName', l.orgName, required: true),
           text('contactPerson', l.contactPerson, required: true),
-          text('gstin', l.gstinOptional, caps: true),
-          text('pan', l.panOptional, caps: true),
+          text('gstin', l.gstinOptional, caps: true, validator: optionalId('GSTIN')),
+          text('pan', l.panOptional, caps: true, validator: optionalId('PAN')),
         ],
       _ => [text('businessName', l.businessNameOptional)],
     };
 
     return Scaffold(
       appBar: AppBar(title: Text(l.roleDetails)),
-      body: !_loaded
+      body: _loadError != null
+          ? ErrorState(error: _loadError!, onRetry: () {
+              setState(() => _loadError = null);
+              _loadRoleProfile();
+            })
+          : !_loaded
           ? const LoadingView()
           : Form(
               key: _form,
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  _RequiredLegend(),
                   ...fields,
                   if (_error != null && _error!.fields.isEmpty)
                     Text(_err(context, _error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -508,321 +547,6 @@ class _RoleProfileScreenState extends ConsumerState<RoleProfileScreen> {
             ),
     );
   }
-}
-
-class _DateField extends StatelessWidget {
-  const _DateField({required this.label, required this.value, required this.onChanged, this.errorText});
-
-  final String label;
-  final DateTime? value;
-  final ValueChanged<DateTime> onChanged;
-  final String? errorText;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: () async {
-          final now = DateTime.now();
-          final d = await showDatePicker(
-            context: context,
-            initialDate: value ?? now.add(const Duration(days: 365)),
-            firstDate: now,
-            lastDate: DateTime(now.year + 30),
-          );
-          if (d != null) onChanged(d);
-        },
-        child: InputDecorator(
-          decoration: InputDecoration(labelText: label, errorText: errorText, suffixIcon: const Icon(Icons.calendar_month)),
-          child: Text(value == null ? l.pickDate : Fmt.dateOnly(value!)),
-        ),
-      ),
-    );
-  }
-}
-
-/// A-202/A-203: add or replace a document (type, number, expiry, files with upload progress).
-class DocumentFormScreen extends ConsumerStatefulWidget {
-  const DocumentFormScreen({super.key, this.type, this.replaceId, this.truck = false, this.orgTruckId});
-
-  final DocumentType? type;
-  final String? replaceId;
-
-  /// Owner-driver truck documents (RC, insurance, permit) via `POST /driver/truck/documents`.
-  final bool truck;
-
-  /// Organization truck documents via `POST /org/trucks/{id}/documents` (OR-02).
-  final String? orgTruckId;
-
-  @override
-  ConsumerState<DocumentFormScreen> createState() => _DocumentFormScreenState();
-}
-
-class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
-  final _number = TextEditingController();
-  DocumentType? _type;
-  DateTime? _expires;
-  final List<PickedUpload> _files = [];
-  double? _progress;
-  AppException? _error;
-
-  static const _needsNumber = {DocumentType.pan, DocumentType.voterId, DocumentType.drivingLicence, DocumentType.gstCert,
-      DocumentType.rc, DocumentType.insurance, DocumentType.nationalPermit};
-  static const _needsExpiry = {DocumentType.drivingLicence, DocumentType.rc, DocumentType.insurance, DocumentType.nationalPermit};
-
-  @override
-  void initState() {
-    super.initState();
-    _type = widget.type;
-  }
-
-  @override
-  void dispose() {
-    _number.dispose();
-    super.dispose();
-  }
-
-  List<DocumentType> _allowed(Role role) => widget.truck || widget.orgTruckId != null
-      ? const [DocumentType.rc, DocumentType.insurance, DocumentType.nationalPermit]
-      : [
-        DocumentType.pan,
-        DocumentType.voterId,
-        DocumentType.drivingLicence,
-        DocumentType.photo,
-        if (role == Role.farmerNetwork) DocumentType.fnRegistrationCert,
-        if (role == Role.organization) DocumentType.orgRegistrationCert,
-        if (role != Role.driver && role != Role.receiver) DocumentType.gstCert,
-      ];
-
-  Future<void> _pick(PickSource source) async {
-    try {
-      final f = await const FilePicking().pick(source);
-      if (f != null) setState(() => _files.add(f));
-    } catch (_) {
-      // Picker closed or permission denied — nothing to do.
-    }
-  }
-
-  Future<void> _submit() async {
-    final l = AppLocalizations.of(context);
-    if (_type == null || _files.isEmpty) {
-      setState(() => _error = AppException(
-            kind: AppErrorKind.server,
-            code: ApiErrorCode.validationFailed,
-            fields: [if (_type == null) FieldError('type', l.fieldRequired), if (_files.isEmpty) FieldError('fileIds', l.fieldRequired)],
-          ));
-      return;
-    }
-    setState(() {
-      _progress = 0;
-      _error = null;
-    });
-    try {
-      final api = ref.read(profileApiProvider);
-      final ids = <String>[];
-      for (var i = 0; i < _files.length; i++) {
-        ids.add(await uploadFile(api.dio, _files[i],
-            onProgress: (p) => setState(() => _progress = (i + p) / _files.length)));
-      }
-      if (widget.truck || widget.orgTruckId != null) {
-        await api.saveTruckDocument(replaceId: widget.replaceId, type: _type!, fileIds: ids, number: _number.text.trim(),
-            expiresOn: _expires, orgTruckId: widget.orgTruckId);
-      } else {
-        await api.saveDocument(replaceId: widget.replaceId, type: _type!, fileIds: ids, number: _number.text.trim(), expiresOn: _expires);
-      }
-      refreshProfile(ref);
-      if (mounted) {
-        _toast(context, l.saved);
-        context.pop();
-      }
-    } on AppException catch (e) {
-      setState(() => _error = e);
-    } finally {
-      if (mounted) setState(() => _progress = null);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final session = ref.watch(sessionProvider);
-    final role = session is SignedIn ? session.me.role : Role.unknown;
-    final busy = _progress != null;
-    final isPhoto = _type == DocumentType.photo;
-    return Scaffold(
-      appBar: AppBar(title: Text(_type == null ? l.addDocument : docTypeLabel(l, _type!))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (widget.type == null)
-            DropdownButtonFormField<DocumentType>(
-              key: const Key('doc-type'),
-              initialValue: _type,
-              decoration: InputDecoration(labelText: l.documentType, errorText: _error?.fieldError('type')),
-              items: [for (final t in _allowed(role)) DropdownMenuItem(value: t, child: Text(docTypeLabel(l, t)))],
-              onChanged: (t) => setState(() => _type = t),
-            ),
-          if (_type != null && _needsNumber.contains(_type)) ...[
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('doc-number'),
-              controller: _number,
-              textCapitalization: TextCapitalization.characters,
-              inputFormatters: Inputs.text(FieldLimits.idNumber),
-              decoration: InputDecoration(counterText: '', labelText: l.docNumber, errorText: _error?.fieldError('number')),
-            ),
-          ],
-          if (_type != null && _needsExpiry.contains(_type)) ...[
-            const SizedBox(height: 12),
-            _DateField(label: l.expiresOn, value: _expires, errorText: _error?.fieldError('expiresOn'),
-                onChanged: (d) => setState(() => _expires = d)),
-          ],
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            children: [
-              OutlinedButton.icon(onPressed: busy ? null : () => _pick(PickSource.camera), icon: const Icon(Icons.photo_camera), label: Text(l.camera)),
-              OutlinedButton.icon(onPressed: busy ? null : () => _pick(PickSource.gallery), icon: const Icon(Icons.photo_library), label: Text(l.gallery)),
-              if (!isPhoto)
-                OutlinedButton.icon(onPressed: busy ? null : () => _pick(PickSource.pdf), icon: const Icon(Icons.picture_as_pdf), label: Text(l.pdfFile)),
-            ],
-          ),
-          if (_files.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.fileChosen(_files.length))),
-          if (_error?.fieldError('fileIds') != null)
-            Text(_error!.fieldError('fileIds')!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          if (busy) ...[
-            const SizedBox(height: 16),
-            LinearProgressIndicator(value: _progress),
-            Text(l.uploading(((_progress ?? 0) * 100).round())),
-          ],
-          if (_error != null && _error!.fields.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(_err(context, _error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ),
-          const SizedBox(height: 24),
-          PrimaryButton(label: l.save, loading: busy, onPressed: _submit),
-        ],
-      ),
-    );
-  }
-}
-
-/// S-06 Verification status + documents.
-class VerificationScreen extends ConsumerWidget {
-  const VerificationScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final info = ref.watch(verificationProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.verificationTitle)),
-      body: AsyncView(
-        value: info,
-        onRetry: () => ref.invalidate(verificationProvider),
-        data: (v) {
-          final message = switch (v.status) {
-            VerificationStatus.underReview => l.underReviewInfo(v.estimatedReviewHours ?? 24),
-            VerificationStatus.notVerified => l.notVerifiedInfo,
-            VerificationStatus.verified => l.verifiedInfo,
-            _ => l.notSubmittedInfo,
-          };
-          return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(verificationProvider),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Row(children: [verificationChip(context, v.status)]),
-                const SizedBox(height: 8),
-                Text(message, style: Theme.of(context).textTheme.bodyLarge),
-                if (v.status == VerificationStatus.underReview)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => refreshProfile(ref),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(l.checkUpdates),
-                    ),
-                  ),
-                const Divider(height: 32),
-                for (final item in v.items)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(item.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                        color: item.done ? context.successColor : null),
-                    title: Text(verificationItemLabel(l, item.key)),
-                    trailing: Text('${item.weight}%'),
-                    onTap: item.done ? null : () => _openItem(context, item.key),
-                  ),
-                const Divider(height: 32),
-                Row(
-                  children: [
-                    Expanded(child: Text(l.documents, style: Theme.of(context).textTheme.titleMedium)),
-                    TextButton.icon(
-                      onPressed: () => context.push(Routes.profileDocument),
-                      icon: const Icon(Icons.add),
-                      label: Text(l.addDocument),
-                    ),
-                  ],
-                ),
-                for (final d in v.documents)
-                  Card(
-                    child: ListTile(
-                      title: Text(docTypeLabel(l, d.type)),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (d.numberMasked != null) Text(d.numberMasked!),
-                          if (d.expiresOn != null) Text(l.expiresOnDate(d.expiresOn!)),
-                          if (d.rejectReason != null)
-                            Text(l.rejectedReason(d.rejectReason!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                        ],
-                      ),
-                      trailing: d.status == DocumentStatus.rejected
-                          ? TextButton(
-                              onPressed: () => context.push('${Routes.profileDocument}?type=${_wire(d.type)}&replace=${d.id}'),
-                              child: Text(l.uploadAgain),
-                            )
-                          : documentChip(context, d.status),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  static void _openItem(BuildContext context, String key) {
-    switch (key) {
-      case 'NAME':
-      case 'ADDRESS':
-        context.push(Routes.profileEdit);
-      case 'ROLE_PROFILE':
-        context.push(Routes.profileRole);
-      case 'PHOTO':
-        context.push('${Routes.profileDocument}?type=PHOTO');
-      case 'ID_PROOF':
-        context.push(Routes.profileDocument);
-      default:
-        context.push('${Routes.profileDocument}?type=$key');
-    }
-  }
-}
-
-String _wire(DocumentType t) => t.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]}').toUpperCase();
-
-/// Parses `?type=` of the document route.
-DocumentType? documentTypeFromWire(String? v) {
-  if (v == null) return null;
-  for (final t in DocumentType.values) {
-    if (_wire(t) == v) return t;
-  }
-  return null;
 }
 
 /// A-207: change mobile with OTP to the new number.
@@ -871,7 +595,21 @@ class _ChangeMobileScreenState extends ConsumerState<ChangeMobileScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            MobileField(controller: _mobile, errorText: _error?.fieldError('mobile')),
+            // Locked once the OTP is sent, so the code is verified for the number it was sent to (audit PR7).
+            MobileField(controller: _mobile, errorText: _error?.fieldError('mobile'), enabled: !_otpSent),
+            if (_otpSent)
+              Wrap(spacing: 8, children: [
+                TextButton(
+                  key: const Key('change-number'),
+                  onPressed: _busy ? null : () => setState(() => _otpSent = false),
+                  child: Text(l.changeNumber),
+                ),
+                TextButton(
+                  key: const Key('resend-otp'),
+                  onPressed: _busy ? null : () => _run(() => api.changeMobile(_mobile.text.trim())),
+                  child: Text(l.resendOtp),
+                ),
+              ]),
             if (_otpSent) ...[
               const SizedBox(height: 16),
               Text(l.otpSentTo(_mobile.text)),
@@ -953,7 +691,7 @@ Future<void> showProfileSheet(BuildContext context, WidgetRef ref) {
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (me.walletBalanceInr != null)
+                if (me.walletBalanceInr != null && me.role != Role.receiver)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l.walletBalance),
@@ -1024,9 +762,11 @@ Future<void> showProfileSheet(BuildContext context, WidgetRef ref) {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.logout),
                   title: Text(l.actionSignOut),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(sheetContext);
-                    ref.read(sessionProvider.notifier).signOut();
+                    final session = outerRef.read(sessionProvider.notifier);
+                    final ok = await showConfirmSheet(outer, title: l.signOutTitle, message: l.signOutBody, confirmLabel: l.actionSignOut);
+                    if (ok) await session.signOut();
                   },
                 ),
               ],
@@ -1075,4 +815,13 @@ bool ensureVerified(BuildContext context, WidgetRef ref) {
   if (session is SignedIn && session.me.verificationStatus == VerificationStatus.verified) return true;
   showCompleteVerificationSheet(context);
   return false;
+}
+
+/// "Fields marked * are required" above a form (item 6: make mandatory fields obvious).
+class _RequiredLegend extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(AppLocalizations.of(context).requiredLegend, style: Theme.of(context).textTheme.bodySmall),
+      );
 }

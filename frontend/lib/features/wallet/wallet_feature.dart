@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -54,7 +55,7 @@ class WalletApi {
 
 final walletApiProvider = Provider<WalletApi>((ref) => WalletApi(ref.watch(dioProvider)));
 
-final walletProvider = FutureProvider.autoDispose<Wallet>((ref) => ref.watch(walletApiProvider).wallet());
+final walletProvider = FutureProvider.autoDispose<Wallet>((ref) => ref.watchApi(walletApiProvider).wallet());
 
 class TxnFilter {
   const TxnFilter({this.type, this.month});
@@ -80,7 +81,7 @@ final txnFilterProvider = NotifierProvider.autoDispose<TxnFilterController, TxnF
 
 final transactionsProvider = FutureProvider.autoDispose<Paged<WalletTransaction>>((ref) {
   final f = ref.watch(txnFilterProvider);
-  return ref.watch(walletApiProvider).transactions(type: f.type, month: f.month);
+  return ref.watchApi(walletApiProvider).transactions(type: f.type, month: f.month);
 });
 
 String txnLabel(AppLocalizations l, TxnType t) => switch (t) {
@@ -103,45 +104,77 @@ class WalletScreen extends ConsumerStatefulWidget {
 class _WalletScreenState extends ConsumerState<WalletScreen> {
   late final AppLifecycleListener _lifecycle;
   bool _awaitingPayment = false;
+  bool _creatingLink = false;
+  Timer? _poll;
+  DateTime? _lastRefresh;
+
+  /// Unexpired links by amount: tapping the same chip again reopens the same page instead of asking for a new link.
+  final _links = <int, TopupLink>{};
 
   @override
   void initState() {
     super.initState();
-    // A-302: on return from the browser, refresh and poll GET /wallet 3× every 5 s.
+    // A-302: on return from the browser, check GET /wallet up to 3× (5 s apart) and stop as soon as the balance
+    // changes. Only one poll runs at a time, so going back and forth to the browser does not stack requests.
     _lifecycle = AppLifecycleListener(onResume: () {
       if (!_awaitingPayment) return;
       _awaitingPayment = false;
-      _refresh();
-      for (var i = 1; i <= 3; i++) {
-        Future<void>.delayed(Duration(seconds: 5 * i), () {
-          if (mounted) _refresh();
-        });
-      }
+      _startPaymentPoll();
     });
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
 
-  void _refresh() {
+  void _startPaymentPoll() {
+    _poll?.cancel();
+    final before = ref.read(walletProvider).value?.balanceInr;
+    var tries = 0;
+    _refresh(force: true);
+    _poll = Timer.periodic(const Duration(seconds: 5), (t) async {
+      if (!mounted) return t.cancel();
+      tries++;
+      ref.invalidate(walletProvider);
+      final now = await ref.read(walletProvider.future).then<int?>((w) => w.balanceInr, onError: (Object _) => null);
+      if ((now != null && now != before) || tries >= 3) {
+        t.cancel();
+        if (mounted) _refresh(force: true);
+      }
+    });
+  }
+
+  /// Pull-to-refresh and retries; at most one refresh every 3 s so repeated swipes don't flood the server.
+  void _refresh({bool force = false}) {
+    final now = DateTime.now();
+    if (!force && _lastRefresh != null && now.difference(_lastRefresh!) < const Duration(seconds: 3)) return;
+    _lastRefresh = now;
     ref.invalidate(walletProvider);
     ref.invalidate(transactionsProvider);
     ref.invalidate(meProvider);
   }
 
   Future<void> _topUp(int amount) async {
+    if (_creatingLink) return; // one link request at a time
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    setState(() => _creatingLink = true);
     try {
-      final link = await ref.read(walletApiProvider).topupLink(amount);
-      _awaitingPayment = true;
+      var link = _links[amount];
+      if (link == null || link.expiresAt.isBefore(DateTime.now().add(const Duration(minutes: 1)))) {
+        link = await ref.read(walletApiProvider).topupLink(amount);
+        _links[amount] = link;
+      }
       final ok = await launchUrl(Uri.parse(link.url), mode: LaunchMode.externalApplication);
+      _awaitingPayment = ok;
       if (ok) messenger.showSnackBar(SnackBar(content: Text(l.openingPayment)));
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+    } finally {
+      if (mounted) setState(() => _creatingLink = false);
     }
   }
 
@@ -150,20 +183,28 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     final controller = TextEditingController();
     final amount = await showDialog<int>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.topUp),
-        content: TextField(
-          key: const Key('custom-amount'),
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: Inputs.amount(),
-          decoration: InputDecoration(labelText: l.otherAmount),
+      // Continue only for an amount above 0, instead of closing silently (audit PY3). Min/max top-up limits
+      // are a business rule to confirm.
+      builder: (c) => StatefulBuilder(
+        builder: (c, setState) => AlertDialog(
+          title: Text(l.topUp),
+          content: TextField(
+            key: const Key('custom-amount'),
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: Inputs.amount(),
+            decoration: InputDecoration(labelText: l.otherAmount),
+            onChanged: (_) => setState(() {}),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(l.actionCancel)),
+            FilledButton(
+              onPressed: (int.tryParse(controller.text) ?? 0) > 0 ? () => Navigator.pop(c, int.parse(controller.text)) : null,
+              child: Text(l.actionContinue),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(l.actionCancel)),
-          FilledButton(onPressed: () => Navigator.pop(c, int.tryParse(controller.text)), child: Text(l.actionContinue)),
-        ],
       ),
     );
     controller.dispose();
@@ -193,7 +234,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         title: Text(l.wallet),
         actions: [IconButton(tooltip: l.downloadStatement, icon: const Icon(Icons.download), onPressed: _statement)],
       ),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => _refresh(),
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -232,8 +273,16 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               runSpacing: 8,
               children: [
                 for (final amount in chips)
-                  ActionChip(key: Key('chip-$amount'), label: Text(Fmt.money(amount)), onPressed: () => _topUp(amount)),
-                ActionChip(avatar: const Icon(Icons.edit, size: 18), label: Text(l.otherAmount), onPressed: _customAmount),
+                  ActionChip(
+                    key: Key('chip-$amount'),
+                    label: Text(Fmt.money(amount)),
+                    onPressed: _creatingLink ? null : () => _topUp(amount),
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.edit, size: 18),
+                  label: Text(l.otherAmount),
+                  onPressed: _creatingLink ? null : _customAmount,
+                ),
               ],
             ),
             const SizedBox(height: 24),

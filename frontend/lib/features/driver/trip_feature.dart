@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -16,6 +17,7 @@ import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
 import '../../core/router/routes.dart';
 import '../../core/settings_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/field_limits.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
@@ -76,17 +78,26 @@ class TripApi {
 }
 
 final tripApiProvider = Provider<TripApi>((ref) => TripApi(ref.watch(dioProvider)));
-final currentTripProvider = FutureProvider.autoDispose<LoadDetail?>((ref) => ref.watch(tripApiProvider).currentTrip());
+final currentTripProvider = FutureProvider.autoDispose<LoadDetail?>((ref) => ref.watchApi(tripApiProvider).currentTrip());
 
-/// Current device position, or the pin when location is unavailable (emulator/tests); the server checks distance.
-Future<GeoPoint> _here(GeoPoint fallback) async {
+const _locationUnavailable = 'LOCATION_UNAVAILABLE';
+
+/// Current device position; the server checks distance. Only mock mode (emulator/tests) may fall back to the pin.
+/// Otherwise a missing fix is an error: sending the pin as "here" would always pass the radius check (audit DR1).
+@visibleForTesting
+Future<GeoPoint> currentPositionOr(GeoPoint pin, {required bool mock, Future<GeoPoint> Function()? read}) async {
   try {
+    if (read != null) return await read();
     final p = await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 10));
     return GeoPoint(lat: p.latitude, lng: p.longitude);
   } catch (_) {
-    return fallback;
+    if (mock) return pin;
+    throw const AppException(kind: AppErrorKind.unknown, code: _locationUnavailable);
   }
 }
+
+String _tripError(AppLocalizations l, AppException e) =>
+    e.code == _locationUnavailable ? l.locationNotSet : errorMessage(l, e);
 
 /// Opens Google Maps turn-by-turn (architecture.md "Maps").
 Future<void> openNavigation(Place to) async {
@@ -108,6 +119,10 @@ class CurrentTripScreen extends ConsumerStatefulWidget {
 class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
   Timer? _poll;
   bool _busy = false;
+  bool _trackingAsked = false;
+
+  /// Delivery was just confirmed on this screen: offer the trip summary (History).
+  bool _justDelivered = false;
 
   @override
   void initState() {
@@ -130,11 +145,16 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
 
   void _toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
+  Future<GeoPoint> _here(GeoPoint pin) => currentPositionOr(pin, mock: ref.read(appConfigProvider).useMock);
+
   /// Starts background location from acceptance to delivery (after the explainer the first time).
   Future<void> _ensureTracking(LoadDetail t) async {
     final location = ref.read(tripLocationProvider);
     final l = AppLocalizations.of(context);
-    if (location.running || ref.read(appConfigProvider).useMock) return;
+    // Ask once per screen visit: the 30 s poll rebuilds this screen and must not re-open the explainer or the
+    // permission prompt after a "no" (audit DR2).
+    if (location.running || ref.read(appConfigProvider).useMock || _trackingAsked) return;
+    _trackingAsked = true;
     final prefs = ref.read(sharedPreferencesProvider);
     if (!(prefs.getBool('tranix.locationExplained') ?? false)) {
       final ok = await showConfirmSheet(context, title: l.locationExplainTitle, message: l.locationExplainBody, confirmLabel: l.allow);
@@ -168,7 +188,7 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
           if (mounted) setState(() => _busy = false);
           if (mounted) await _otpSheet(t, purpose, res['otpSentTo'] as String?);
         } on AppException catch (e) {
-          _toast(errorMessage(l, e));
+          _toast(_tripError(l, e));
         } finally {
           if (mounted && _busy) setState(() => _busy = false);
         }
@@ -232,14 +252,23 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
               rethrow;
             }
           }
-          if (purpose == OtpPurpose.delivery) await ref.read(tripLocationProvider).stop();
+          if (purpose == OtpPurpose.delivery) {
+            await ref.read(tripLocationProvider).stop();
+            if (mounted) setState(() => _justDelivered = true);
+          }
           _refresh();
         },
         onResend: () => api.resend(t.id, purpose),
         onHelp: () async {
           final note = await _askText(l.cantGetOtp, '', label: l.helpNote);
           if (note == null) return;
-          await api.help(t.id, purpose, await _here(GeoPoint(lat: pin.lat, lng: pin.lng)), note);
+          GeoPoint? at;
+          try {
+            at = await _here(GeoPoint(lat: pin.lat, lng: pin.lng));
+          } on AppException {
+            at = null; // help works without a position; never send the pin as "here"
+          }
+          await api.help(t.id, purpose, at, note);
           _toast(l.helpSent);
         },
       ),
@@ -250,29 +279,36 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
     final l = AppLocalizations.of(context);
     final amount = TextEditingController();
     final reason = TextEditingController();
+    // Send is enabled only for an amount above 0 and a reason, so nothing is dropped silently (audit DR4).
+    bool valid() => (int.tryParse(amount.text) ?? 0) > 0 && reason.text.trim().isNotEmpty;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (d) => AlertDialog(
-        title: Text(l.requestAmount),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            key: const Key('rev-amount'),
-            controller: amount,
-            keyboardType: TextInputType.number,
-            inputFormatters: Inputs.amount(),
-            decoration: InputDecoration(labelText: l.newAmount),
-          ),
-          TextField(
-            key: const Key('rev-reason'),
-            controller: reason,
-            inputFormatters: Inputs.text(FieldLimits.note),
-            decoration: InputDecoration(labelText: l.reasonLabel),
-          ),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.actionCancel)),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(l.sendAction)),
-        ],
+      builder: (d) => StatefulBuilder(
+        builder: (d, setState) => AlertDialog(
+          title: Text(l.requestAmount),
+          scrollable: true,
+          content: Column(spacing: Gap.lg, mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              key: const Key('rev-amount'),
+              controller: amount,
+              keyboardType: TextInputType.number,
+              inputFormatters: Inputs.amount(),
+              decoration: InputDecoration(labelText: l.newAmount),
+              onChanged: (_) => setState(() {}),
+            ),
+            TextField(
+              key: const Key('rev-reason'),
+              controller: reason,
+              inputFormatters: Inputs.text(FieldLimits.note),
+              decoration: InputDecoration(labelText: l.reasonLabel),
+              onChanged: (_) => setState(() {}),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.actionCancel)),
+            FilledButton(onPressed: valid() ? () => Navigator.pop(d, true) : null, child: Text(l.sendAction)),
+          ],
+        ),
       ),
     );
     final a = int.tryParse(amount.text);
@@ -315,6 +351,11 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
       note = await _askText(l.cancelTrip, '', label: l.noteLabel);
       if (note == null) return;
     }
+    // Second step before an irreversible cancel with a trust-score penalty (audit DR3).
+    if (!mounted) return;
+    final sure = await showConfirmSheet(context,
+        title: l.areYouSure, message: '${cancelReasonLabel(l, reason)}\n${l.cancelOutcomeKept('-5')}', confirmLabel: l.cancelTrip);
+    if (!sure) return;
     try {
       await ref.read(tripApiProvider).cancel(t.id, reason, note);
       await ref.read(tripLocationProvider).stop();
@@ -331,58 +372,104 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
     final limit = ref.watch(publicSettingsProvider).value?.revisionLimit ?? 5;
     return Scaffold(
       appBar: AppBar(title: Text(l.navCurrentTrip), actions: const [NotificationBell(), ProfileAvatarButton()]),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => _refresh(),
         child: AsyncView(
           value: trip,
           onRetry: _refresh,
           data: (t) {
-            if (t == null) return ListView(children: [EmptyState(icon: Icons.route_outlined, message: l.noActiveTrip)]);
+            if (t == null) {
+              return ListView(children: [
+                EmptyState(
+                  icon: _justDelivered ? Icons.check_circle_outline : Icons.route_outlined,
+                  message: _justDelivered ? l.tripDone : l.noActiveTrip,
+                  action: _justDelivered
+                      ? FilledButton(onPressed: () => context.go('${Routes.driver}/history'), child: Text(l.viewTripSummary))
+                      : OutlinedButton(onPressed: () => context.go('${Routes.driver}/suggestions'), child: Text(l.viewSuggestions)),
+                ),
+              ]);
+            }
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _ensureTracking(t);
             });
-            final beforePickup = t.status == LoadStatus.waitingForPickup || t.status == LoadStatus.amountNegotiation;
+            final beforePickup = t.status == LoadStatus.accepted ||
+                t.status == LoadStatus.waitingForPickup ||
+                t.status == LoadStatus.amountNegotiation;
             final pending = t.revisions.any((r) => r.status == RevisionStatus.pending);
+            // The server only moves a trip through "reached" and the two OTP steps.
             final stepLabel = switch (t.status) {
               LoadStatus.waitingForPickup || LoadStatus.amountNegotiation => l.stepReachedPickup,
-              LoadStatus.locationReached => l.stepEnterPickupOtp,
+              LoadStatus.locationReached => l.confirmLoading,
               LoadStatus.traveling => l.stepReachedDrop,
-              LoadStatus.arrivedDestination => l.stepEnterDeliveryOtp,
+              LoadStatus.arrivedDestination => l.confirmDeliveryDone,
               _ => null,
             };
-            final next = t.status == LoadStatus.traveling || t.status == LoadStatus.arrivedDestination ? t.drop : t.pickup;
+            final toDrop = t.status == LoadStatus.pickedUp ||
+                t.status == LoadStatus.traveling ||
+                t.status == LoadStatus.arrivedDestination;
+            final next = toDrop ? t.drop : t.pickup;
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: pagePadding(context),
               children: [
-                Row(children: [
-                  Expanded(child: Text(t.code, style: Theme.of(context).textTheme.headlineSmall)),
-                  StatusChip.load(context, t.status),
-                ]),
-                MoneyText(t.agreedAmountInr, large: true),
-                Text('${t.goodsType} · ${t.quantity} ${unitLabel(l, t.quantityUnit)} · ${Fmt.tonnes(t.weightTonnes)}'),
-                if (t.deliveryEta != null) Text('${l.deliveryEstimate}: ${Fmt.dateTime(t.deliveryEta!)}'),
-                const SizedBox(height: 8),
-                _PlaceTile(icon: Icons.trip_origin, title: l.pickupAt, place: t.pickup, person: t.senderName,
-                    mobile: t.senderMobile, callLabel: l.callSender, when: Fmt.dateTime(t.pickupWindowStart)),
-                _PlaceTile(icon: Icons.location_on, title: l.dropAt, place: t.drop, person: t.receiverName,
-                    mobile: t.receiverMobile, callLabel: l.callReceiver),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(onPressed: () => openNavigation(next), icon: const Icon(Icons.navigation), label: Text(l.navigate)),
-                MapLayers(center: GeoPoint(lat: next.lat, lng: next.lng)),
-                const SizedBox(height: 16),
+                AppCard(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    CardHeader(t.code, badge: StatusChip.load(context, t.status)),
+                    const SizedBox(height: Gap.sm),
+                    Text(l.agreedPayment, style: Theme.of(context).textTheme.bodySmall),
+                    MoneyText(t.agreedAmountInr, large: true),
+                    if (t.deliveryEta != null) ...[
+                      const SizedBox(height: Gap.sm),
+                      Text(l.deliveryEstimate, style: Theme.of(context).textTheme.bodySmall),
+                      Text(Fmt.dateTime(t.deliveryEta!), style: Theme.of(context).textTheme.titleLarge),
+                    ],
+                  ]),
+                ),
+                // One primary action, near the top where a driver sees it at once.
                 if (stepLabel != null)
-                  SizedBox(
-                    height: 64,
-                    child: PrimaryButton(key: const Key('step'), label: stepLabel, loading: _busy, onPressed: () => _step(t)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+                    child: SizedBox(
+                      height: 64,
+                      child: PrimaryButton(key: const Key('step'), label: stepLabel, loading: _busy, onPressed: () => _step(t)),
+                    ),
                   ),
+                if (t.status != LoadStatus.delivered)
+                  SizedBox(
+                    height: 56,
+                    child: OutlinedButton.icon(
+                      onPressed: () => openNavigation(next),
+                      icon: const Icon(Icons.navigation),
+                      label: Text(l.startNavigation),
+                    ),
+                  ),
+                SectionTitle(l.tripProgress),
+                _TripProgress(status: t.status),
+                SectionTitle(l.goodsLabel),
+                AppCard(
+                  child: Column(children: [
+                    _Field(l.goodsLabel, '${t.goodsType}${t.description == null ? '' : ' · ${t.description}'}'),
+                    _Field(l.quantityLabel, '${t.quantity} ${unitLabel(l, t.quantityUnit)}'),
+                    _Field(l.weightLabel, Fmt.tonnes(t.weightTonnes)),
+                  ]),
+                ),
+                _PlaceCard(icon: Icons.trip_origin, title: l.pickupAt, place: t.pickup, person: t.senderName,
+                    mobile: t.senderMobile, callLabel: l.callSender, when: Fmt.dateTime(t.pickupWindowStart)),
+                _PlaceCard(icon: Icons.location_on, title: l.dropAt, place: t.drop, person: t.receiverName,
+                    mobile: t.receiverMobile, callLabel: l.callReceiver),
+                SectionTitle(l.roadHelp),
+                MapLayers(center: GeoPoint(lat: next.lat, lng: next.lng)),
+                const SizedBox(height: Gap.lg),
                 if (beforePickup) ...[
-                  const SizedBox(height: 12),
                   OutlinedButton(
                     key: const Key('request-amount'),
                     onPressed: pending || t.revisionsUsed >= limit ? null : () => _requestAmount(t),
                     child: Text(pending ? l.amountPendingWait : '${l.requestAmount} (${l.amountUsed(t.revisionsUsed, limit)})'),
                   ),
-                  TextButton(onPressed: () => _cancel(t), child: Text(l.cancelTrip)),
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                    onPressed: () => _cancel(t),
+                    child: Text(l.cancelTrip),
+                  ),
                 ],
                 if (!beforePickup && t.status != LoadStatus.delivered)
                   TextButton(onPressed: () => context.push(Routes.support), child: Text(l.support)),
@@ -395,8 +482,76 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
   }
 }
 
-class _PlaceTile extends StatelessWidget {
-  const _PlaceTile({required this.icon, required this.title, required this.place, required this.person,
+/// The six stages of a trip; the current one is highlighted.
+class _TripProgress extends StatelessWidget {
+  const _TripProgress({required this.status});
+
+  final LoadStatus status;
+
+  static int stageOf(LoadStatus s) => switch (s) {
+        LoadStatus.locationReached => 1,
+        LoadStatus.pickedUp => 2,
+        LoadStatus.traveling => 3,
+        LoadStatus.arrivedDestination => 4,
+        LoadStatus.delivered => 5,
+        _ => 0,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final stages = [l.stageAccepted, l.stageAtPickup, l.stageLoaded, l.stageTransit, l.stageAtDrop, l.stageDone];
+    final current = stageOf(status);
+    return AppCard(
+      child: Column(children: [
+        for (var i = 0; i < stages.length; i++)
+          Semantics(
+            selected: i == current,
+            child: Container(
+              key: Key('stage-$i${i == current ? '-current' : ''}'),
+              decoration: BoxDecoration(
+                color: i == current ? theme.colorScheme.primaryContainer : null,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: Gap.sm, vertical: 6),
+              child: Row(children: [
+                Icon(
+                  i < current ? Icons.check_circle : (i == current ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                  size: 20,
+                  color: i <= current ? theme.colorScheme.primary : theme.colorScheme.outline,
+                ),
+                const SizedBox(width: Gap.md),
+                Expanded(
+                  child: Text('${i + 1}. ${stages[i]}', style: TextStyle(fontWeight: i == current ? FontWeight.w700 : null)),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class _Field extends StatelessWidget {
+  const _Field(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 2, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+          Expanded(flex: 3, child: Text(value)),
+        ]),
+      );
+}
+
+/// Full address, contact name and a labelled call button.
+class _PlaceCard extends StatelessWidget {
+  const _PlaceCard({required this.icon, required this.title, required this.place, required this.person,
       required this.mobile, required this.callLabel, this.when});
 
   final IconData icon;
@@ -409,13 +564,23 @@ class _PlaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text('$title: ${place.address}'),
-        subtitle: Text([?place.landmark, person, ?when].join(' · ')),
-        trailing: IconButton(tooltip: callLabel, icon: const Icon(Icons.call), onPressed: () => launchUrl(Uri(scheme: 'tel', path: mobile))),
-      ),
+    return AppCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: Theme.of(context).textTheme.bodySmall),
+        InfoRow(icon, place.address),
+        if (place.landmark != null) InfoRow(Icons.flag_outlined, place.landmark!),
+        InfoRow(Icons.person_outline, person),
+        if (when != null) InfoRow(Icons.schedule, when!),
+        const SizedBox(height: Gap.sm),
+        Tooltip(
+          message: callLabel,
+          child: OutlinedButton.icon(
+            onPressed: () => launchUrl(Uri(scheme: 'tel', path: mobile)),
+            icon: const Icon(Icons.call),
+            label: Text(callLabel),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -447,7 +612,7 @@ class _OtpSheetState extends State<_OtpSheet> {
       await action();
       if (close && mounted) Navigator.pop(context);
     } on AppException catch (e) {
-      if (mounted) setState(() => _error = errorMessage(l, e));
+      if (mounted) setState(() => _error = _tripError(l, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

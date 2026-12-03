@@ -1,0 +1,15 @@
+[
+  {
+    "targetType": "TRUCK",
+    "truckId": "t0000000-0000-4000-8000-000000000099",
+    "truckNumber": "TN57CD4321",
+    "vehicleType": "OPEN_BODY",
+    "capacityTonnes": 12,
+    "driverName": "Selvam K",
+    "orgId": null,
+    "orgName": null,
+    "trustScore": 82,
+    "tripsTogether": 0,
+    "inList": false
+  }
+]

@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show ListView;
+import 'package:material_ui/material_ui.dart' show Scrollable;
 import 'dart:io';
 
 import 'package:flutter/widgets.dart' show Key;
@@ -22,16 +24,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 of 20'), findsOneWidget);
     expect(find.text('TN57AB1234'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Kaveri Logistics'), 200, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
     expect(find.text('Kaveri Logistics'), findsOneWidget);
 
-    await tester.tap(find.text('From my trips'));
+    await tester.tap(find.text('Previous Trips'));
     await tester.pumpAndSettle();
     expect(find.text('TN38CD5678'), findsOneWidget);
     await tester.tap(find.byTooltip('Add to wish list'));
     await tester.pumpAndSettle();
     expect(find.text('Added to your wish list'), findsOneWidget);
 
-    await tester.tap(find.text('Find organization'));
+    await tester.tap(find.text('Find Transporters'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('org-search')), 'pal');
     await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -46,7 +49,9 @@ void main() {
         .replaceFirst('"status": "TRAVELING",', '"status": "NOT_ACCEPTED",')
         .replaceFirst('"audience": "EVERYONE"', '"audience": "WISHLIST_ONLY"');
     await openAs(tester, 'Load Provider', patch: {'load_detail.json': detail});
-    await tester.scrollUntilVisible(find.text('TRX-000123'), 200);
+    await tester.scrollUntilVisible(find.text('TRX-000123'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('TRX-000123'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('TRX-000123').first);
     await tester.pumpAndSettle();
     expect(find.text('Offered only to your wish list.'), findsOneWidget);

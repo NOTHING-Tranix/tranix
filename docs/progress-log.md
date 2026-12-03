@@ -3,6 +3,20 @@
 Newest first. Claude adds an entry at the end of every session and at every milestone checkpoint.
 
 ```
+## 2026-12-02 — UI debugging report (frontend)
+- Done: report items implemented for all five modules on branch `fe/ui-review-report` (D-43). `flutter analyze` clean, 109 tests green. Item-by-item result: `docs/ui-implementation-status.md`.
+- Open: not checked on a device; Tamil/Hindi wording needs review; skipped items need backend data (see the status file).
+
+## 2026-12-02 — Organization and Receiver UI, shared design tokens (frontend)
+- Done: new theme tokens (light; dark prepared, not offered), shared search/filter/card widgets; Organization dashboard, drivers, trucks, trips; Receiver loads, detail, receipt form. No backend or contract change. `flutter analyze` clean, 94 tests green. Not committed.
+- Open: Organization has no trip timeline endpoint; no visual check on a device yet.
+
+## 2026-12-01 — user feedback round (14 items), branch `fe/feedback-fixes`
+- Done (contract + backend): D-38 account checked before the OTP (`ACCOUNT_NOT_FOUND`, renamed `MOBILE_NOT_REGISTERED` and decision D-41 on the 2026-12-03 merge / `MOBILE_IN_USE` on `POST /auth/otp/send`); D-42 wish list "known driver" search `GET /wishlist/truck-search` and add rule relaxed to verified trucks (B-1701, B-1702).
+- Done (app): register-first card on sign-in; verification page rebuilt (steps always editable, 100% per finished step, ID-proof step limited to PAN/Voter ID/DL, optional documents apart, Review & submit page with all details; Submit removed from Profile); document page with read-only view → Edit → Google-Forms-style file list (remove/add, 1–3 files, 10 MB, PDF/JPG/PNG) and requirement card; `*` on required fields + legend on all forms; validity as MM/YYYY; receivers have no wallet; back from Verification no longer jumps home (router refreshed only on sign-in/role change); app-wide refresh on resume / tab switch / push / pull-to-refresh; double back to exit; push taps open tab routes with `go` (fixes the blank page), closed-app taps handled; wallet top-up link reuse + single poll; welcome banner per role home; theme refresh (A-1301…A-1310).
+- Tests: backend `mvnw verify` green; frontend `flutter analyze` clean, `flutter test` 90/90.
+- Needs founder review: D-38 (drops the old "no account enumeration" rule), D-42 (truck search by number/mobile).
+
 ## YYYY-MM-DD — <milestone>
 - Done: B-…, A-…
 - In progress: … (what is left)

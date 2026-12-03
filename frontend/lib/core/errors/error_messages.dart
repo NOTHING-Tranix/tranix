@@ -29,6 +29,7 @@ String? messageForCode(AppLocalizations l, String? code) {
     ApiErrorCode.otpExpired => l.errorOtpExpired,
     ApiErrorCode.otpLocked => l.errorOtpLocked,
     ApiErrorCode.mobileInUse => l.errorMobileInUse,
+    ApiErrorCode.accountNotFound => l.errorAccountNotFound,
     ApiErrorCode.insufficientBalance => l.errorInsufficientBalance,
     ApiErrorCode.loadTaken => l.errorLoadTaken,
     ApiErrorCode.invalidState => l.errorInvalidState,

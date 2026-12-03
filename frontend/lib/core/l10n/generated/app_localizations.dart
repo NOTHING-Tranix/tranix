@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadStatusNotAccepted.
   ///
   /// In en, this message translates to:
-  /// **'Not accepted'**
+  /// **'Not Accepted'**
   String get loadStatusNotAccepted;
 
   /// No description provided for @loadStatusAccepted.
@@ -337,7 +337,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadStatusAmountNegotiation.
   ///
   /// In en, this message translates to:
-  /// **'Amount request'**
+  /// **'Rate Negotiation Pending'**
   String get loadStatusAmountNegotiation;
 
   /// No description provided for @loadStatusWaitingForPickup.
@@ -355,13 +355,13 @@ abstract class AppLocalizations {
   /// No description provided for @loadStatusPickedUp.
   ///
   /// In en, this message translates to:
-  /// **'Picked up'**
+  /// **'Picked Up'**
   String get loadStatusPickedUp;
 
   /// No description provided for @loadStatusTraveling.
   ///
   /// In en, this message translates to:
-  /// **'Traveling'**
+  /// **'In Transit'**
   String get loadStatusTraveling;
 
   /// No description provided for @loadStatusArrivedDestination.
@@ -385,25 +385,25 @@ abstract class AppLocalizations {
   /// No description provided for @paymentStatusPending.
   ///
   /// In en, this message translates to:
-  /// **'Payment pending'**
+  /// **'Payment Pending'**
   String get paymentStatusPending;
 
   /// No description provided for @paymentStatusPaid.
   ///
   /// In en, this message translates to:
-  /// **'Paid'**
+  /// **'Marked as Paid'**
   String get paymentStatusPaid;
 
   /// No description provided for @paymentStatusConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Payment confirmed'**
+  /// **'Payment Received'**
   String get paymentStatusConfirmed;
 
   /// No description provided for @paymentStatusDisputed.
   ///
   /// In en, this message translates to:
-  /// **'Disputed'**
+  /// **'Payment Disputed'**
   String get paymentStatusDisputed;
 
   /// No description provided for @statusUnknown.
@@ -1315,19 +1315,19 @@ abstract class AppLocalizations {
   /// No description provided for @latestTranixMessage.
   ///
   /// In en, this message translates to:
-  /// **'From Tranix'**
+  /// **'Tranix Announcements'**
   String get latestTranixMessage;
 
   /// No description provided for @latestTripUpdate.
   ///
   /// In en, this message translates to:
-  /// **'Latest trip update'**
+  /// **'Recent Updates'**
   String get latestTripUpdate;
 
   /// No description provided for @postLoad.
   ///
   /// In en, this message translates to:
-  /// **'Post a load'**
+  /// **'Post a Load'**
   String get postLoad;
 
   /// No description provided for @pickupSection.
@@ -1807,7 +1807,7 @@ abstract class AppLocalizations {
   /// No description provided for @goOnDutyHint.
   ///
   /// In en, this message translates to:
-  /// **'Go on duty to get trip suggestions'**
+  /// **'You are currently unavailable for new trip suggestions. Go on duty to receive suitable trips.'**
   String get goOnDutyHint;
 
   /// No description provided for @myTruck.
@@ -1933,25 +1933,25 @@ abstract class AppLocalizations {
   /// No description provided for @sortNearest.
   ///
   /// In en, this message translates to:
-  /// **'Nearest'**
+  /// **'Nearest pickup'**
   String get sortNearest;
 
   /// No description provided for @sortAmount.
   ///
   /// In en, this message translates to:
-  /// **'Amount'**
+  /// **'Highest payment'**
   String get sortAmount;
 
   /// No description provided for @sortEarliest.
   ///
   /// In en, this message translates to:
-  /// **'Earliest'**
+  /// **'Earliest pickup'**
   String get sortEarliest;
 
   /// No description provided for @acceptTrip.
   ///
   /// In en, this message translates to:
-  /// **'Accept'**
+  /// **'Accept trip'**
   String get acceptTrip;
 
   /// No description provided for @acceptConfirmTitle.
@@ -2017,7 +2017,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSuggestions.
   ///
   /// In en, this message translates to:
-  /// **'No trips right now. New ones arrive every few minutes.'**
+  /// **'No trips available at the moment. New opportunities will appear here when suitable loads are available.'**
   String get noSuggestions;
 
   /// No description provided for @driverSection.
@@ -2071,7 +2071,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestAmount.
   ///
   /// In en, this message translates to:
-  /// **'Request new amount'**
+  /// **'Request fare revision'**
   String get requestAmount;
 
   /// No description provided for @amountUsed.
@@ -2383,7 +2383,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmReceived.
   ///
   /// In en, this message translates to:
-  /// **'Confirm received'**
+  /// **'Confirm payment received'**
   String get confirmReceived;
 
   /// No description provided for @disputePayment.
@@ -2419,19 +2419,19 @@ abstract class AppLocalizations {
   /// No description provided for @agreedTotal.
   ///
   /// In en, this message translates to:
-  /// **'Agreed'**
+  /// **'Total agreed amount'**
   String get agreedTotal;
 
   /// No description provided for @receivedTotal.
   ///
   /// In en, this message translates to:
-  /// **'Received'**
+  /// **'Amount received'**
   String get receivedTotal;
 
   /// No description provided for @pendingTotal.
   ///
   /// In en, this message translates to:
-  /// **'Pending'**
+  /// **'Amount pending'**
   String get pendingTotal;
 
   /// No description provided for @rateTitle.
@@ -2539,19 +2539,19 @@ abstract class AppLocalizations {
   /// No description provided for @myList.
   ///
   /// In en, this message translates to:
-  /// **'My list'**
+  /// **'Saved Trucks'**
   String get myList;
 
   /// No description provided for @fromMyTrips.
   ///
   /// In en, this message translates to:
-  /// **'From my trips'**
+  /// **'Previous Trips'**
   String get fromMyTrips;
 
   /// No description provided for @findOrganization.
   ///
   /// In en, this message translates to:
-  /// **'Find organization'**
+  /// **'Find Transporters'**
   String get findOrganization;
 
   /// No description provided for @searchOrgHint.
@@ -2725,7 +2725,7 @@ abstract class AppLocalizations {
   /// No description provided for @postForFarmer.
   ///
   /// In en, this message translates to:
-  /// **'Post for a farmer'**
+  /// **'Create Request for a Farmer'**
   String get postForFarmer;
 
   /// No description provided for @chooseFarmer.
@@ -2785,7 +2785,7 @@ abstract class AppLocalizations {
   /// No description provided for @addOrgTruck.
   ///
   /// In en, this message translates to:
-  /// **'Add truck'**
+  /// **'Register Truck'**
   String get addOrgTruck;
 
   /// No description provided for @inviteDriver.
@@ -2803,7 +2803,7 @@ abstract class AppLocalizations {
   /// No description provided for @allocateAction.
   ///
   /// In en, this message translates to:
-  /// **'Allocate truck'**
+  /// **'Assign Truck'**
   String get allocateAction;
 
   /// No description provided for @pauseAction.
@@ -2947,13 +2947,13 @@ abstract class AppLocalizations {
   /// No description provided for @receiptTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delivery receipt'**
+  /// **'Confirm Delivery'**
   String get receiptTitle;
 
   /// No description provided for @receiptPhotos.
   ///
   /// In en, this message translates to:
-  /// **'Receipt photos (1 to 5)'**
+  /// **'Upload 1–5 photos of the received goods or delivery receipt.'**
   String get receiptPhotos;
 
   /// No description provided for @conditionFull.
@@ -2983,7 +2983,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptSent.
   ///
   /// In en, this message translates to:
-  /// **'Receipt sent'**
+  /// **'Delivery confirmation submitted successfully.'**
   String get receiptSent;
 
   /// No description provided for @expectedDelivery.
@@ -3177,6 +3177,1794 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste the address you were given, e.g. abc.ngrok-free.dev. Leave empty for the default.'**
   String get serverAddressHint;
+
+  /// No description provided for @windowInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup time has already passed'**
+  String get windowInPast;
+
+  /// No description provided for @windowEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after start time'**
+  String get windowEndBeforeStart;
+
+  /// No description provided for @areYouSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get areYouSure;
+
+  /// No description provided for @replaceDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces the load you were filling in.'**
+  String get replaceDraftBody;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @landAcresInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter land in acres, e.g. 2.5'**
+  String get landAcresInvalid;
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// No description provided for @notAllowedOnTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible during a trip'**
+  String get notAllowedOnTrip;
+
+  /// No description provided for @errorAccountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is not registered. Sign up first.'**
+  String get errorAccountNotFound;
+
+  /// No description provided for @registerFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Register first to get an OTP and start using Tranix.'**
+  String get registerFirstHint;
+
+  /// No description provided for @registerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Register now'**
+  String get registerNow;
+
+  /// No description provided for @alreadyRegisteredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with this number instead.'**
+  String get alreadyRegisteredHint;
+
+  /// No description provided for @pickMonthYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Select MM/YYYY'**
+  String get pickMonthYear;
+
+  /// No description provided for @validityMonthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Month and year printed on the document'**
+  String get validityMonthHint;
+
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get pressBackAgainToExit;
+
+  /// No description provided for @actionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get actionEdit;
+
+  /// No description provided for @actionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get actionStart;
+
+  /// No description provided for @actionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get actionRemove;
+
+  /// No description provided for @actionView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get actionView;
+
+  /// No description provided for @requiredTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get requiredTag;
+
+  /// No description provided for @optionalTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalTag;
+
+  /// No description provided for @requiredLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields marked * are required'**
+  String get requiredLegend;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed · 100%'**
+  String get stepDone;
+
+  /// No description provided for @stepNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done · 0%'**
+  String get stepNotDone;
+
+  /// No description provided for @verifyStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps to get verified'**
+  String get verifyStepsTitle;
+
+  /// No description provided for @overallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile {percent}% complete'**
+  String overallProgress(int percent);
+
+  /// No description provided for @stepsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} required step(s) left'**
+  String stepsLeft(int count);
+
+  /// No description provided for @stepBasicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and address'**
+  String get stepBasicsTitle;
+
+  /// No description provided for @stepBasicsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full name and address with PIN code.'**
+  String get stepBasicsHint;
+
+  /// No description provided for @stepPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1 clear photo of your face · JPG or PNG.'**
+  String get stepPhotoHint;
+
+  /// No description provided for @stepIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any ONE: PAN card, Voter ID or Driving licence · 1–3 files (front and back).'**
+  String get stepIdHint;
+
+  /// No description provided for @stepRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Details about your account. Fields marked * are required.'**
+  String get stepRoleHint;
+
+  /// No description provided for @stepLicenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence, front and back · 1–3 files · licence number and valid-until month.'**
+  String get stepLicenceHint;
+
+  /// No description provided for @stepCertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration certificate · 1–3 files.'**
+  String get stepCertHint;
+
+  /// No description provided for @fileRules.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG, PNG or PDF · max 10 MB each'**
+  String get fileRules;
+
+  /// No description provided for @optionalDocsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other documents'**
+  String get optionalDocsTitle;
+
+  /// No description provided for @optionalDocsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed for verification. You can add a GST certificate if you have one.'**
+  String get optionalDocsHint;
+
+  /// No description provided for @reviewAndSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & submit'**
+  String get reviewAndSubmit;
+
+  /// No description provided for @completeStepsToSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish every required step to review and submit.'**
+  String get completeStepsToSubmit;
+
+  /// No description provided for @verifyReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your details'**
+  String get verifyReviewTitle;
+
+  /// No description provided for @reviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks these details against your documents. Make sure everything is correct, then submit.'**
+  String get reviewIntro;
+
+  /// No description provided for @confirmDetailsCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm these details and documents are correct'**
+  String get confirmDetailsCorrect;
+
+  /// No description provided for @submittedForVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted for verification'**
+  String get submittedForVerification;
+
+  /// No description provided for @whatToUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'What to upload'**
+  String get whatToUpload;
+
+  /// No description provided for @filesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} files'**
+  String filesCount(int count, int max);
+
+  /// No description provided for @maxFilesReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can attach up to {max} file(s)'**
+  String maxFilesReached(int max);
+
+  /// No description provided for @addFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add file'**
+  String get addFile;
+
+  /// No description provided for @uploadedDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded document'**
+  String get uploadedDocument;
+
+  /// No description provided for @editToChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Edit to change this document.'**
+  String get editToChange;
+
+  /// No description provided for @replaceFilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the old file and add the new one, then save.'**
+  String get replaceFilesHint;
+
+  /// No description provided for @savedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved file'**
+  String get savedFile;
+
+  /// No description provided for @noValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given'**
+  String get noValue;
+
+  /// No description provided for @addTruckDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Add truck / driver'**
+  String get addTruckDriver;
+
+  /// No description provided for @workedWithBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked with before'**
+  String get workedWithBefore;
+
+  /// No description provided for @findKnownDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a driver I know'**
+  String get findKnownDriver;
+
+  /// No description provided for @findKnownDriverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the full truck number (e.g. TN57AB1234) or the driver\'s 10-digit mobile. Only verified drivers are shown.'**
+  String get findKnownDriverHint;
+
+  /// No description provided for @truckOrMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck number or driver mobile'**
+  String get truckOrMobile;
+
+  /// No description provided for @noKnownDriverFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified driver found. Check the number and try again.'**
+  String get noKnownDriverFound;
+
+  /// No description provided for @addAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addAction;
+
+  /// No description provided for @welcomeLpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeLpTitle(String name);
+
+  /// No description provided for @welcomeLpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tranix finds verified trucks for your goods and lets you follow every trip until delivery.'**
+  String get welcomeLpBody;
+
+  /// No description provided for @welcomeLp1.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a load and get matched with nearby verified drivers'**
+  String get welcomeLp1;
+
+  /// No description provided for @welcomeLp2.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the truck live and share the delivery OTP with the receiver'**
+  String get welcomeLp2;
+
+  /// No description provided for @welcomeLp3.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep favourite trucks in your wish list'**
+  String get welcomeLp3;
+
+  /// No description provided for @welcomeFnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeFnTitle(String name);
+
+  /// No description provided for @welcomeFnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Move your farmers\' produce with verified trucks and keep every farmer informed.'**
+  String get welcomeFnBody;
+
+  /// No description provided for @welcomeFn1.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your farmers once and post loads for them'**
+  String get welcomeFn1;
+
+  /// No description provided for @welcomeFn2.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmers get the pickup OTP and a tracking link by SMS'**
+  String get welcomeFn2;
+
+  /// No description provided for @welcomeFn3.
+  ///
+  /// In en, this message translates to:
+  /// **'Track every trip until delivery'**
+  String get welcomeFn3;
+
+  /// No description provided for @welcomeDriverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeDriverTitle(String name);
+
+  /// No description provided for @welcomeDriverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find loads near you, accept the ones that suit your truck and get paid for every trip.'**
+  String get welcomeDriverBody;
+
+  /// No description provided for @welcomeDriver1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on duty to receive trip suggestions'**
+  String get welcomeDriver1;
+
+  /// No description provided for @welcomeDriver2.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the OTP at pickup and delivery'**
+  String get welcomeDriver2;
+
+  /// No description provided for @welcomeDriver3.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your licence and truck documents valid'**
+  String get welcomeDriver3;
+
+  /// No description provided for @welcomeOrgTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeOrgTitle(String name);
+
+  /// No description provided for @welcomeOrgBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your fleet, assign drivers and track transportation activities from one place.'**
+  String get welcomeOrgBody;
+
+  /// No description provided for @welcomeOrg1.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trucks and invite your drivers'**
+  String get welcomeOrg1;
+
+  /// No description provided for @welcomeOrg2.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocate a truck to each driver'**
+  String get welcomeOrg2;
+
+  /// No description provided for @welcomeOrg3.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow trips and earnings in one place'**
+  String get welcomeOrg3;
+
+  /// No description provided for @welcomeReceiverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeReceiverTitle(String name);
+
+  /// No description provided for @welcomeReceiverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See the goods coming to you, know when they arrive and confirm delivery.'**
+  String get welcomeReceiverBody;
+
+  /// No description provided for @welcomeReceiver1.
+  ///
+  /// In en, this message translates to:
+  /// **'Track incoming loads live'**
+  String get welcomeReceiver1;
+
+  /// No description provided for @welcomeReceiver2.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the delivery OTP only when the goods reach you'**
+  String get welcomeReceiver2;
+
+  /// No description provided for @welcomeReceiver3.
+  ///
+  /// In en, this message translates to:
+  /// **'Report the condition of the goods with photos'**
+  String get welcomeReceiver3;
+
+  /// No description provided for @searchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchLabel;
+
+  /// No description provided for @searchDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, mobile or truck'**
+  String get searchDrivers;
+
+  /// No description provided for @searchTrucks.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck number or driver'**
+  String get searchTrucks;
+
+  /// No description provided for @searchTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Code, goods or place'**
+  String get searchTrips;
+
+  /// No description provided for @searchLoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by Load ID, commodity or location'**
+  String get searchLoads;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches your search or filters'**
+  String get noMatches;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearFilters;
+
+  /// No description provided for @filterInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get filterInvited;
+
+  /// No description provided for @docsVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents verified'**
+  String get docsVerified;
+
+  /// No description provided for @docsExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get docsExpiring;
+
+  /// No description provided for @docsExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get docsExpired;
+
+  /// No description provided for @noDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents'**
+  String get noDocuments;
+
+  /// No description provided for @viewTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get viewTransactions;
+
+  /// No description provided for @pendingActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get pendingActions;
+
+  /// No description provided for @noPendingActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing needs your attention'**
+  String get noPendingActions;
+
+  /// No description provided for @alertUnallocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers without a truck'**
+  String get alertUnallocated;
+
+  /// No description provided for @operationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations summary'**
+  String get operationsTitle;
+
+  /// No description provided for @totalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalLabel;
+
+  /// No description provided for @recentTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent trips'**
+  String get recentTrips;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @filterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get filterActive;
+
+  /// No description provided for @paymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentLabel;
+
+  /// No description provided for @tripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip details'**
+  String get tripDetails;
+
+  /// No description provided for @trackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get trackingTitle;
+
+  /// No description provided for @assignedDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get assignedDriver;
+
+  /// No description provided for @assignedTruck.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck'**
+  String get assignedTruck;
+
+  /// No description provided for @pickupTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupTimeLabel;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountLabel;
+
+  /// No description provided for @navIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming Loads'**
+  String get navIncoming;
+
+  /// No description provided for @incomingLoadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'View loads coming to you, track ongoing deliveries and confirm receipt.'**
+  String get incomingLoadsHint;
+
+  /// No description provided for @filterAwaitingPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Before pickup'**
+  String get filterAwaitingPickup;
+
+  /// No description provided for @filterInTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'In transit'**
+  String get filterInTransit;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default order'**
+  String get sortDefault;
+
+  /// No description provided for @sortEtaSoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving first'**
+  String get sortEtaSoonest;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup date (newest)'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest pickup'**
+  String get sortOldest;
+
+  /// No description provided for @actionTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Load'**
+  String get actionTrack;
+
+  /// No description provided for @actionShowOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Show delivery OTP'**
+  String get actionShowOtp;
+
+  /// No description provided for @actionViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Load Details'**
+  String get actionViewDetails;
+
+  /// No description provided for @photoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 5 photos'**
+  String photoCount(int count);
+
+  /// No description provided for @photoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo to submit'**
+  String get photoRequired;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @addNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get addNote;
+
+  /// No description provided for @confirmReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm delivery?'**
+  String get confirmReceiptTitle;
+
+  /// No description provided for @confirmReceiptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check that the goods received and the uploaded photos are correct. Once submitted, the confirmation is recorded against this load.'**
+  String get confirmReceiptBody;
+
+  /// No description provided for @postNewLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a New Load'**
+  String get postNewLoad;
+
+  /// No description provided for @postTransportRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a Transport Request'**
+  String get postTransportRequest;
+
+  /// No description provided for @myLoads.
+  ///
+  /// In en, this message translates to:
+  /// **'My Loads'**
+  String get myLoads;
+
+  /// No description provided for @myActiveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'My Active Requests'**
+  String get myActiveRequests;
+
+  /// No description provided for @tabOngoingTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing Trips'**
+  String get tabOngoingTrips;
+
+  /// No description provided for @tabActiveLoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Loads'**
+  String get tabActiveLoads;
+
+  /// No description provided for @tabRecentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Activity'**
+  String get tabRecentActivity;
+
+  /// No description provided for @emptyOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips are running. A load appears here once a driver accepts it.'**
+  String get emptyOngoing;
+
+  /// No description provided for @emptyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No loads are waiting for a driver. Post a load to find one.'**
+  String get emptyActive;
+
+  /// No description provided for @emptyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent trip updates yet.'**
+  String get emptyActivity;
+
+  /// No description provided for @navLoadHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Load History'**
+  String get navLoadHistory;
+
+  /// No description provided for @viewLoadDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Load Details'**
+  String get viewLoadDetails;
+
+  /// No description provided for @paymentPaidDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked paid, please confirm'**
+  String get paymentPaidDriver;
+
+  /// No description provided for @pickupDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup Details'**
+  String get pickupDetailsTitle;
+
+  /// No description provided for @senderInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender Information'**
+  String get senderInfoTitle;
+
+  /// No description provided for @goodsDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods Details'**
+  String get goodsDetailsTitle;
+
+  /// No description provided for @dropDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop Details'**
+  String get dropDetailsTitle;
+
+  /// No description provided for @receiverInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver Information'**
+  String get receiverInfoTitle;
+
+  /// No description provided for @paymentDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Details'**
+  String get paymentDetailsTitle;
+
+  /// No description provided for @offerPrefsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer Preferences'**
+  String get offerPrefsTitle;
+
+  /// No description provided for @stepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get stepDetails;
+
+  /// No description provided for @stepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get stepReview;
+
+  /// No description provided for @stepPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get stepPosted;
+
+  /// No description provided for @histAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get histAll;
+
+  /// No description provided for @histCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get histCompleted;
+
+  /// No description provided for @histCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get histCancelled;
+
+  /// No description provided for @searchByLoadId.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by Load ID'**
+  String get searchByLoadId;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get dateRange;
+
+  /// No description provided for @clearDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear dates'**
+  String get clearDates;
+
+  /// No description provided for @partialResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing loaded records only. Tap Load more to search older ones.'**
+  String get partialResults;
+
+  /// No description provided for @emptyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished loads yet. Delivered and cancelled loads appear here.'**
+  String get emptyHistory;
+
+  /// No description provided for @searchWishlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck, driver or transporter'**
+  String get searchWishlist;
+
+  /// No description provided for @filterTrucks.
+  ///
+  /// In en, this message translates to:
+  /// **'Trucks'**
+  String get filterTrucks;
+
+  /// No description provided for @filterTransporters.
+  ///
+  /// In en, this message translates to:
+  /// **'Transporters'**
+  String get filterTransporters;
+
+  /// No description provided for @savedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} saved'**
+  String savedCount(int count);
+
+  /// No description provided for @grpPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get grpPersonal;
+
+  /// No description provided for @grpVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle and documents'**
+  String get grpVehicle;
+
+  /// No description provided for @grpDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get grpDocuments;
+
+  /// No description provided for @grpAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and security'**
+  String get grpAccount;
+
+  /// No description provided for @grpPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get grpPrefs;
+
+  /// No description provided for @menuPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get menuPersonal;
+
+  /// No description provided for @menuPersonalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View and update your name, email and address.'**
+  String get menuPersonalDesc;
+
+  /// No description provided for @menuAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account information'**
+  String get menuAccount;
+
+  /// No description provided for @menuAccountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage the details of your account type.'**
+  String get menuAccountDesc;
+
+  /// No description provided for @menuDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal documents'**
+  String get menuDocs;
+
+  /// No description provided for @menuDocsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload and manage your identity documents.'**
+  String get menuDocsDesc;
+
+  /// No description provided for @menuVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity verification'**
+  String get menuVerify;
+
+  /// No description provided for @menuVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'My vehicle'**
+  String get menuVehicle;
+
+  /// No description provided for @menuVehicleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage truck details and vehicle documents.'**
+  String get menuVehicleDesc;
+
+  /// No description provided for @menuSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved documents'**
+  String get menuSaved;
+
+  /// No description provided for @menuSavedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Access your stored transport documents.'**
+  String get menuSavedDesc;
+
+  /// No description provided for @menuWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'My wallet'**
+  String get menuWallet;
+
+  /// No description provided for @menuWalletDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'View balance and transaction history.'**
+  String get menuWalletDesc;
+
+  /// No description provided for @menuNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get menuNotifications;
+
+  /// No description provided for @menuNotificationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Read your trip, wallet and account alerts.'**
+  String get menuNotificationsDesc;
+
+  /// No description provided for @menuMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Update mobile number'**
+  String get menuMobile;
+
+  /// No description provided for @menuMobileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your sign-in number with an OTP.'**
+  String get menuMobileDesc;
+
+  /// No description provided for @menuLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get menuLanguage;
+
+  /// No description provided for @menuLanguageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose English, Tamil or Hindi.'**
+  String get menuLanguageDesc;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Tranix?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need your mobile number and an OTP to sign in again.'**
+  String get signOutBody;
+
+  /// No description provided for @profileComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile completion: {percent}%'**
+  String profileComplete(int percent);
+
+  /// No description provided for @profileAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All required details are filled in.'**
+  String get profileAllDone;
+
+  /// No description provided for @profileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open verification to see what is still missing.'**
+  String get profileMissing;
+
+  /// No description provided for @trustScoreOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust Score: {score}/100'**
+  String trustScoreOf(int score);
+
+  /// No description provided for @trustExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'The trust score starts at 70 and shows reliability on Tranix. It changes with trips finished on time, late pickup or delivery, cancellations, ratings, upheld complaints, payment confirmations and disputes, and adjustments by Tranix.'**
+  String get trustExplain;
+
+  /// No description provided for @onDutyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are available to receive trip suggestions.'**
+  String get onDutyHint;
+
+  /// No description provided for @bannerOnDuty.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on duty. Explore available trips matching your vehicle.'**
+  String get bannerOnDuty;
+
+  /// No description provided for @declineAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get declineAction;
+
+  /// No description provided for @invitedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited on {date}'**
+  String invitedOn(String date);
+
+  /// No description provided for @viewSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'View suggestions'**
+  String get viewSuggestions;
+
+  /// No description provided for @transactionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction history'**
+  String get transactionHistory;
+
+  /// No description provided for @renewUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew / Upload'**
+  String get renewUpload;
+
+  /// No description provided for @viewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip'**
+  String get viewTrip;
+
+  /// No description provided for @pickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickupLabel;
+
+  /// No description provided for @dropLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get dropLabel;
+
+  /// No description provided for @goodsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goods'**
+  String get goodsLabel;
+
+  /// No description provided for @quantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantityLabel;
+
+  /// No description provided for @weightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total weight'**
+  String get weightLabel;
+
+  /// No description provided for @agreedPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed trip payment'**
+  String get agreedPayment;
+
+  /// No description provided for @shipperTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipper trust score'**
+  String get shipperTrust;
+
+  /// No description provided for @preferredExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'This shipper saved you in their wish list.'**
+  String get preferredExplain;
+
+  /// No description provided for @tripProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip progress'**
+  String get tripProgress;
+
+  /// No description provided for @stageAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip accepted'**
+  String get stageAccepted;
+
+  /// No description provided for @stageAtPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached pickup'**
+  String get stageAtPickup;
+
+  /// No description provided for @stageLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading completed'**
+  String get stageLoaded;
+
+  /// No description provided for @stageTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'In transit'**
+  String get stageTransit;
+
+  /// No description provided for @stageAtDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached destination'**
+  String get stageAtDrop;
+
+  /// No description provided for @stageDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery completed'**
+  String get stageDone;
+
+  /// No description provided for @startNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start navigation'**
+  String get startNavigation;
+
+  /// No description provided for @confirmLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm loading completed'**
+  String get confirmLoading;
+
+  /// No description provided for @confirmDeliveryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm delivery completed'**
+  String get confirmDeliveryDone;
+
+  /// No description provided for @viewTripSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip summary'**
+  String get viewTripSummary;
+
+  /// No description provided for @tripDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery completed. The trip is now in your history.'**
+  String get tripDone;
+
+  /// No description provided for @roadHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby help and road information'**
+  String get roadHelp;
+
+  /// No description provided for @totalTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Total trips'**
+  String get totalTrips;
+
+  /// No description provided for @searchTripId.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by trip ID'**
+  String get searchTripId;
+
+  /// No description provided for @tripStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip status'**
+  String get tripStatusLabel;
+
+  /// No description provided for @chooseMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose month'**
+  String get chooseMonth;
+
+  /// No description provided for @vehicleRegNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle registration number'**
+  String get vehicleRegNumber;
+
+  /// No description provided for @bodyType.
+  ///
+  /// In en, this message translates to:
+  /// **'Body type'**
+  String get bodyType;
+
+  /// No description provided for @loadCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Load capacity (tonnes)'**
+  String get loadCapacity;
+
+  /// No description provided for @saveVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save vehicle details'**
+  String get saveVehicle;
+
+  /// No description provided for @truckDocsWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are truck documents needed?'**
+  String get truckDocsWhyTitle;
+
+  /// No description provided for @truckDocsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your vehicle registration and insurance documents updated to remain eligible for load assignments.'**
+  String get truckDocsWhy;
+
+  /// No description provided for @validUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String validUntil(String date);
+
+  /// No description provided for @docMeaningApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Document verified'**
+  String get docMeaningApproved;
+
+  /// No description provided for @docMeaningPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification in progress'**
+  String get docMeaningPending;
+
+  /// No description provided for @docMeaningRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a corrected document'**
+  String get docMeaningRejected;
+
+  /// No description provided for @docMeaningExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal required soon'**
+  String get docMeaningExpiring;
+
+  /// No description provided for @docMeaningExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a valid document'**
+  String get docMeaningExpired;
+
+  /// No description provided for @previewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewAction;
+
+  /// No description provided for @replaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceAction;
+
+  /// No description provided for @orgOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation Overview'**
+  String get orgOverview;
+
+  /// No description provided for @orgPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your fleet, assign drivers and track transportation activities from one place.'**
+  String get orgPurpose;
+
+  /// No description provided for @whatCanYouDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What can you do here?'**
+  String get whatCanYouDo;
+
+  /// No description provided for @availableTrucks.
+  ///
+  /// In en, this message translates to:
+  /// **'Available trucks'**
+  String get availableTrucks;
+
+  /// No description provided for @availableDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Available drivers'**
+  String get availableDrivers;
+
+  /// No description provided for @pendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending actions'**
+  String get pendingCount;
+
+  /// No description provided for @totalTrucks.
+  ///
+  /// In en, this message translates to:
+  /// **'Total trucks'**
+  String get totalTrucks;
+
+  /// No description provided for @totalDrivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Total drivers'**
+  String get totalDrivers;
+
+  /// No description provided for @alertVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers pending verification'**
+  String get alertVerification;
+
+  /// No description provided for @filterPendingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Verification'**
+  String get filterPendingVerification;
+
+  /// No description provided for @addInviteDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Add / Invite Driver'**
+  String get addInviteDriver;
+
+  /// No description provided for @addInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an existing driver or invite a new driver to join your organisation.'**
+  String get addInviteHint;
+
+  /// No description provided for @invitedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited, not yet joined'**
+  String get invitedSection;
+
+  /// No description provided for @viewTripHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View Trip History'**
+  String get viewTripHistory;
+
+  /// No description provided for @viewDriverDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Driver Details'**
+  String get viewDriverDetails;
+
+  /// No description provided for @registerTruckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your organisation\'s vehicle and upload the required documents to make it available for transportation.'**
+  String get registerTruckHint;
+
+  /// No description provided for @vehicleInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle information'**
+  String get vehicleInfo;
+
+  /// No description provided for @viewTripsBy.
+  ///
+  /// In en, this message translates to:
+  /// **'View Trips By'**
+  String get viewTripsBy;
+
+  /// No description provided for @allTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'All Trips'**
+  String get allTrips;
+
+  /// No description provided for @filterAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get filterAccepted;
+
+  /// No description provided for @tripInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip information'**
+  String get tripInfo;
+
+  /// No description provided for @pickupDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup and delivery'**
+  String get pickupDelivery;
+
+  /// No description provided for @loadInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Load information'**
+  String get loadInfo;
+
+  /// No description provided for @paymentInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment information'**
+  String get paymentInfo;
+
+  /// No description provided for @contactInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact information'**
+  String get contactInfo;
+
+  /// No description provided for @receiptSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery confirmation'**
+  String get receiptSubmitted;
+
+  /// No description provided for @receiptExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify the received goods and submit delivery confirmation with supporting photos.'**
+  String get receiptExplain;
+
+  /// No description provided for @proofTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery proof'**
+  String get proofTitle;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseGallery;
+
+  /// No description provided for @conditionQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the condition of the received goods?'**
+  String get conditionQuestion;
+
+  /// No description provided for @conditionFullDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'All goods received in the expected quantity and condition.'**
+  String get conditionFullDesc;
+
+  /// No description provided for @conditionDamageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Some goods are missing or received in damaged condition.'**
+  String get conditionDamageDesc;
+
+  /// No description provided for @issueType.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue type'**
+  String get issueType;
+
+  /// No description provided for @issueShortage.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortage'**
+  String get issueShortage;
+
+  /// No description provided for @issueDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged goods'**
+  String get issueDamaged;
+
+  /// No description provided for @issueBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get issueBoth;
+
+  /// No description provided for @expectedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected quantity'**
+  String get expectedQty;
+
+  /// No description provided for @receivedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Received quantity'**
+  String get receivedQty;
+
+  /// No description provided for @damagedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged quantity'**
+  String get damagedQty;
+
+  /// No description provided for @issueDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description of the issue'**
+  String get issueDescription;
+
+  /// No description provided for @extraRemarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional remarks (optional)'**
+  String get extraRemarks;
+
+  /// No description provided for @extraRemarksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter any additional details about the delivery...'**
+  String get extraRemarksHint;
+
+  /// No description provided for @confirmDeliveryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Delivery'**
+  String get confirmDeliveryAction;
+
+  /// No description provided for @filterNegotiation.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Negotiation'**
+  String get filterNegotiation;
+
+  /// No description provided for @sortDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery date'**
+  String get sortDelivery;
+
+  /// No description provided for @sortSoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest pickup date'**
+  String get sortSoonest;
+
+  /// No description provided for @assignedDriverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned Driver'**
+  String get assignedDriverTitle;
+
+  /// No description provided for @callDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Driver'**
+  String get callDriver;
+
+  /// No description provided for @deliveredAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered on {date}'**
+  String deliveredAt(String date);
+
+  /// No description provided for @createdOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on {date}'**
+  String createdOn(String date);
+
+  /// No description provided for @freightPaidByLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Freight paid by'**
+  String get freightPaidByLine;
+
+  /// No description provided for @rateHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate negotiation history'**
+  String get rateHistory;
+
+  /// No description provided for @accountKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} account'**
+  String accountKind(String role);
+
+  /// No description provided for @routeMapAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View on map'**
+  String get routeMapAction;
 }
 
 class _AppLocalizationsDelegate

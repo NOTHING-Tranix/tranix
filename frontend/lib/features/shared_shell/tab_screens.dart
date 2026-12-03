@@ -33,9 +33,9 @@ Widget tabScreenFor(ShellTab tab) => switch (tab.label) {
       TabLabel.wishlist => const WishlistScreen(actions: [NotificationBell(), ProfileAvatarButton()]),
       TabLabel.currentTrip => const CurrentTripScreen(),
       TabLabel.tracking => const _LoadsTab(ongoing: true),
-      TabLabel.history when tab.path.startsWith(Routes.lp) || tab.path.startsWith(Routes.fn) => const _LoadsTab(ongoing: false),
+      TabLabel.loadHistory when tab.path.startsWith(Routes.receiver) => const ReceiverLoadsScreen(ongoing: false),
+      TabLabel.loadHistory => const _LoadsTab(ongoing: false),
       TabLabel.history when tab.path.startsWith(Routes.driver) => const DriverHistoryScreen(),
-      TabLabel.history when tab.path.startsWith(Routes.receiver) => const ReceiverLoadsScreen(ongoing: false),
       TabLabel.loads => const ReceiverLoadsScreen(ongoing: true),
       _ => PlaceholderTab(tab: tab),
     };
@@ -87,6 +87,6 @@ class _LoadsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return LoadListScreen(ongoing: ongoing, title: ongoing ? l.navTracking : l.navHistory);
+    return LoadListScreen(ongoing: ongoing, title: ongoing ? l.navTracking : l.navLoadHistory);
   }
 }

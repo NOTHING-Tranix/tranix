@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/l10n/generated/app_localizations.dart';
 import 'core/providers.dart';
+import 'core/refresh.dart';
+import 'core/router/deep_link.dart';
 import 'core/push/push_service.dart';
 import 'core/session/session_controller.dart';
 import 'core/router/app_router.dart';
@@ -16,13 +18,17 @@ class TranixApp extends ConsumerWidget {
     final language = ref.watch(languageProvider);
     final router = ref.watch(routerProvider);
     // A-303: push after sign-in; tapping a notification opens its route.
-    ref.listen(sessionProvider, (_, next) {
-      if (next is SignedIn) {
-        final push = ref.read(pushServiceProvider)..onOpenRoute = router.push;
+    // Only on the change to signed in — not on every profile refresh.
+    ref.listen(sessionProvider, (prev, next) {
+      if (next is SignedIn && prev is! SignedIn) {
+        final push = ref.read(pushServiceProvider)
+          ..onOpenRoute = ((route) => openDeepLink(router, route))
+          ..onMessage = (() => ref.read(appRefreshProvider.notifier).bump(minGap: const Duration(seconds: 5)));
         push.start();
       }
     });
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
       locale: Locale(language.name),

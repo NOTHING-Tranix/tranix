@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart' show Scrollable;
 import 'dart:io';
 
 import 'package:flutter/widgets.dart' show Key;
@@ -18,11 +19,13 @@ void main() {
 
   testWidgets('A-407: shipper marks a payment as paid from the load detail', (tester) async {
     await openAs(tester, 'Load Provider');
-    await tester.scrollUntilVisible(find.text('TRX-000123'), 200);
+    await tester.scrollUntilVisible(find.text('TRX-000123'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('TRX-000123'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('TRX-000123'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Mark as paid'), 200);
-    expect(find.text('Payment pending'), findsOneWidget);
+    expect(find.text('Payment Pending'), findsOneWidget);
     await tester.ensureVisible(find.text('Mark as paid'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mark as paid'));
@@ -38,17 +41,25 @@ void main() {
     await tester.tap(find.text('History').last);
     await tester.pumpAndSettle();
     expect(find.text('This month'), findsOneWidget);
-    expect(find.text('2 trips'), findsOneWidget);
+    expect(find.text('Total trips'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Confirm payment received'), 100, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Confirm payment received'));
+    await tester.pumpAndSettle();
     expect(find.text('TRX-000123'), findsOneWidget);
-    expect(find.text('Confirm received'), findsOneWidget); // only the PAID trip
+    expect(find.text('Confirm payment received'), findsOneWidget); // only the PAID trip
     await tester.tap(find.text('Dispute'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('dispute-reason')), 'Got less');
+    await tester.pump();
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm received'));
+    await tester.scrollUntilVisible(find.text('Confirm payment received'), 100, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Confirm payment received'));
     await tester.pumpAndSettle();
-    expect(find.text('This month'), findsOneWidget);
+    await tester.tap(find.text('Confirm payment received'));
+    await tester.pumpAndSettle();
+    // Confirming asks first, with the agreed amount.
+    expect(find.textContaining('Total agreed amount: '), findsOneWidget);
   });
 
   testWidgets('A-601: rating pop-up on open, with Later', (tester) async {

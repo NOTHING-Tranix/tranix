@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/refresh.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
 import '../../core/router/routes.dart';
 import '../../core/settings_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/labels.dart';
@@ -49,7 +51,7 @@ class SuggestionSort extends Notifier<String> {
 final suggestionSortProvider = NotifierProvider<SuggestionSort, String>(SuggestionSort.new);
 
 final suggestionsProvider = FutureProvider.autoDispose<List<Suggestion>>(
-  (ref) => ref.watch(suggestionsApiProvider).list(ref.watch(suggestionSortProvider)),
+  (ref) => ref.watchApi(suggestionsApiProvider).list(ref.watch(suggestionSortProvider)),
 );
 
 /// DR-03 Trip suggestions: area-only cards, sort, 30 s polling while visible (D-18), accept/reject.
@@ -80,7 +82,15 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
   Future<void> _accept(Suggestion s) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final charge = ref.read(publicSettingsProvider).value?.tripChargeInr ?? 0;
+    // Wait for settings rather than showing a ₹0 charge (audit DR8).
+    int charge;
+    try {
+      charge = (await ref.read(publicSettingsProvider.future)).tripChargeInr;
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(l, e))));
+      return;
+    }
+    if (!mounted) return;
     final ok = await showConfirmSheet(
       context,
       title: l.acceptConfirmTitle,
@@ -130,8 +140,11 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
     if (reason == null) return;
     try {
       await ref.read(suggestionsApiProvider).reject(s.loadId, reason);
-    } catch (_) {
-      // Already gone; refresh below.
+    } on AppException catch (e) {
+      // A load that is already gone is fine (refresh below); anything else is shown (audit DR9).
+      if (e.status != 404 && e.code != ApiErrorCode.loadTaken && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(AppLocalizations.of(context), e))));
+      }
     }
     ref.invalidate(suggestionsProvider);
   }
@@ -152,11 +165,13 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
     final lowBalance = home != null && home.orgName == null && charge != null && (home.walletBalanceInr ?? 0) < charge;
     return Scaffold(
       appBar: AppBar(title: Text(l.navSuggestions), actions: const [NotificationBell(), ProfileAvatarButton()]),
-      body: RefreshIndicator(
+      body: AppRefreshIndicator(
         onRefresh: () async => ref.invalidate(suggestionsProvider),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: pagePadding(context),
           children: [
+            if (home != null && home.onDuty && !lowBalance)
+              AppCard(child: InfoRow(Icons.check_circle_outline, l.bannerOnDuty)),
             if (home != null && !home.onDuty)
               BlockingReasonCard(message: l.goOnDutyHint, actionLabel: l.navHome, onAction: () => context.go(Routes.driver)),
             if (lowBalance)
@@ -179,8 +194,9 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
             AsyncView(
               value: ref.watch(suggestionsProvider),
               onRetry: () => ref.invalidate(suggestionsProvider),
+              skeleton: true,
               data: (list) => list.isEmpty
-                  ? Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(l.noSuggestions, textAlign: TextAlign.center)))
+                  ? EmptyState(icon: Icons.local_shipping_outlined, message: l.noSuggestions)
                   : Column(children: [for (final s in list) _SuggestionCard(s: s, onAccept: () => _accept(s), onReject: () => _reject(s))]),
             ),
           ],
@@ -201,36 +217,33 @@ class _SuggestionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (s.preferredByShipper)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Chip(avatar: const Icon(Icons.favorite, size: 16), label: Text(l.preferredTag)),
-              ),
-            Row(children: [
-              Expanded(child: Text('${s.pickupArea} → ${s.dropArea}', style: t.titleMedium)),
-              MoneyText(s.amountInr, large: true),
-            ]),
-            const SizedBox(height: 4),
-            Text('${s.goodsType}${s.description == null ? '' : ' · ${s.description}'}'),
-            Text('${s.quantity} ${unitLabel(l, s.unit)} · ${Fmt.tonnes(s.weightTonnes)}'),
-            Text('${l.pickupDate}: ${Fmt.dateTime(s.pickupWindowStart)}'),
-            Text(l.toPickup(Fmt.km(s.distanceToPickupKm), s.minutesToPickup)),
-            if (s.deliveryEta != null) Text('${l.deliveryEstimate}: ${Fmt.dateTime(s.deliveryEta!)}'),
-            Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text('${l.trustScore}: '), TrustScoreBadge(score: s.shipperTrustScore)]),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: OutlinedButton(onPressed: onReject, child: Text(l.rejectTrip))),
-              const SizedBox(width: 12),
-              Expanded(child: FilledButton(onPressed: onAccept, child: Text(l.acceptTrip))),
-            ]),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (s.preferredByShipper) ...[
+            Chip(avatar: const Icon(Icons.favorite, size: 16), label: Text(l.preferredTag)),
+            Text(l.preferredExplain, style: t.bodySmall),
+            const SizedBox(height: Gap.sm),
           ],
-        ),
+          Text('${s.pickupArea} → ${s.dropArea}', style: t.titleMedium),
+          const SizedBox(height: Gap.sm),
+          Text(l.agreedPayment, style: t.bodySmall),
+          MoneyText(s.amountInr, large: true),
+          InfoRow(Icons.inventory_2_outlined, '${l.goodsLabel}: ${s.goodsType}${s.description == null ? '' : ' · ${s.description}'}'),
+          InfoRow(Icons.numbers, '${l.quantityLabel}: ${s.quantity} ${unitLabel(l, s.unit)}'),
+          InfoRow(Icons.scale_outlined, '${l.weightLabel}: ${Fmt.tonnes(s.weightTonnes)}'),
+          InfoRow(Icons.schedule, '${l.pickupDate}: ${Fmt.dateTime(s.pickupWindowStart)}'),
+          InfoRow(Icons.near_me_outlined, l.toPickup(Fmt.km(s.distanceToPickupKm), s.minutesToPickup)),
+          if (s.deliveryEta != null) InfoRow(Icons.event_available_outlined, '${l.deliveryEstimate}: ${Fmt.dateTime(s.deliveryEta!)}'),
+          TrustScoreLine(score: s.shipperTrustScore, label: l.shipperTrust),
+          const SizedBox(height: Gap.sm),
+          Row(children: [
+            Expanded(child: OutlinedButton(onPressed: onReject, child: Text(l.rejectTrip))),
+            const SizedBox(width: Gap.md),
+            Expanded(child: FilledButton(onPressed: onAccept, child: Text(l.acceptTrip))),
+          ]),
+        ],
       ),
     );
   }

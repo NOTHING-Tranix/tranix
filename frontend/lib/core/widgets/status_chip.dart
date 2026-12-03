@@ -22,17 +22,18 @@ class StatusChip extends StatelessWidget {
       LoadStatus.arrivedDestination =>
         StatusChip(label: l.loadStatusArrivedDestination, color: c.info, filled: true),
       LoadStatus.delivered => StatusChip(label: l.loadStatusDelivered, color: c.success),
-      LoadStatus.cancelled => StatusChip(label: l.loadStatusCancelled, color: c.error),
+      LoadStatus.cancelled => StatusChip(label: l.loadStatusCancelled, color: c.neutral),
       LoadStatus.unknown => StatusChip(label: l.statusUnknown, color: c.neutral),
     };
   }
 
-  factory StatusChip.payment(BuildContext context, PaymentStatus status) {
+  /// [forPayee]: the driver reads "payer says paid" as something still to confirm.
+  factory StatusChip.payment(BuildContext context, PaymentStatus status, {bool forPayee = false}) {
     final l = AppLocalizations.of(context);
     final c = context.statusColors;
     return switch (status) {
-      PaymentStatus.pending => StatusChip(label: l.paymentStatusPending, color: c.neutral),
-      PaymentStatus.paid => StatusChip(label: l.paymentStatusPaid, color: c.info),
+      PaymentStatus.pending => StatusChip(label: l.paymentStatusPending, color: c.warning),
+      PaymentStatus.paid => StatusChip(label: forPayee ? l.paymentPaidDriver : l.paymentStatusPaid, color: c.info),
       PaymentStatus.confirmed => StatusChip(label: l.paymentStatusConfirmed, color: c.success),
       PaymentStatus.disputed => StatusChip(label: l.paymentStatusDisputed, color: c.error),
       PaymentStatus.unknown => StatusChip(label: l.statusUnknown, color: c.neutral),
@@ -47,19 +48,18 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     // Capped width: long Tamil/Hindi labels at large text wrap instead of pushing tiles and rows out (A-1005).
     return Container(
-      constraints: const BoxConstraints(maxWidth: 132),
+      constraints: const BoxConstraints(maxWidth: 150),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: filled ? color : color.withValues(alpha: 0.12),
+        color: filled ? color : context.statusColors.backgroundOf(color),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color),
       ),
       child: Text(
         label,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: filled ? Colors.white : color),
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: filled ? Theme.of(context).colorScheme.surface : color, fontSize: 13),
       ),
     );
   }
