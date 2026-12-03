@@ -24,7 +24,7 @@ import '../../core/widgets/widgets.dart';
 import '../../shared/labels.dart';
 import '../../shared/models/models.dart';
 import '../driver/driver_feature.dart' show truckStatusChip;
-import '../profile/presentation/labels.dart' show DocumentCard, docTypeLabel, documentChip, documentState, expiresWithin, verificationChip, verificationLabel;
+import '../profile/presentation/labels.dart' show DocumentCard, docTypeLabel, documentChip, expiresWithin, verificationChip, verificationLabel;
 import '../notifications/notifications_feature.dart';
 import '../profile/application/profile_providers.dart';
 import '../shared_shell/tab_screens.dart';
@@ -211,7 +211,6 @@ class OrgDashboardScreen extends ConsumerWidget {
               if (alerts.isEmpty) AppCard(child: InfoRow(Icons.check_circle_outline, l.noPendingActions)),
               for (final (label, count, icon, open) in alerts)
                 Card(
-                  color: context.statusColors.warningBg,
                   child: ListTile(
                     leading: Icon(icon, color: context.statusColors.warning),
                     title: Text(label),
@@ -268,11 +267,6 @@ Widget _truckDocsChip(BuildContext context, Truck t) {
 
 const _truckDocTypes = [DocumentType.rc, DocumentType.insurance, DocumentType.nationalPermit];
 
-String _docSummary(BuildContext context, Truck t, DocumentType type) {
-  final d = t.documents.where((x) => x.type == type).firstOrNull;
-  return d == null ? AppLocalizations.of(context).noDocuments : documentState(context, d).label;
-}
-
 enum _TruckFilter { all, available, allocated, onTrip, documentsPending, expiring, inactive }
 
 class OrgTrucksScreen extends ConsumerStatefulWidget {
@@ -327,8 +321,6 @@ class _OrgTrucksScreenState extends ConsumerState<OrgTrucksScreen> {
           return AppRefreshIndicator(
             onRefresh: () async => ref.invalidate(orgTrucksProvider),
             child: ListView(padding: pagePadding(context, bottom: 88), children: [
-              Text(l.registerTruckHint, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: Gap.md),
               SearchField(hint: l.searchTrucks, onChanged: (v) => setState(() => _query = v)),
               FilterTabs<_TruckFilter>(
                 options: [for (final f in _TruckFilter.values) (f, labels[f]!, list.where((t) => _matches(t, f)).length)],
@@ -343,8 +335,6 @@ class _OrgTrucksScreenState extends ConsumerState<OrgTrucksScreen> {
                     CardHeader(t.number, badge: truckStatusChip(context, t.status)),
                     InfoRow(Icons.local_shipping_outlined, '${vehicleLabel(l, t.vehicleType)} · ${Fmt.tonnes(t.capacityTonnes)}'),
                     InfoRow(Icons.person_outline, (t.allocatedDriver?['name'] as String?) ?? l.notAllocated),
-                    for (final type in _truckDocTypes)
-                      InfoRow(Icons.description_outlined, '${docTypeLabel(l, type)}: ${_docSummary(context, t, type)}'),
                     const SizedBox(height: Gap.sm),
                     _truckDocsChip(context, t),
                   ]),
@@ -664,8 +654,6 @@ class _OrgDriversScreenState extends ConsumerState<OrgDriversScreen> {
           return AppRefreshIndicator(
             onRefresh: () async => _refreshFleet(ref),
             child: ListView(padding: pagePadding(context, bottom: 88), children: [
-              Text(l.addInviteHint, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: Gap.md),
               SearchField(hint: l.searchDrivers, onChanged: (v) => setState(() => _query = v)),
               FilterTabs<_DriverFilter>(
                 options: [
@@ -691,10 +679,6 @@ class _OrgDriversScreenState extends ConsumerState<OrgDriversScreen> {
                       InfoRow(Icons.local_shipping_outlined, (d['truckNumber'] as String?) ?? l.notAllocated),
                       const SizedBox(height: Gap.sm),
                       _driverTrust(context, d),
-                      TextButton(
-                        onPressed: () => _driverSheet(context, ref, d, _allocationOf(allocations, d['id'])),
-                        child: Text(l.viewDriverDetails),
-                      ),
                     ],
                   ]),
                 ),

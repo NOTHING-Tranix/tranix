@@ -9,7 +9,7 @@ import '../utils/formatters.dart';
 /// Page padding that keeps content readable on tablets and desktop browsers.
 EdgeInsets pagePadding(BuildContext context, {double bottom = Gap.lg}) {
   final side = math.max(Gap.lg, (MediaQuery.sizeOf(context).width - 760) / 2);
-  return EdgeInsets.fromLTRB(side, Gap.md, side, bottom);
+  return EdgeInsets.fromLTRB(side, Gap.lg, side, bottom);
 }
 
 /// Labelled search box with a clear button. Reports the query trimmed and lower-cased.
@@ -45,7 +45,6 @@ class _SearchFieldState extends State<SearchField> {
       onChanged: _changed,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        labelText: l.searchLabel,
         hintText: widget.hint,
         prefixIcon: const Icon(Icons.search),
         suffixIcon: _text.text.isEmpty
@@ -73,19 +72,22 @@ class FilterTabs<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(vertical: Gap.xs),
-      child: Row(
+    final scheme = Theme.of(context).colorScheme;
+    // Wraps onto a second line instead of scrolling a filter out of sight.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Gap.sm),
+      child: Wrap(
+        spacing: Gap.sm,
+        runSpacing: Gap.xs,
         children: [
           for (final (value, label, count) in options)
-            Padding(
-              padding: const EdgeInsets.only(right: Gap.sm),
-              child: ChoiceChip(
-                label: Text('$label ($count)'),
-                selected: value == selected,
-                onSelected: (_) => onSelected(value),
-              ),
+            ChoiceChip(
+              label: Text('$label ($count)'),
+              selected: value == selected,
+              showCheckmark: false,
+              selectedColor: scheme.primary,
+              labelStyle: TextStyle(color: value == selected ? scheme.onPrimary : scheme.onSurface),
+              onSelected: (_) => onSelected(value),
             ),
         ],
       ),
@@ -133,7 +135,7 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: Gap.xs),
+        padding: const EdgeInsets.only(top: 6),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

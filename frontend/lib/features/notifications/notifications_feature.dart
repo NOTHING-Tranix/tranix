@@ -11,6 +11,7 @@ import '../../core/router/deep_link.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/models/models.dart';
 import '../profile/application/profile_providers.dart';
@@ -78,8 +79,7 @@ class NotificationsScreen extends ConsumerWidget {
               },
             ),
           ],
-          bottom: TabBar(
-            isScrollable: true,
+          bottom: HeaderTabBar(
             tabs: [
               for (final t in _tabs)
                 Tab(

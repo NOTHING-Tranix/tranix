@@ -2,19 +2,25 @@ import 'package:material_ui/material_ui.dart';
 
 /// Design tokens (docs/ui-guidelines.md). Widgets read these through the theme, never as literals.
 abstract final class TranixColors {
-  static const seed = Color(0xFF2563EB);
+  static const seed = navy;
   static const navy = Color(0xFF172B4D);
-  static const lightBlue = Color(0xFFEFF6FF);
+  /// Pale navy for highlighted surfaces.
+  static const lightBlue = Color(0xFFE9ECF3);
   static const page = Color(0xFFF8FAFC);
   static const surfaceAlt = Color(0xFFF1F5F9);
   static const border = Color(0xFFE2E8F0);
   static const textSecondary = Color(0xFF64748B);
   static const textMuted = Color(0xFF94A3B8);
   static const amber = Color(0xFFF2A900);
+
+  // Header and bottom bar: navy with white content and a white highlight.
+  static const bar = navy;
+  static const onBar = Colors.white;
+  static const onBarMuted = Color(0xFFB8C4DA);
   static const success = Color(0xFF15803D);
   static const warning = Color(0xFFB45309);
   static const error = Color(0xFFDC2626);
-  static const info = Color(0xFF0369A1);
+  static const info = navy;
   static const neutral = Color(0xFF475569);
 }
 
@@ -52,7 +58,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
     successBg: Color(0xFFDCFCE7),
     warningBg: Color(0xFFFEF3C7),
     errorBg: Color(0xFFFEE2E2),
-    infoBg: Color(0xFFE0F2FE),
+    infoBg: TranixColors.lightBlue,
     neutralBg: TranixColors.surfaceAlt,
   );
 
@@ -109,8 +115,15 @@ abstract final class AppTheme {
       primaryContainer: isDark ? const Color(0xFF1E3A8A) : TranixColors.lightBlue,
       onPrimaryContainer: isDark ? const Color(0xFFDBEAFE) : TranixColors.navy,
       secondary: TranixColors.amber,
-      secondaryContainer: status.warningBg,
-      onSecondaryContainer: status.warning,
+      secondaryContainer: isDark ? const Color(0xFF334155) : TranixColors.lightBlue,
+      onSecondaryContainer: text,
+      tertiary: isDark ? const Color(0xFF60A5FA) : TranixColors.navy,
+      tertiaryContainer: isDark ? const Color(0xFF334155) : TranixColors.lightBlue,
+      onTertiaryContainer: text,
+      surfaceContainerLowest: card,
+      surfaceContainerLow: card,
+      surfaceContainer: card,
+      surfaceContainerHigh: card,
       error: status.error,
       errorContainer: status.errorBg,
       onErrorContainer: status.error,
@@ -146,13 +159,14 @@ abstract final class AppTheme {
         labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: page,
-        foregroundColor: text,
+        backgroundColor: TranixColors.bar,
+        foregroundColor: TranixColors.onBar,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 3,
+        shadowColor: Colors.black45,
         centerTitle: false,
-        titleTextStyle: style(t.titleLarge, 22, FontWeight.w600),
+        titleTextStyle: style(t.titleLarge, 22, FontWeight.w600)?.copyWith(color: TranixColors.onBar),
       ),
       cardTheme: CardThemeData(
         color: card,
@@ -198,15 +212,18 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
-        backgroundColor: card,
+        backgroundColor: TranixColors.bar,
         surfaceTintColor: Colors.transparent,
         elevation: 3,
-        indicatorColor: scheme.primaryContainer,
+        indicatorColor: TranixColors.onBar,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? TranixColors.navy : TranixColors.onBarMuted),
+        ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => TextStyle(
             fontSize: 12,
             fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-            color: s.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
+            color: s.contains(WidgetState.selected) ? TranixColors.onBar : TranixColors.onBarMuted,
           ),
         ),
       ),
@@ -237,6 +254,27 @@ abstract final class AppTheme {
       ),
     );
   }
+}
+
+/// Page tabs under the header: a separate white strip, equal widths, labels shrink rather than get cut off.
+class HeaderTabBar extends StatelessWidget implements PreferredSizeWidget {
+  const HeaderTabBar({super.key, required this.tabs});
+
+  final List<Widget> tabs;
+
+  @override
+  Size get preferredSize => TabBar(tabs: tabs).preferredSize;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).colorScheme.surface,
+        child: TabBar(
+          labelPadding: const EdgeInsets.symmetric(horizontal: Gap.sm),
+          indicatorSize: TabBarIndicatorSize.tab,
+          indicatorWeight: 3,
+          tabs: [for (final t in tabs) FittedBox(fit: BoxFit.scaleDown, child: t)],
+        ),
+      );
 }
 
 extension StatusColorsX on BuildContext {

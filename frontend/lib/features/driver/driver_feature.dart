@@ -254,7 +254,6 @@ class _DutyTileState extends ConsumerState<_DutyTile> {
         value: onDuty,
         title: Text(onDuty ? l.onDuty : l.offDuty, style: Theme.of(context).textTheme.titleLarge),
         subtitle: Text(onDuty ? l.onDutyHint : l.goOnDutyHint),
-        activeThumbColor: TranixColors.amber,
         onChanged: _busy ? null : _toggle,
       ),
     );

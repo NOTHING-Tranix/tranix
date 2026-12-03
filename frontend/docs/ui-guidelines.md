@@ -11,9 +11,10 @@ Users include truck drivers and farmers with mid-range Android phones, patchy ne
 - Explain *why* something is blocked ("Top up ₹50 to post", "Complete verification to accept trips") with a button to fix it.
 
 ## Theme (Material 3)
-- Primary blue `#2563EB`, navy text `#172B4D`, page `#F8FAFC`, border `#E2E8F0` (tokens in `core/theme/app_theme.dart`); secondary amber `#F2A900` for highlights (on-duty, pending actions).
-- Status colours: success `#15803D`, warning `#B45309`, error `#DC2626`, info `#0369A1`, neutral grey, each with a soft background.
+- One blue only: navy `#172B4D` for actions, links, text and bars, page `#F8FAFC`, border `#E2E8F0` (tokens in `core/theme/app_theme.dart`); secondary amber `#F2A900` for highlights (on-duty, pending actions).
+- Status colours: success `#15803D`, warning `#B45309`, error `#DC2626`, info navy, neutral grey, each with a soft background.
 - Typography: system font (Roboto/Noto Sans Tamil/Devanagari for scripts). Body 16 sp minimum for drivers' screens; numbers (amount, OTP) 20–28 sp bold.
+- Header and bottom bar: navy `#172B4D`, white content, white highlight.
 - Light theme at launch; keep tokens ready for dark mode.
 
 ## Status chips

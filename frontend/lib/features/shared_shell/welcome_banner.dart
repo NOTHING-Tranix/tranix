@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/providers.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/session/session_controller.dart';
 import '../../shared/models/models.dart';
 
@@ -27,7 +26,7 @@ class _ModuleWelcomeBannerState extends ConsumerState<ModuleWelcomeBanner> {
     final prefs = ref.watch(sharedPreferencesProvider);
     if (prefs.getBool(_key(role)) ?? false) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    final (title, body, points) = welcomeTextFor(l, role, session.me.name);
+    final (title, body, _) = welcomeTextFor(l, role, session.me.name);
     if (title.isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -54,17 +53,6 @@ class _ModuleWelcomeBannerState extends ConsumerState<ModuleWelcomeBanner> {
               ),
             ]),
             Padding(padding: const EdgeInsets.only(right: 12), child: Text(body, style: text.bodySmall)),
-            const SizedBox(height: 8),
-            Text(l.whatCanYouDo, style: text.titleSmall),
-            for (final p in points)
-              Padding(
-                padding: const EdgeInsets.only(top: 2, right: 12),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.check_circle_outline, size: 16, color: context.statusColors.success),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(p, style: text.bodySmall)),
-                ]),
-              ),
           ],
         ),
       ),

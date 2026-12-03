@@ -123,7 +123,7 @@ class WishlistScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(l.navWishlist),
           actions: actions,
-          bottom: TabBar(isScrollable: true, tabs: [Tab(text: l.myList), Tab(text: l.fromMyTrips), Tab(text: l.findOrganization)]),
+          bottom: HeaderTabBar(tabs: [Tab(text: l.myList), Tab(text: l.fromMyTrips), Tab(text: l.findOrganization)]),
         ),
         body: const TabBarView(children: [_MyList(), _FromTrips(), _OrgSearch()]),
       ),
@@ -193,7 +193,7 @@ class _MyListState extends ConsumerState<_MyList> {
               icon: Icons.person_add_alt_1_outlined,
               onPressed: list.length >= max ? null : () => showAddKnownDriver(context),
             ),
-            const SizedBox(height: Gap.sm),
+            const SizedBox(height: Gap.md),
             if (list.isEmpty)
               EmptyState(icon: Icons.favorite_border, message: l.wishlistEmptyHint)
             else ...[

@@ -77,20 +77,20 @@ class ProfileScreen extends ConsumerWidget {
               ),
               SectionTitle(l.grpPersonal),
               _group([
-                _tile(Icons.person_outline, l.menuPersonal, l.menuPersonalDesc, () => context.push(Routes.profileEdit)),
-                _tile(Icons.phone_android, l.menuMobile, l.menuMobileDesc, () => context.push(Routes.profileMobile)),
+                _tile(Icons.person_outline, l.menuPersonal, null, () => context.push(Routes.profileEdit)),
+                _tile(Icons.phone_android, l.menuMobile, null, () => context.push(Routes.profileMobile)),
               ]),
               SectionTitle(m.role == Role.driver ? l.grpVehicle : l.grpDocuments),
               _group([
                 if (m.role == Role.driver)
-                  _tile(Icons.local_shipping_outlined, l.menuVehicle, l.menuVehicleDesc, () => context.push(Routes.driverTruckForm)),
-                _tile(Icons.description_outlined, l.menuDocs, l.menuDocsDesc, () => context.push(Routes.verification)),
+                  _tile(Icons.local_shipping_outlined, l.menuVehicle, null, () => context.push(Routes.driverTruckForm)),
+                _tile(Icons.description_outlined, l.menuDocs, null, () => context.push(Routes.verification)),
                 if (m.role == Role.driver)
-                  _tile(Icons.folder_shared_outlined, l.menuSaved, l.menuSavedDesc, () => context.push(Routes.driverLocker)),
+                  _tile(Icons.folder_shared_outlined, l.menuSaved, null, () => context.push(Routes.driverLocker)),
               ]),
               SectionTitle(l.grpAccount),
               _group([
-                _tile(Icons.badge_outlined, l.menuAccount, l.menuAccountDesc, () => context.push(Routes.profileRole)),
+                _tile(Icons.badge_outlined, l.menuAccount, null, () => context.push(Routes.profileRole)),
                 // Verification (documents, review and submit) has its own page.
                 KeyedSubtree(
                   key: const Key('verification-card'),
@@ -107,11 +107,11 @@ class ProfileScreen extends ConsumerWidget {
               ]),
               SectionTitle(l.grpPrefs),
               _group([
-                _tile(Icons.translate, l.menuLanguage, l.menuLanguageDesc, () => _pickLanguage(context, ref)),
+                _tile(Icons.translate, l.menuLanguage, null, () => _pickLanguage(context, ref)),
                 // Receivers have no wallet (D-25).
                 if (m.role != Role.receiver)
-                  _tile(Icons.account_balance_wallet_outlined, l.menuWallet, l.menuWalletDesc, () => context.push(Routes.wallet)),
-                _tile(Icons.notifications_none, l.menuNotifications, l.menuNotificationsDesc, () => context.push(Routes.notifications)),
+                  _tile(Icons.account_balance_wallet_outlined, l.menuWallet, null, () => context.push(Routes.wallet)),
+                _tile(Icons.notifications_none, l.menuNotifications, null, () => context.push(Routes.notifications)),
               ]),
               const SizedBox(height: Gap.xl),
               OutlinedButton.icon(
@@ -133,10 +133,10 @@ class ProfileScreen extends ConsumerWidget {
 
   static Widget _group(List<Widget> tiles) => Card(clipBehavior: Clip.antiAlias, child: Column(children: tiles));
 
-  static Widget _tile(IconData icon, String title, String description, VoidCallback onTap) => ListTile(
+  static Widget _tile(IconData icon, String title, String? description, VoidCallback onTap) => ListTile(
         leading: Icon(icon),
         title: Text(title),
-        subtitle: Text(description),
+        subtitle: description == null ? null : Text(description),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       );

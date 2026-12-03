@@ -173,6 +173,8 @@ void main() {
     await tester.tap(find.text('Current trip').last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.byKey(const Key('request-amount')), 200);
+    await tester.ensureVisible(find.byKey(const Key('request-amount')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('request-amount')));
     await tester.pumpAndSettle();
     FilledButton send() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Send'));

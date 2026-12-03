@@ -155,8 +155,6 @@ class _ReceiverLoadsScreenState extends ConsumerState<ReceiverLoadsScreen> {
               if (list.isEmpty)
                 EmptyState(icon: Icons.inventory_2_outlined, message: ongoing ? l.noIncomingLoads : l.noLoads)
               else ...[
-                if (ongoing) Text(l.incomingLoadsHint, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: Gap.md),
                 Row(children: [
                   Expanded(child: SearchField(hint: l.searchLoads, onChanged: (v) => setState(() => _query = v))),
                   PopupMenuButton<_LoadSort>(
