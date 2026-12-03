@@ -93,7 +93,7 @@ public class WishlistService implements PostingHooks.AudienceValidator, Matching
             if (truckId == null) {
                 throw ApiException.invalidField("truckId", "Choose a truck");
             }
-            // D-39: a truck from my trips, or a known driver's truck found by number / mobile (verified only).
+            // D-42: a truck from my trips, or a known driver's truck found by number / mobile (verified only).
             if (trips.stream().noneMatch(t -> truckId.equals(t.truckId()))
                     && fleet.truck(truckId).filter(this::verifiedTruck).isEmpty()) {
                 throw new ApiException(ErrorCode.FORBIDDEN, "Only trucks of verified drivers can be added");
@@ -164,7 +164,7 @@ public class WishlistService implements PostingHooks.AudienceValidator, Matching
     }
 
     /**
-     * D-39: find a driver the shipper already knows, by exact truck number or the driver's 10-digit mobile.
+     * D-42: find a driver the shipper already knows, by exact truck number or the driver's 10-digit mobile.
      * Only verified, active drivers/Organizations are returned; the mobile number is never sent back.
      */
     @Transactional(readOnly = true)

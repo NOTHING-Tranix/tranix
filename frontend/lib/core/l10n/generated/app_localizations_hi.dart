@@ -1683,7 +1683,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notAllowedOnTrip => 'यात्रा के दौरान यह संभव नहीं है';
 
   @override
-  String get errorAccountNotFound => 'इस नंबर से कोई ट्रानिक्स खाता नहीं है।';
+  String get errorAccountNotFound =>
+      'यह नंबर पंजीकृत नहीं है। पहले साइन अप करें।';
 
   @override
   String get registerFirstHint =>

@@ -92,7 +92,7 @@ class RateLimitFilter extends OncePerRequestFilter {
             response.setStatus(429);
             response.setHeader("Retry-After", "60");
             response.setContentType("application/problem+json");
-            response.getWriter().write("{\"type\":\"about:blank\",\"title\":\"Too many requests\",\"status\":429,\"code\":\"RATE_LIMITED\","
+            response.getWriter().write("{\"type\":\"" + com.nothing.tranix.shared.error.Problems.typeOf("RATE_LIMITED") + "\",\"title\":\"Too many requests\",\"status\":429,\"code\":\"RATE_LIMITED\","
                     + "\"detail\":\"Too many requests. Try again in a minute.\",\"fields\":[]}");
             return;
         }

@@ -3229,7 +3229,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorAccountNotFound.
   ///
   /// In en, this message translates to:
-  /// **'No Tranix account uses this number.'**
+  /// **'This number is not registered. Sign up first.'**
   String get errorAccountNotFound;
 
   /// No description provided for @registerFirstHint.

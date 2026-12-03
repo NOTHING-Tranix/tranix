@@ -148,7 +148,7 @@ class MockInterceptor extends Interceptor {
             'type': 'about:blank',
             'title': 'No account',
             'status': 404,
-            'code': 'ACCOUNT_NOT_FOUND',
+            'code': 'MOBILE_NOT_REGISTERED',
             'fields': <dynamic>[],
           }),
         ),

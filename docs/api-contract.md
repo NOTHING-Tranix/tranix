@@ -16,9 +16,11 @@
 - Errors: RFC 7807 Problem JSON with a stable `code`:
 
 ```json
-{ "type": "about:blank", "title": "Insufficient wallet balance", "status": 409,
+{ "type": "https://tranix.in/errors/insufficient-balance", "title": "Insufficient wallet balance", "status": 409,
   "code": "INSUFFICIENT_BALANCE", "detail": "Posting needs ₹50", "fields": [] }
 ```
+
+`type` is a stable link per code (D-39): `https://tranix.in/errors/` + the code in lower case with `-` (e.g. `OTP_INVALID` → `…/errors/otp-invalid`); errors without a code use `…/errors/internal-error`. Apps keep reading `code`.
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
@@ -28,8 +30,8 @@
 | `NOT_VERIFIED` | 403 | Account not `VERIFIED` for this action |
 | `NOT_FOUND` | 404 | |
 | `OTP_INVALID` / `OTP_EXPIRED` / `OTP_LOCKED` | 400/400/429 | |
-| `MOBILE_IN_USE` | 409 | Sign-up with an existing number (also on `POST /auth/otp/send` purpose SIGN_UP, before any OTP is sent — D-38) |
-| `ACCOUNT_NOT_FOUND` | 404 | `POST /auth/otp/send` purpose SIGN_IN for a number with no account — register first (D-38) |
+| `MOBILE_IN_USE` | 409 | Sign-up with an existing number (also on `POST /auth/otp/send` purpose SIGN_UP, before any OTP is sent — D-41) |
+| `MOBILE_NOT_REGISTERED` | 404 | Sign-in OTP asked for a number with no account (D-38) |
 | `INSUFFICIENT_BALANCE` | 409 | Wallet below the required charge |
 | `LOAD_TAKEN` | 409 | Another driver accepted first |
 | `INVALID_STATE` | 409 | Action not allowed in current status |
@@ -77,10 +79,10 @@ Language: en | ta | hi
 
 | Method & path | Body → Response | Notes |
 | --- | --- | --- |
-| `POST /auth/otp/send` | `{mobile, purpose: SIGN_UP\|SIGN_IN}` → `204` | Account checked **before** the OTP is sent (D-38): SIGN_IN with no account → `404 ACCOUNT_NOT_FOUND`; SIGN_UP with an existing account → `409 MOBILE_IN_USE`; no SMS in either case. 30 s resend cooldown |
+| `POST /auth/otp/send` | `{mobile, purpose: SIGN_UP\|SIGN_IN}` → `204` | Account checked **before** the OTP is sent: SIGN_IN with no account → `404 MOBILE_NOT_REGISTERED` "This number is not registered. Sign up first." (D-38); SIGN_UP with an existing account → `409 MOBILE_IN_USE` (D-41); no SMS in either case. 30 s resend cooldown |
 | `POST /auth/sign-up` | `{mobile, otp, name, role, consent: true, language, deviceId?}` → `AuthTokens` | Role ≠ ADMIN. `MOBILE_IN_USE`. Resend cooldown → `429 RATE_LIMITED` |
-| `POST /auth/sign-in` | `{mobile, otp, deviceId}` → `AuthTokens` | |
-| `POST /auth/refresh` | `{refreshToken}` → `AuthTokens` | Rotates refresh token |
+| `POST /auth/sign-in` | `{mobile, otp, deviceId}` → `AuthTokens` | Unknown number → `404 MOBILE_NOT_REGISTERED` |
+| `POST /auth/refresh` | `{refreshToken}` → `AuthTokens` | Rotates refresh token. The same refresh token sent again within 60 s of its rotation (two requests refreshing at once) also gets new tokens (D-40); reused later → the whole session is ended (`401 UNAUTHENTICATED` "This refresh token was already used. Sign in again.") |
 | `POST /auth/sign-out` | `{refreshToken}` → `204` | |
 
 `AuthTokens = { accessToken, refreshToken, expiresIn, user: Me }`
@@ -162,7 +164,7 @@ LoadDetail = LoadSummary + { pickup, drop, senderName, senderMobile, receiverNam
 | --- | --- |
 | `GET /wishlist` | `[WishlistEntry{id, targetType, truckNumber?, vehicleType?, capacityTonnes?, driverName?, orgId?, orgName?, trustScore, tripsTogether, note?, available (any eligible now)}]` |
 | `POST /wishlist` | `{targetType, truckId? \| orgId?, note?}` → `WishlistEntry`. Truck must come from my past trips or belong to a verified driver/Organization (D-39; `FORBIDDEN` otherwise); `WISHLIST_FULL` |
-| `GET /wishlist/truck-search?q=` | D-39: a known driver by **exact** truck number or the driver's 10-digit mobile → `[{targetType: TRUCK, truckId, truckNumber, vehicleType, capacityTonnes, driverName?, orgId?, orgName?, trustScore, tripsTogether, inList}]` (0 or 1 item; verified, non-suspended owners only; never returns a mobile) |
+| `GET /wishlist/truck-search?q=` | D-42: a known driver by **exact** truck number or the driver's 10-digit mobile → `[{targetType: TRUCK, truckId, truckNumber, vehicleType, capacityTonnes, driverName?, orgId?, orgName?, trustScore, tripsTogether, inList}]` (0 or 1 item; verified, non-suspended owners only; never returns a mobile) |
 | `PUT /wishlist/{id}` | `{note}` |
 | `DELETE /wishlist/{id}` | Remove |
 | `GET /wishlist/org-search?q=` | Verified Organizations by name or code (≥ 2 chars): `[{orgId, orgName, orgCode ("ORG-1A2B3C"), district, trustScore, trucksCount}]` |

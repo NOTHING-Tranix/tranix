@@ -39,7 +39,7 @@ Precedence: `decisions.md` > `product-spec.md` > `api-contract.md` > `domain-mod
 10. Timers run on the server (suggestion batches every 10 min, revision expiry, OTP expiry, document expiry, route status), never on the phone.
 11. All tunable values live in the `settings` table (charges, weights, radius, limits, points), never hard-coded.
 12. Every admin action is written to the audit log with a reason where required.
-13. **Wish list:** wish-list entries never bypass eligibility; `WISHLIST_FIRST` window and `WISHLIST_ONLY` notify time are server jobs; truck entries from the shipper's own past trips or a verified driver's truck found by exact number/mobile (D-39).
+13. **Wish list:** wish-list entries never bypass eligibility; `WISHLIST_FIRST` window and `WISHLIST_ONLY` notify time are server jobs; truck entries from the shipper's own past trips or a verified driver's truck found by exact number/mobile (D-42).
 14. No secrets in git. No personal data (mobile, OTP, names) in logs — mask them.
 
 ## 4. Stack

@@ -1680,7 +1680,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notAllowedOnTrip => 'Not possible during a trip';
 
   @override
-  String get errorAccountNotFound => 'No Tranix account uses this number.';
+  String get errorAccountNotFound =>
+      'This number is not registered. Sign up first.';
 
   @override
   String get registerFirstHint =>

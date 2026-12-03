@@ -116,7 +116,7 @@ class WishlistIT {
                 .andExpect(jsonPath("$[0].truckId").value(truck.toString())).andExpect(jsonPath("$[0].tripsTogether").value(1));
 
         TestApi.Session stranger = trips.driverAt(area()[0], 70);
-        // D-39: an unverified driver can't be found or added ...
+        // D-42: an unverified driver can't be found or added ...
         jdbc.update("update identity_user set verification_status = 'NOT_SUBMITTED' where id = ?", stranger.userId());
         api.send("/api/v1/wishlist", Map.of("targetType", "TRUCK", "truckId", truckOf(stranger)), s).andExpect(status().isForbidden());
         api.get("/api/v1/wishlist/truck-search?q=" + stranger.mobile(), s).andExpect(jsonPath("$", hasSize(0)));

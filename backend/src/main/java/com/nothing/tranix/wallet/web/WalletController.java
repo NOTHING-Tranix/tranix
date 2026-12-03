@@ -87,7 +87,7 @@ class WalletController {
         // B-1616: a refused webhook is a normal problem body with a code (result kept for the gateway logs)
         return r == TopupService.WebhookResult.BAD_SIGNATURE
                 ? ResponseEntity.badRequest().contentType(MediaType.APPLICATION_PROBLEM_JSON).body(Map.of(
-                        "type", "about:blank", "title", "Validation failed", "status", 400, "code", "VALIDATION_FAILED",
+                        "type", com.nothing.tranix.shared.error.Problems.typeOf("VALIDATION_FAILED"), "title", "Validation failed", "status", 400, "code", "VALIDATION_FAILED",
                         "detail", "Bad or missing signature", "fields", List.of(), "result", r.name()))
                 : ResponseEntity.ok(Map.of("result", r.name()));
     }

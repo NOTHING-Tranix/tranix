@@ -76,7 +76,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('mobile')), '9000000000');
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();
-    expect(find.text('No Tranix account uses this number.'), findsOneWidget);
+    expect(find.text('This number is not registered. Sign up first.'), findsOneWidget);
     expect(find.byKey(const Key('otp')), findsNothing);
     await tester.tap(find.byKey(const Key('account-hint-action')));
     await tester.pumpAndSettle();

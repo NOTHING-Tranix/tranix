@@ -172,6 +172,10 @@ class RefreshToken {
     @Column(name = "revoked_at")
     private Instant revokedAt;
 
+    /** D-40: set when this token was replaced by a refresh (rotation), not revoked by sign-out or reuse. */
+    @Column(name = "rotated_at")
+    private Instant rotatedAt;
+
     @Column(name = "created_at")
     private Instant createdAt;
 
@@ -195,6 +199,15 @@ class RefreshToken {
     Instant getExpiresAt() { return expiresAt; }
     boolean isRevoked() { return revokedAt != null; }
     void revoke(Instant now) { if (revokedAt == null) revokedAt = now; }
+
+    void rotate(Instant now) {
+        if (revokedAt == null) {
+            revokedAt = now;
+            rotatedAt = now;
+        }
+    }
+
+    Instant getRotatedAt() { return rotatedAt; }
 }
 
 @Entity

@@ -75,18 +75,18 @@ public class IdentityService {
 
     // ---------------------------------------------------------------- auth
 
-    /** D-38: the account is checked before any OTP is sent (unknown number → ACCOUNT_NOT_FOUND, registered → MOBILE_IN_USE). */
+    /** D-38: the account is checked before any OTP is sent (unknown number → MOBILE_NOT_REGISTERED, registered → MOBILE_IN_USE). */
     @Transactional
     public void sendOtp(String mobile, OtpPurpose purpose) {
         switch (purpose) {
-            case SIGN_UP -> {
+            case SIGN_UP -> { // D-41: say so before any SMS is sent
                 if (users.existsByMobile(mobile)) {
                     throw new ApiException(ErrorCode.MOBILE_IN_USE);
                 }
                 otp.send(mobile, purpose, null, Language.en);
             }
-            case SIGN_IN -> {
-                User u = users.findByMobile(mobile).orElseThrow(() -> new ApiException(ErrorCode.ACCOUNT_NOT_FOUND));
+            case SIGN_IN -> { // D-38: say so instead of a silent 204
+                User u = users.findByMobile(mobile).orElseThrow(IdentityService::notRegistered);
                 otp.send(mobile, purpose, u.getId(), u.getLanguage());
             }
             default -> throw ApiException.invalidField("purpose", "Use SIGN_UP or SIGN_IN");
@@ -110,10 +110,14 @@ public class IdentityService {
         return authResult(user, tokens.issue(user, deviceId));
     }
 
+    static ApiException notRegistered() {
+        return new ApiException(ErrorCode.MOBILE_NOT_REGISTERED, "This number is not registered. Sign up first.");
+    }
+
     @Transactional(noRollbackFor = ApiException.class)
     public AuthResult signIn(String mobile, String code, String deviceId) {
+        User user = users.findByMobile(mobile).orElseThrow(IdentityService::notRegistered); // D-38
         otp.verify(mobile, OtpPurpose.SIGN_IN, code);
-        User user = users.findByMobile(mobile).orElseThrow(() -> new ApiException(ErrorCode.OTP_INVALID));
         if (user.getRole() == Role.ADMIN && !adminMobiles.isEmpty() && !adminMobiles.contains(mobile)) {
             throw new ApiException(ErrorCode.FORBIDDEN, "This number is not allowed to sign in as admin");
         }

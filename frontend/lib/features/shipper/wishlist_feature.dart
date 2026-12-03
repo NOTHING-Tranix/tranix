@@ -85,7 +85,7 @@ class WishlistApi {
           OrgHit.fromJson(e as Map<String, dynamic>),
       ];
 
-  /// D-39: a known driver by exact truck number or 10-digit mobile (0 or 1 result).
+  /// D-42: a known driver by exact truck number or 10-digit mobile (0 or 1 result).
   Future<List<WishlistCandidate>> truckSearch(String q) async => [
         for (final e in (await guardApi(() => _dio.get<List<dynamic>>('/wishlist/truck-search', queryParameters: {'q': q}))).data!)
           WishlistCandidate.fromJson(e as Map<String, dynamic>),
@@ -442,7 +442,7 @@ Future<void> addTripTruckToWishlist(BuildContext context, WidgetRef ref, String 
   }, done: l.addedToWishlist);
 }
 
-/// D-39 "Add truck / driver": drivers I worked with before, or a driver I know by truck number / mobile.
+/// D-42 "Add truck / driver": drivers I worked with before, or a driver I know by truck number / mobile.
 Future<void> showAddKnownDriver(BuildContext context) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

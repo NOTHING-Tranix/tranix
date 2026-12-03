@@ -77,7 +77,7 @@ List of entries: truck number + vehicle type + capacity + driver name (truck), o
 ### LP-06 Payment (inside load detail)
 If freight paid by me: **Mark as paid** (amount, mode, reference) → `POST /loads/{id}/payment/mark-paid`. Shows driver confirmation or dispute.
 
-## 3. Farmer Network (`/fn`) — bottom nav: Home · Farmers · Tracking · Load History · Wish list (Profile from the avatar, D-40)
+## 3. Farmer Network (`/fn`) — bottom nav: Home · Farmers · Tracking · Load History · Wish list (Profile from the avatar, D-43)
 Same as Load Provider (including Wish list LP-07, reached from Home and Profile) plus:
 
 ### FN-01 Registration · `/fn/registration`

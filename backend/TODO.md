@@ -216,7 +216,10 @@ The app team needs endpoints in this order: **Phase 1 → 2 → 3 → 4** unbloc
 - [x] **B-1621** Admin queue also lists VERIFIED users with a re-uploaded (PENDING) document; the account stays VERIFIED. (2026-11-30)
 - [x] **B-1622** Driving-licence document number checked with the driver-profile format (e.g. TN01 20150001234) → 400 "Invalid licence number". (2026-11-30)
 - [x] **B-1623** Driver history groups trips by the month they were delivered/cancelled, not the planned pickup date. (2026-11-30)
+- [x] **B-1624** Problem `type` is a link per error code (`https://tranix.in/errors/<code>`) instead of `about:blank` (D-39). (2026-12-02)
+- [x] **B-1625** Sign-in OTP / sign-in for a number with no account → `404 MOBILE_NOT_REGISTERED` (D-38). (2026-12-02)
+- [x] **B-1626** Refresh token sent twice at the same moment no longer ends the session: 60 s reuse grace after rotation (V18 `rotated_at`, D-40); later reuse still ends the session. (2026-12-02)
 
 ## Phase 17 — User feedback round (2026-12-01)
-- [x] **B-1701** `POST /auth/otp/send` checks the account first: SIGN_IN unknown → 404 ACCOUNT_NOT_FOUND, SIGN_UP registered → 409 MOBILE_IN_USE, no SMS (D-38). (2026-12-01)
-- [x] **B-1702** `GET /wishlist/truck-search?q=` (exact truck number or driver mobile, verified owners only, no mobile returned); `POST /wishlist` accepts verified trucks (D-39). (2026-12-01)
+- [x] **B-1701** `POST /auth/otp/send` checks the account first: SIGN_IN unknown → 404 MOBILE_NOT_REGISTERED, SIGN_UP registered → 409 MOBILE_IN_USE, no SMS (D-38, D-41). (2026-12-01)
+- [x] **B-1702** `GET /wishlist/truck-search?q=` (exact truck number or driver mobile, verified owners only, no mobile returned); `POST /wishlist` accepts verified trucks (D-42). (2026-12-01)

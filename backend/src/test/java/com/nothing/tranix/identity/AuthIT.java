@@ -54,7 +54,12 @@ class AuthIT {
         String refresh2 = JsonPath.read(refreshed, "$.refreshToken");
         assertThat(refresh2).isNotEqualTo(refresh1);
 
-        // reuse of a rotated token revokes the family
+        // within 60 s the same token still works (D-40: two requests refreshing at once) …
+        String again = api.body(api.send("/api/v1/auth/refresh", Map.of("refreshToken", refresh1), null).andExpect(status().isOk()));
+        assertThat((String) JsonPath.read(again, "$.refreshToken")).isNotIn(refresh1, refresh2);
+        // … but reuse of a rotated token later revokes the family (theft protection)
+        jdbc.update("update identity_refresh_token set rotated_at = rotated_at - interval '2 minutes' where rotated_at is not null and user_id = ?",
+                s.userId());
         api.send("/api/v1/auth/refresh", Map.of("refreshToken", refresh1), null)
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
         api.send("/api/v1/auth/refresh", Map.of("refreshToken", refresh2), null).andExpect(status().isUnauthorized());
@@ -79,20 +84,49 @@ class AuthIT {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields[0].field").value("mobile"));
     }
 
+    /** D-38: a sign-in OTP for a number without an account says so (no SMS is sent). */
     @Test
-    void otpSendChecksTheAccountFirst() throws Exception {
+    void signInOtpForUnknownNumberSaysNotRegistered() throws Exception {
         String m = TestApi.newMobile();
         int before = sms.sent().size();
         api.send("/api/v1/auth/otp/send", Map.of("mobile", m, "purpose", "SIGN_IN"), null)
-                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("MOBILE_NOT_REGISTERED"))
+                .andExpect(jsonPath("$.type").value("https://tranix.in/errors/mobile-not-registered"))
+                .andExpect(jsonPath("$.detail").value("This number is not registered. Sign up first."));
         assertThat(sms.sent()).hasSize(before);
+        // D-41: a registered number is refused for sign-up, also without an SMS
         TestApi.Session existing = api.signUp("RECEIVER");
         int afterSignUp = sms.sent().size();
         api.send("/api/v1/auth/otp/send", Map.of("mobile", existing.mobile(), "purpose", "SIGN_UP"), null)
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("MOBILE_IN_USE"));
         assertThat(sms.sent()).hasSize(afterSignUp);
         api.send("/api/v1/auth/sign-in", Map.of("mobile", m, "otp", "123456"), null)
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("OTP_INVALID"));
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("MOBILE_NOT_REGISTERED"));
+    }
+
+    /** D-40: two refreshes at the same moment with the same token both succeed; the session stays alive. */
+    @Test
+    void parallelRefreshWithTheSameTokenKeepsTheSession() throws Exception {
+        TestApi.Session s = api.signUp("RECEIVER");
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        List<java.util.concurrent.Future<String>> calls = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            calls.add(pool.submit(() -> {
+                go.await();
+                var r = api.send("/api/v1/auth/refresh", Map.of("refreshToken", s.refreshToken()), null).andReturn().getResponse();
+                return r.getStatus() + " " + r.getContentAsString();
+            }));
+        }
+        go.countDown();
+        for (java.util.concurrent.Future<String> c : calls) {
+            String r = c.get();
+            assertThat(r).startsWith("200");
+            String newRefresh = JsonPath.read(r.substring(4), "$.refreshToken");
+            api.send("/api/v1/auth/refresh", Map.of("refreshToken", newRefresh), null).andExpect(status().isOk());
+        }
+        pool.shutdown();
     }
 
     @Test

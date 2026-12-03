@@ -522,7 +522,7 @@
   "changeNumber": "எண்ணை மாற்று",
   "notAllowedOnTrip": "பயணத்தின் போது இது முடியாது",
 
-  "errorAccountNotFound": "இந்த எண்ணில் டிரானிக்ஸ் கணக்கு இல்லை.",
+  "errorAccountNotFound": "இந்த எண் பதிவு செய்யப்படவில்லை. முதலில் பதிவு செய்யுங்கள்.",
   "registerFirstHint": "OTP பெற்று டிரானிக்ஸைப் பயன்படுத்த முதலில் பதிவு செய்யவும்.",
   "registerNow": "இப்போது பதிவு செய்யவும்",
   "alreadyRegisteredHint": "இந்த எண்ணுடன் உள்நுழையவும்.",

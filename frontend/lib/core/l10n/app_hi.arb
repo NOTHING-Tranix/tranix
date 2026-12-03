@@ -522,7 +522,7 @@
   "changeNumber": "नंबर बदलें",
   "notAllowedOnTrip": "यात्रा के दौरान यह संभव नहीं है",
 
-  "errorAccountNotFound": "इस नंबर से कोई ट्रानिक्स खाता नहीं है।",
+  "errorAccountNotFound": "यह नंबर पंजीकृत नहीं है। पहले साइन अप करें।",
   "registerFirstHint": "OTP पाने और ट्रानिक्स इस्तेमाल करने के लिए पहले रजिस्टर करें।",
   "registerNow": "अभी रजिस्टर करें",
   "alreadyRegisteredHint": "इस नंबर से साइन इन करें।",
