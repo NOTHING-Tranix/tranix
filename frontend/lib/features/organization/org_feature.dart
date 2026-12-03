@@ -409,11 +409,11 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
         child: Form(
           key: _form,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: Column(spacing: Gap.lg, mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(l.addOrgTruck, style: Theme.of(context).textTheme.titleLarge),
             TextFormField(
               key: const Key('ot-number'),
@@ -442,7 +442,6 @@ class _TruckFormState extends ConsumerState<_TruckForm> {
             ),
             if (_error != null && _error!.fields.isEmpty)
               Text(errorMessage(l, _error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            const SizedBox(height: 12),
             PrimaryButton(label: l.save, loading: _busy, onPressed: _save),
           ]),
         ),
@@ -716,9 +715,10 @@ class _OrgDriversScreenState extends ConsumerState<OrgDriversScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.inviteDriver),
+        scrollable: true,
         content: Form(
           key: form,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(spacing: Gap.lg, mainAxisSize: MainAxisSize.min, children: [
             TextFormField(
               key: const Key('inv-name'),
               inputFormatters: Inputs.text(FieldLimits.name),

@@ -992,6 +992,7 @@ class LoadDetailScreen extends ConsumerWidget {
                       ChoiceChip(label: Text(cancelReasonLabel(l, r)), selected: reason == r, onSelected: (_) => setState(() => reason = r)),
                   ],
                 ),
+                if (reason == 'OTHER') const SizedBox(height: Gap.lg),
                 if (reason == 'OTHER')
                   TextField(
                     controller: note,

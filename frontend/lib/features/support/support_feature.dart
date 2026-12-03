@@ -217,7 +217,8 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
             ],
             onChanged: (v) => setState(() => _type = v ?? _type),
           ),
-          if (_type == 'OTHERS')
+          const SizedBox(height: Gap.lg),
+          if (_type == 'OTHERS') ...[
             TextFormField(
               key: const Key('t-other'),
               controller: _other,
@@ -225,6 +226,8 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
               decoration: InputDecoration(labelText: l.otherTopic),
               validator: (v) => v == null || v.trim().isEmpty ? l.fieldRequired : null,
             ),
+            const SizedBox(height: Gap.lg),
+          ],
           DropdownButtonFormField<String?>(
             key: ValueKey('t-trip-${trips.length}'),
             initialValue: _validLoadId(trips),
@@ -236,6 +239,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
             onChanged: (v) => setState(() => _loadId = v),
             validator: (v) => _tripRequired && v == null ? l.fieldRequired : null,
           ),
+          const SizedBox(height: Gap.lg),
           TextFormField(
             key: const Key('t-description'),
             controller: _description,

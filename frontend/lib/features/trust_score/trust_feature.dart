@@ -250,6 +250,7 @@ class _RatingDialogState extends ConsumerState<_RatingDialog> {
                   ),
               ],
             ),
+            const SizedBox(height: Gap.lg),
             TextField(
               controller: _comment,
               inputFormatters: Inputs.text(FieldLimits.note),

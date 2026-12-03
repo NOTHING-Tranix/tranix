@@ -286,7 +286,8 @@ class _CurrentTripScreenState extends ConsumerState<CurrentTripScreen> {
       builder: (d) => StatefulBuilder(
         builder: (d, setState) => AlertDialog(
           title: Text(l.requestAmount),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
+          scrollable: true,
+          content: Column(spacing: Gap.lg, mainAxisSize: MainAxisSize.min, children: [
             TextField(
               key: const Key('rev-amount'),
               controller: amount,

@@ -10,6 +10,7 @@ import '../../core/errors/error_messages.dart';
 import '../../core/l10n/generated/app_localizations.dart';
 import '../../core/network/interceptors.dart';
 import '../../core/providers.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/router/routes.dart';
 import '../../core/utils/field_limits.dart';
 import '../../core/utils/validators.dart';
@@ -315,7 +316,7 @@ class _FarmerFormState extends ConsumerState<_FarmerForm> {
         child: Form(
           key: _form,
           child: SingleChildScrollView(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            child: Column(spacing: Gap.lg, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(widget.farmer == null ? l.addFarmer : l.editFarmer, style: Theme.of(context).textTheme.titleLarge),
               TextFormField(
                 key: const Key('f-name'),
@@ -376,7 +377,6 @@ class _FarmerFormState extends ConsumerState<_FarmerForm> {
                 ),
               if (_error != null && _error!.fields.isEmpty)
                 Text(errorMessage(l, _error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              const SizedBox(height: 12),
               PrimaryButton(label: l.save, loading: _busy, onPressed: _consent ? _save : null),
             ]),
           ),

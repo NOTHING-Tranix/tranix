@@ -149,9 +149,10 @@ class PaymentCard extends ConsumerWidget {
       showDragHandle: true,
       builder: (c) => StatefulBuilder(
         builder: (c, setState) => SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.of(c).viewInsets.bottom),
             child: Column(
+              spacing: Gap.lg,
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -171,7 +172,6 @@ class PaymentCard extends ConsumerWidget {
                         : '${l.agreedTotal}: ${Fmt.money(load.agreedAmountInr)}',
                   ),
                 ),
-                const SizedBox(height: 8),
                 Text(l.paymentMode),
                 Wrap(
                   spacing: 8,
@@ -185,7 +185,6 @@ class PaymentCard extends ConsumerWidget {
                   inputFormatters: Inputs.text(FieldLimits.reference),
                   decoration: InputDecoration(labelText: l.referenceOptional),
                 ),
-                const SizedBox(height: 16),
                 PrimaryButton(
                   label: l.markPaid,
                   onPressed: () {

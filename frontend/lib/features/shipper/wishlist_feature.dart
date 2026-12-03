@@ -461,9 +461,9 @@ class _AddKnownDriverSheet extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return DefaultTabController(
       length: 2,
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(Gap.lg, 0, Gap.lg, Gap.md),
           child: Text(l.addTruckDriver, style: Theme.of(context).textTheme.titleLarge),
         ),
         TabBar(tabs: [Tab(text: l.workedWithBefore), Tab(text: l.findKnownDriver)]),
@@ -499,9 +499,10 @@ class _TruckSearchState extends ConsumerState<_TruckSearch> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(padding: const EdgeInsets.all(Gap.lg), children: [
       Text(l.findKnownDriverHint, style: Theme.of(context).textTheme.bodySmall),
-      const SizedBox(height: 8),
+      // The label always floats above the border, so it needs more room than a plain gap.
+      const SizedBox(height: Gap.xl),
       TextField(
         key: const Key('truck-search'),
         controller: _q,
@@ -514,7 +515,7 @@ class _TruckSearchState extends ConsumerState<_TruckSearch> {
           suffixIcon: IconButton(tooltip: l.truckOrMobile, icon: const Icon(Icons.search), onPressed: _search),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: Gap.lg),
       if (_results != null)
         FutureBuilder<List<WishlistCandidate>>(
           future: _results,
