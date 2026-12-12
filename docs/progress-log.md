@@ -13,6 +13,13 @@ Newest first. Claude adds an entry at the end of every session and at every mile
 
 ---
 
+## 2026-12-12 — AWS: domain fivefolds.studio with HTTPS
+- Done: Elastic IP 16.4.107.188 attached to backend-server; name.com DNS (`A @`, `CNAME www`); Nginx in front of the backend (12 MB uploads); Let's Encrypt certificate for fivefolds.studio + www (auto-renew); `PUBLIC_BASE_URL=https://fivefolds.studio`; public port 8080 closed. Setup in `docs/aws-server.md` §2a.
+- Notes: API base URL is now `https://fivefolds.studio/api/v1`. APKs built for 13.204.64.25 no longer connect; rebuild with the new URL. Still dev profile (OTP 123456 for anyone).
+
+## 2026-12-04 — AWS: backend updated to main
+- Done: backend-server on main 2898d22 (B-1624–B-1626 live, V18 migration ran); release APK of `fe/ui-review-report` built for AWS for testers.
+
 ## 2026-12-02 — Error type links, sign-in for unknown numbers, refresh grace (B-1624–B-1626)
 - Done: problem `type` = `https://tranix.in/errors/<code>` (D-39); sign-in OTP for a number without an account → 404 MOBILE_NOT_REGISTERED (D-38); refresh token sent twice at once no longer logs the user out — 60 s grace after rotation, V18 `rotated_at` (D-40). Full suite 115/115.
 - Contract changes: error `type`, new code MOBILE_NOT_REGISTERED, `/auth/otp/send` + `/auth/sign-in` + `/auth/refresh` notes. Frontend task A-1203 added (show the not-registered message).
