@@ -1,21 +1,22 @@
 # AWS test server
 
 How the hosted **test** backend is set up, how to check it, and how to rebuild it. Last checked: 2026-11-30.
-No secrets in this file: the real values live only in `~/tranix/backend/.env` and `~/secrets/` on the server. Last update: 2026-12-01 (push + SMS on).
+No secrets in this file: the real values live only in `~/tranix/backend/.env` and `~/secrets/` on the server. Last update: 2026-12-12 (domain `fivefolds.studio`, Elastic IP, Nginx + HTTPS, port 8080 closed).
 
 ## 1. What exists (AWS account 6006-2731-5627, region Mumbai `ap-south-1`)
 
 | Name | Instance | Public IP | Status |
 | --- | --- | --- | --- |
-| **backend-server** | `i-0fec66394fdd1650e`, t2.micro (1 GB), Amazon Linux 2023 | **13.204.64.25** | **In use.** Runs the backend + PostgreSQL |
+| **backend-server** | `i-0fec66394fdd1650e`, t2.micro (1 GB), Amazon Linux 2023 | **16.4.107.188** (Elastic IP) | **In use.** Runs Nginx + the backend + PostgreSQL |
 | tranix-backend-new | `i-0e05ab0bc1d549e7c`, t2.micro, Amazon Linux 2023 | 13.201.190.208 | **Empty** (no Java, Docker or app). Stop it if not needed |
 | RDS `tranix-rds-sg` | PostgreSQL | – | Not used by backend-server (it uses its own Docker Postgres). Only `launch-wizard-2` (tranix-backend-new) may connect |
 
-- App / API: `http://13.204.64.25:8080/api/v1` — health `http://13.204.64.25:8080/actuator/health`
-- Swagger (dev profile only): `http://13.204.64.25:8080/swagger-ui/index.html`
-- Admin site: `http://13.204.64.25:8080/admin/index.html`
-- **No Elastic IP:** a reboot keeps the IP, but *stop → start* gives a new one and the app breaks. Attach an Elastic IP before sharing builds widely.
-- **HTTP only (no HTTPS).** Fine for testing; real users need a domain + TLS.
+- App / API: `https://fivefolds.studio/api/v1` — health `https://fivefolds.studio/actuator/health`
+- Swagger (dev profile only): `https://fivefolds.studio/swagger-ui/index.html`
+- Admin site: `https://fivefolds.studio/admin/index.html`
+- App build: `flutter build apk --release --flavor dev --dart-define=API_BASE_URL=https://fivefolds.studio/api/v1`
+- **Elastic IP `16.4.107.188`** (since 2026-12-12): stays the same after stop → start. Releasing it would break the domain. The old IP 13.204.64.25 is gone, so builds made for it no longer connect.
+- **HTTPS only from outside.** `http://` redirects to `https://`; port 8080 is closed to the internet (see §2a).
 
 ## 2. What runs on backend-server
 
@@ -29,7 +30,20 @@ No secrets in this file: the real values live only in `~/tranix/backend/.env` an
 | Log | `~/tranix/backend/backend.log` (appended) | yes |
 | Outside services | Push: Firebase (`PUSH_PROVIDER=fcm`, key `~/secrets/tranix-firebase.json`, mode 600) · SMS: Twilio trial (`SMS_PROVIDER=twilio`, `TWILIO_*` in `.env`, **every SMS redirected to 6381385481** with `SMS_REDIRECT_TO`) · Maps: OSRM + Nominatim (free, no key) · Payments: fake | yes |
 
-**Profile = dev** (2026-11-30, for testing): OTP is always `123456`, seed users exist (9000000001 shipper, …03 driver, …05 receiver, **…06 admin**), Swagger is on, only 9000000006 is admin. ⚠️ Port 8080 is open to the whole internet, so **anyone who finds the IP can sign in as any number, including the admin**. Switch back to `prod` (or stop the server) after a test session.
+**Profile = dev** (2026-11-30, for testing): OTP is always `123456`, seed users exist (9000000001 shipper, …03 driver, …05 receiver, **…06 admin**), Swagger is on, only 9000000006 is admin. ⚠️ The API is public at `https://fivefolds.studio`, so **anyone who finds it can sign in as any number, including the admin**. Switch back to `prod` (or stop the server) after a test session.
+
+## 2a. Domain, Nginx and HTTPS (since 2026-12-12)
+
+| Part | Setting |
+| --- | --- |
+| Domain | `fivefolds.studio`, registered at **name.com** (name.com nameservers). DNS records: `A @ → 16.4.107.188` and `CNAME www → fivefolds.studio`, TTL 300 |
+| Nginx | `sudo dnf install nginx`, service `nginx` enabled. Site file `/etc/nginx/conf.d/tranix.conf`: `server_name fivefolds.studio www.fivefolds.studio`, `client_max_body_size 12m` (the backend allows 10 MB uploads; Nginx's default is 1 MB), `proxy_pass http://127.0.0.1:8080` with `Host`, `X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto` headers |
+| HTTPS | Let's Encrypt via Certbot (`certbot`, `python3-certbot-nginx`), added to `tranix.conf` by `certbot --nginx --redirect -d fivefolds.studio -d www.fivefolds.studio`. Renewal: `certbot-renew.timer` (enabled). Check: `sudo certbot renew --dry-run` |
+| Backend | `PUBLIC_BASE_URL=https://fivefolds.studio` in `.env` (used for file, receiver and payment links). Backup of the earlier `.env`: `~/env-before-domain.bak` |
+| Security group `launch-wizard-1` | Inbound: 80 and 443 from anywhere; SSH from the browser-connect prefix list and two fixed IPs. **No 8080 rule** (removed 2026-12-12) |
+
+Checks: `sudo nginx -t` · `systemctl status nginx` · `systemctl list-timers certbot-renew.timer` · `curl -I https://fivefolds.studio/actuator/health`.
+To call the backend directly while on the server: `curl http://localhost:8080/actuator/health`.
 
 ## 3. Getting a terminal
 
@@ -130,4 +144,5 @@ sudo systemctl disable --now tranix-backend && sudo rm /etc/systemd/system/trani
 sudo docker update --restart no tranix-postgres
 sudo swapoff /swapfile && sudo rm /swapfile   # and delete the /swapfile line in /etc/fstab
 ```
+Domain/HTTPS (§2a): `sudo systemctl disable --now nginx certbot-renew.timer && sudo rm /etc/nginx/conf.d/tranix.conf`; restore `.env` from `~/env-before-domain.bak`; re-add an inbound 8080 rule if the app should be reached directly again. An Elastic IP that is released cannot be got back, and one that is kept but not attached is charged.
 Security groups: remove the SSH rule with source `pl-0fa83cebf909345ca` ("AWS browser connect") from `launch-wizard-1` / `launch-wizard-2`.
